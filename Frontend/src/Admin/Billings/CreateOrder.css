@@ -1,0 +1,550 @@
+.create-order-page {
+  --order-ink: #263d33;
+  --order-muted: #78877f;
+  --order-border: #dce8e1;
+  width: 100%;
+  min-width: 0;
+  background:
+    radial-gradient(ellipse at 2% 2%, rgba(52,174,138,.055), transparent 28%),
+    radial-gradient(ellipse at 98% 20%, rgba(171, 68, 13,.075), transparent 28%);
+}
+
+.create-order-stepper {
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border: 1px solid #dce8e1;
+  border-radius: 17px;
+  background: linear-gradient(110deg, #fff, #f8fcf8 66%, #fff8eb);
+  padding: 12px 17px;
+  box-shadow: 0 7px 18px rgba(38,86,71,.06);
+}
+
+.create-order-stepper-copy {
+  min-width: 0;
+}
+
+.create-order-stepper-copy > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #388267;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .13em;
+}
+
+.create-order-stepper-copy h1 {
+  margin: 2px 0 0;
+  color: #293f34;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: -.03em;
+}
+
+.create-order-stepper-copy p {
+  margin: 2px 0 0;
+  color: #7d8b82;
+  font-size: 8px;
+}
+
+.create-order-steps {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 9px;
+}
+
+.create-order-steps > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #98a49d;
+}
+
+.create-order-steps > div > span {
+  display: grid;
+  width: 29px;
+  height: 29px;
+  flex: 0 0 29px;
+  place-items: center;
+  border: 1px solid #dce7df;
+  border-radius: 9px;
+  background: #f5f8f6;
+  color: #809188;
+  font-size: 8px;
+  font-weight: 900;
+}
+
+.create-order-steps > div > div small,
+.create-order-steps > div > div strong {
+  display: block;
+  white-space: nowrap;
+}
+
+.create-order-steps > div > div small {
+  color: #99a59d;
+  font-size: 7px;
+  font-weight: 850;
+  letter-spacing: .08em;
+}
+
+.create-order-steps > div > div strong {
+  margin-top: 2px;
+  color: #74847a;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.create-order-steps > div.is-current > span,
+.create-order-steps > div.is-complete > span {
+  border-color: #b7ddc6;
+  background: linear-gradient(145deg, #2bb483, #13815e);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(27,136,94,.17);
+}
+
+.create-order-steps > div.is-current > div strong,
+.create-order-steps > div.is-complete > div strong {
+  color: #287954;
+}
+
+.create-order-steps > i {
+  width: 34px;
+  height: 1px;
+  background: linear-gradient(90deg, #a9d8bd, #e1e9e3);
+}
+
+.create-order-back {
+  display: inline-flex;
+  min-height: 31px;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #dce8e1;
+  border-radius: 9px;
+  background: #fff;
+  padding: 0 9px;
+  color: #567365;
+  font-size: 8px;
+  font-weight: 850;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.create-order-back svg {
+  transform: rotate(180deg);
+}
+
+.create-order-back:hover {
+  border-color: #a7d2ba;
+  background: #eff8f2;
+  color: #28775e;
+}
+
+.create-order-layout {
+  grid-template-columns: minmax(168px, .62fr) minmax(0, 2.45fr) minmax(320px, 1.18fr);
+  align-items: stretch;
+  gap: 14px;
+}
+
+.create-order-categories,
+.create-order-product-panel,
+.create-order-customer-panel {
+  border-color: var(--order-border);
+  border-radius: 17px;
+  background: linear-gradient(145deg, #fff, #fcfefc);
+  box-shadow: 0 8px 20px rgba(38,86,71,.065);
+}
+
+.create-order-categories {
+  padding: 13px;
+}
+
+.create-order-categories h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-bottom: 1px solid #edf2ee;
+  padding: 3px 4px 11px;
+  color: #476253;
+  font-size: 9px;
+  letter-spacing: .13em;
+}
+
+.create-order-categories nav {
+  gap: 4px;
+}
+
+.create-order-categories nav button {
+  min-height: 43px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  padding: 5px 7px;
+  color: #587064;
+  font-size: 9px;
+  line-height: 1.35;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.create-order-categories nav button:hover {
+  border-color: #d9eade;
+  background: #f2faf4;
+  color: #28775e;
+}
+
+.create-order-categories nav button[aria-pressed="true"] {
+  border-color: #f1dfbf;
+  background: linear-gradient(100deg, #fff4dc, #fff9ee);
+  color: #ab440d;
+}
+
+.create-order-categories nav button > span:first-child {
+  width: 31px;
+  height: 31px;
+  flex: 0 0 31px;
+  border: 1px solid #e8eee8;
+  border-radius: 9px;
+  background: #f4f8f4;
+}
+
+.create-order-categories nav button[aria-pressed="true"] > span:first-child {
+  border-color: #f4e3c2;
+  background: #fff;
+  color: #ab440d;
+}
+
+.create-order-catalog {
+  padding-right: 1px;
+  scrollbar-color: #bfd9c9 transparent;
+  scrollbar-width: thin;
+}
+
+.create-order-product-panel,
+.create-order-customer-panel {
+  padding: 16px;
+}
+
+.create-order-product-panel > div:first-child > div:first-child > div[role="group"],
+.create-order-product-panel > div:first-child > div:first-child > div.inline-flex {
+  border: 1px solid #e1eae3;
+  border-radius: 11px;
+  background: #f3f8f4;
+  padding: 3px;
+}
+
+.create-order-product-panel button[aria-pressed="true"] {
+  border-radius: 8px;
+  background: linear-gradient(115deg, #fff, #eff9f2);
+  color: #267c5b;
+  box-shadow: 0 3px 8px rgba(38,86,71,.08);
+}
+
+.create-order-product-panel > div:first-child span.rounded-full {
+  border: 1px solid #f0dfbf;
+  background: #fff8e9;
+  color: #f1d2bf;
+}
+
+.create-order-product-panel select {
+  min-height: 34px;
+  border-color: #dce8e1;
+  border-radius: 9px;
+  background-color: #fff;
+}
+
+.create-order-item-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  border-color: #e0e9e2;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #fff, #fcfefc);
+  box-shadow: 0 4px 11px rgba(38,86,71,.055);
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.create-order-item-card:hover {
+  transform: translateY(-2px);
+  border-color: #a7d2ba;
+  box-shadow: 0 10px 20px rgba(38,86,71,.11);
+}
+
+.create-order-item-card > button > div:first-child {
+  overflow: hidden;
+  background: linear-gradient(145deg, #f3f8f3, #fff3e1);
+}
+
+.create-order-item-card > button > div:first-child img {
+  transition: transform 300ms ease;
+}
+
+.create-order-item-card:hover > button > div:first-child img {
+  transform: scale(1.035);
+}
+
+.create-order-item-card > button > div:nth-child(2) {
+  padding: 9px 10px 2px;
+}
+
+.create-order-item-card > button > div:nth-child(2) > p:first-child {
+  min-height: 34px;
+  color: #30483a;
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+.create-order-item-card > button > div:nth-child(2) > p:last-child {
+  color: #839188;
+  font-size: 7px;
+}
+
+.create-order-item-card > div:last-child {
+  min-height: 38px;
+  margin-top: auto;
+  padding: 2px 9px 8px;
+}
+
+.create-order-item-card > div:last-child > span {
+  color: #ab440d;
+  font-size: 10px;
+}
+
+.create-order-item-card > div:last-child > button {
+  width: 29px;
+  height: 29px;
+  background: linear-gradient(145deg, #ab440d, #ab440d);
+  box-shadow: 0 4px 9px rgba(171, 68, 13,.2);
+}
+
+.create-order-item-card > div:last-child > button:hover {
+  background: linear-gradient(145deg, #ab440d, #ab440d);
+}
+
+.create-order-item-card > div:last-child > div {
+  border: 1px solid #f0dfbf;
+  background: #fff8e9;
+}
+
+.create-order-item-card > div:last-child > div button {
+  color: #ab440d;
+}
+
+.create-order-item-card > div:last-child > div span {
+  color: #ab440d;
+}
+
+.create-order-customer-panel {
+  border-color: #dce8e1;
+}
+
+.create-order-customer-panel > div {
+  border-radius: 14px;
+}
+
+.create-order-summary-column {
+  scrollbar-color: #a5876c transparent;
+  scrollbar-width: thin;
+}
+
+.create-order-summary {
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 19px;
+  background:
+    radial-gradient(ellipse at 92% 0%, rgba(171, 68, 13,.2), transparent 32%),
+    linear-gradient(155deg, #2d1d14 0%, #492b19 57%, #57351f 100%);
+  box-shadow: 0 15px 32px rgba(51,34,21,.19);
+}
+
+.create-order-summary > div:first-child {
+  scrollbar-color: rgba(171, 68, 13,.5) transparent;
+  scrollbar-width: thin;
+}
+
+.create-order-summary > div:first-child > div:first-child {
+  border-bottom: 1px solid rgba(255,255,255,.13);
+  padding-bottom: 14px;
+}
+
+.create-order-summary > div:first-child > div:first-child h3 {
+  color: #fffaf0;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: -.02em;
+}
+
+.create-order-summary > div:first-child > div:first-child > div {
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 999px;
+  background: rgba(255,255,255,.09);
+  padding: 5px 9px;
+  color: #f3d9b3;
+  font-size: 8px;
+  opacity: 1;
+}
+
+.create-order-summary fieldset label {
+  border-radius: 10px;
+}
+
+.create-order-summary input:not([type="radio"]),
+.create-order-summary select {
+  border-color: #e3c9a6;
+  background: #fffaf0;
+  color: #49351f;
+}
+
+.create-order-summary input:not([type="radio"]):focus,
+.create-order-summary select:focus {
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(171, 68, 13,.23);
+}
+
+.create-order-summary > div:first-child > div:last-child {
+  border-top: 1px solid rgba(255,255,255,.14);
+  padding-top: 16px;
+}
+
+.create-order-summary > div:last-child button {
+  min-height: 48px;
+  border: 1px solid #ab440d;
+  border-radius: 12px;
+  background: linear-gradient(115deg, #ab440d, #ab440d);
+  box-shadow: 0 7px 16px rgba(15,9,4,.22);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.create-order-summary > div:last-child button:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.create-order-page :is(button, input, select):focus-visible {
+  outline: 2px solid #3aa27b;
+  outline-offset: 2px;
+}
+
+@media (min-width: 1500px) {
+  .create-order-layout {
+    grid-template-columns: minmax(185px, .58fr) minmax(0, 2.42fr) minmax(350px, 1.15fr);
+    gap: 16px;
+  }
+
+  .create-order-product-panel {
+    padding: 18px;
+  }
+
+  .create-order-item-card > button > div:first-child {
+    aspect-ratio: 1.05 / 1;
+  }
+}
+
+@media (max-width: 1199px) and (min-width: 1024px) {
+  .create-order-layout {
+    grid-template-columns: minmax(145px, .48fr) minmax(0, 1.8fr) minmax(280px, 1fr);
+    gap: 10px;
+  }
+
+  .create-order-categories {
+    padding: 9px;
+  }
+
+  .create-order-product-panel {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .create-order-page {
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+  }
+
+  .create-order-layout {
+    min-height: 0;
+    overflow-y: visible;
+  }
+
+  .create-order-layout > .create-order-catalog {
+    overflow: visible;
+  }
+
+  .create-order-categories {
+    max-height: 180px;
+  }
+
+  .create-order-categories nav {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 3px;
+  }
+
+  .create-order-categories nav button {
+    width: 150px;
+    flex: 0 0 150px;
+  }
+
+  .create-order-summary-column {
+    overflow: visible;
+  }
+
+  .create-order-summary {
+    position: static;
+    height: auto;
+    min-height: 420px;
+  }
+}
+
+@media (max-width: 680px) {
+  .create-order-stepper {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 11px;
+    padding: 12px;
+  }
+
+  .create-order-steps {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .create-order-steps > i {
+    width: 18px;
+  }
+
+  .create-order-steps > div > div strong {
+    font-size: 8px;
+  }
+
+  .create-order-back {
+    margin-left: auto;
+  }
+
+  .create-order-product-panel,
+  .create-order-customer-panel {
+    padding: 12px;
+  }
+
+  .create-order-product-panel > div:first-child > div:first-child {
+    align-items: flex-start;
+  }
+
+  .create-order-item-card > button > div:nth-child(2) > p:first-child {
+    font-size: 8px;
+  }
+
+  .create-order-item-card > div:last-child > span {
+    font-size: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .create-order-page *,
+  .create-order-page *::before,
+  .create-order-page *::after {
+    transition-duration: .01ms !important;
+  }
+}

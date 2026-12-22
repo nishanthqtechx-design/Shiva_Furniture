@@ -1,0 +1,120 @@
+.storefront-utility-header {
+  position: relative;
+  z-index: 51;
+  color: #fffaf3;
+  background: linear-gradient(105deg, #261208 0%, #3b2414 52%, #261208 100%);
+  border-bottom: 1px solid rgba(171, 68, 13, 0.45);
+}
+
+.storefront-utility-inner {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: center;
+  min-height: 54px;
+}
+
+.storefront-benefit {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 28px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 2px 12px;
+  color: rgba(255, 250, 243, 0.95);
+  font-size: clamp(11px, 0.78vw, 15px);
+  line-height: 1.35;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.storefront-benefit:not(:last-child)::after {
+  position: absolute;
+  top: 3px;
+  right: 0;
+  bottom: 3px;
+  width: 1px;
+  background: rgba(171, 68, 13, 0.24);
+  content: "";
+}
+
+.storefront-benefit strong,
+.storefront-benefit b {
+  font-weight: 750;
+}
+
+.storefront-benefit b {
+  color: #f1d2bf;
+}
+
+.storefront-benefit-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: #f1d2bf;
+  stroke-width: 2;
+}
+
+.storefront-benefit-offer {
+  overflow: hidden;
+  color: #f1d2bf;
+}
+
+.storefront-utility-promo-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: utility-promo-enter 260ms ease both;
+}
+
+.storefront-benefit-phone {
+  color: #fff;
+  font-size: clamp(12px, 0.85vw, 16px);
+}
+
+.storefront-benefit-phone .storefront-benefit-icon {
+  padding: 4px;
+  border: 1px solid rgba(171, 68, 13, 0.65);
+  border-radius: 50%;
+}
+
+.storefront-benefit[href]:hover {
+  color: #f1d2bf;
+}
+
+@keyframes utility-promo-enter {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 1350px) {
+  .storefront-benefit {
+    gap: 7px;
+    padding-right: 7px;
+    padding-left: 7px;
+    font-size: 11px;
+  }
+
+  .storefront-benefit:first-child {
+    gap: 5px;
+    font-size: 10px;
+  }
+
+  .storefront-benefit-icon {
+    width: 19px;
+    height: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storefront-utility-promo-text {
+    animation: none;
+  }
+}

@@ -1,0 +1,253 @@
+.shop-by-room-section {
+  padding: 0 0 48px;
+  background: linear-gradient(180deg, #fff8f1 0%, #fffdfa 100%);
+}
+
+.shop-by-room-panel {
+  display: grid;
+  grid-template-columns: minmax(230px, 0.9fr) minmax(0, 3.1fr);
+  align-items: center;
+  gap: 24px;
+  padding: 22px 24px;
+  background:
+    radial-gradient(ellipse at 10% 100%, rgba(244, 194, 148, 0.13), transparent 35%),
+    linear-gradient(115deg, #fff0e7 0%, #fff9f3 50%, #fffdf9 100%);
+  border: 1px solid rgba(171, 68, 13, 0.16);
+  border-radius: 28px;
+  box-shadow: 0 12px 28px rgba(171, 68, 13, 0.1);
+}
+
+.shop-by-room-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 3px 4px 3px 14px;
+}
+
+.shop-by-room-title {
+  margin: 10px 0 0;
+  color: #482819;
+  font-size: clamp(29px, 2.8vw, 39px);
+  font-weight: 850;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.shop-by-room-title span {
+  color: #ab440d;
+}
+
+.shop-by-room-description {
+  max-width: 260px;
+  margin: 10px 0 0;
+  color: #6b5b4e;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.shop-by-room-all-link {
+  display: inline-flex;
+  min-height: 43px;
+  align-items: center;
+  gap: 10px;
+  margin-top: 17px;
+  padding: 0 18px;
+  color: #fff;
+  background: linear-gradient(110deg, #ab440d, #ab440d);
+  border-radius: 999px;
+  box-shadow: 0 6px 14px rgba(171, 68, 13, 0.2);
+  font-size: 13px;
+  font-weight: 800;
+  transition: box-shadow 160ms ease, transform 160ms ease;
+}
+
+.shop-by-room-all-link:hover {
+  box-shadow: 0 9px 18px rgba(171, 68, 13, 0.28);
+  transform: translateY(-2px);
+}
+
+.shop-by-room-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.shop-by-room-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  color: #271a12;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(171, 68, 13, 0.09);
+  border-radius: 19px;
+  box-shadow: 0 7px 16px rgba(87, 50, 25, 0.08);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.shop-by-room-card:hover {
+  border-color: rgba(171, 68, 13, 0.34);
+  box-shadow: 0 11px 20px rgba(87, 50, 25, 0.13);
+  transform: translateY(-3px);
+}
+
+.shop-by-room-image-wrap {
+  display: block;
+  width: 100%;
+  height: clamp(94px, 8.3vw, 138px);
+  overflow: hidden;
+  background: #e9dacb;
+}
+
+.shop-by-room-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 400ms ease;
+}
+
+.shop-by-room-card:hover .shop-by-room-image {
+  transform: scale(1.05);
+}
+
+.shop-by-room-icon {
+  position: relative;
+  display: inline-flex;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  margin-top: -26px;
+  color: #ab440d;
+  background: #fff;
+  border: 4px solid rgba(255, 255, 255, 0.94);
+  border-radius: 50%;
+  box-shadow: 0 4px 11px rgba(73, 42, 20, 0.14);
+  transition: color 180ms ease, background 180ms ease;
+}
+
+.shop-by-room-card:hover .shop-by-room-icon {
+  color: #fff;
+  background: #ab440d;
+}
+
+.shop-by-room-name {
+  display: block;
+  max-width: 100%;
+  margin: 3px 4px 12px;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .shop-by-room-panel {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 20px;
+  }
+
+  .shop-by-room-intro {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 20px;
+    padding: 0 2px;
+  }
+
+  .shop-by-room-eyebrow,
+  .shop-by-room-title,
+  .shop-by-room-description {
+    grid-column: 1;
+  }
+
+  .shop-by-room-title {
+    margin-top: 6px;
+  }
+
+  .shop-by-room-description {
+    margin-top: 5px;
+  }
+
+  .shop-by-room-all-link {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    align-self: center;
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .shop-by-room-section {
+    padding-bottom: 32px;
+  }
+
+  .shop-by-room-panel {
+    gap: 15px;
+    padding: 17px;
+    border-radius: 21px;
+  }
+
+  .shop-by-room-title {
+    font-size: 29px;
+  }
+
+  .shop-by-room-description {
+    max-width: 220px;
+    font-size: 12px;
+  }
+
+  .shop-by-room-all-link {
+    min-height: 38px;
+    gap: 6px;
+    padding: 0 12px;
+    font-size: 11px;
+  }
+
+  .shop-by-room-all-link svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .shop-by-room-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .shop-by-room-image-wrap {
+    height: 112px;
+  }
+
+  .shop-by-room-icon {
+    width: 46px;
+    height: 46px;
+    margin-top: -23px;
+  }
+
+  .shop-by-room-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .shop-by-room-name {
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-by-room-card,
+  .shop-by-room-image,
+  .shop-by-room-icon,
+  .shop-by-room-all-link {
+    transition: none;
+  }
+}

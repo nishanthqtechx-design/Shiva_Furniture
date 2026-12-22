@@ -1,0 +1,92 @@
+.admin-root {
+  color: #2b2118;
+  background:
+    radial-gradient(ellipse at 92% 5%, rgba(171, 68, 13, 0.12), transparent 29%),
+    radial-gradient(ellipse at 60% 92%, rgba(37, 111, 97, 0.07), transparent 34%),
+    #f4f3ed;
+}
+
+.admin-root main {
+  background: transparent;
+}
+
+.admin-content {
+  min-width: 0;
+  animation: admin-content-enter 240ms ease-out both;
+}
+
+.admin-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
+  border-color: #d7ded7;
+  border-radius: 0.75rem;
+  background-color: #fffefa;
+  color: #2b2118;
+}
+
+.admin-content select:not([multiple]):not(.appearance-none) {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='m5 7.5 5 5 5-5' stroke='%23267568' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 1rem;
+  box-shadow: 0 1px 2px rgba(43, 33, 24, 0.04);
+  cursor: pointer;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.admin-content select:not([multiple]):not(.appearance-none):hover:not(:disabled) {
+  border-color: #b7c9bd;
+  background-color: #fff;
+}
+
+.admin-content select option {
+  padding: 8px 12px;
+  background-color: #fffefa;
+  color: #342a22;
+}
+
+.admin-content select option:checked {
+  background: linear-gradient(0deg, #267568, #267568);
+  color: #fff;
+}
+
+.admin-content select option:hover,
+.admin-content select option:focus {
+  background-color: #e7f2ed;
+  color: #1d5e54;
+}
+
+.admin-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea):focus {
+  border-color: #267568;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(38, 117, 104, 0.14);
+}
+
+.admin-content select:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.admin-content :is(button, a):focus-visible {
+  outline: 2px solid #ab440d;
+  outline-offset: 2px;
+}
+
+@keyframes admin-content-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-content {
+    animation: none;
+  }
+}

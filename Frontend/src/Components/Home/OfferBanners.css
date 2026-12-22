@@ -1,0 +1,400 @@
+.offer-banners-section {
+  position: relative;
+  padding: 38px 0 42px;
+  background:
+    radial-gradient(ellipse at 92% 8%, rgba(171, 68, 13, 0.13), transparent 25%),
+    linear-gradient(120deg, #fffdfa 0%, #fff8f1 100%);
+}
+
+.offer-banners-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.offer-banners-heading-copy {
+  min-width: 0;
+}
+
+.offer-banners-eyebrow,
+.shop-by-room-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: #ab440d;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.offer-banners-eyebrow span,
+.shop-by-room-eyebrow span {
+  width: 75px;
+  height: 2px;
+  background: linear-gradient(90deg, #ab440d, rgba(171, 68, 13, 0.06));
+}
+
+.offer-banners-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 13px 22px;
+  margin-top: 7px;
+}
+
+.offer-banners-title {
+  margin: 0;
+  color: #311d12;
+  font-size: clamp(29px, 3vw, 43px);
+  font-weight: 850;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.offer-banners-title span {
+  color: #ab440d;
+}
+
+.offer-banners-deal {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 16px;
+  color: #ab440d;
+  background: linear-gradient(110deg, #fff1e5, #ffead9);
+  border: 1px solid rgba(171, 68, 13, 0.12);
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(171, 68, 13, 0.06);
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.offer-banners-subtitle {
+  margin: 8px 0 0;
+  color: #66564a;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.offer-banners-view-all {
+  display: inline-flex;
+  min-height: 46px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 20px;
+  color: #482819;
+  background: rgba(255, 255, 255, 0.76);
+  border: 1.5px solid #ab440d;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 800;
+  transition: color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+.offer-banners-view-all:hover {
+  color: #fff;
+  background: #ab440d;
+  transform: translateY(-1px);
+}
+
+.offer-banners-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.offer-banner-item {
+  min-width: 0;
+}
+
+.offer-banner-card {
+  position: relative;
+  display: block;
+  height: clamp(270px, 17vw, 290px);
+  overflow: hidden;
+  color: #fff;
+  background: #e8d1b8;
+  border: 1px solid rgba(171, 68, 13, 0.13);
+  border-radius: 22px;
+  box-shadow: 0 12px 24px rgba(73, 42, 22, 0.13);
+  isolation: isolate;
+  transition: box-shadow 220ms ease, transform 220ms ease;
+}
+
+.offer-banner-card:hover {
+  box-shadow: 0 17px 30px rgba(73, 42, 22, 0.2);
+  transform: translateY(-3px);
+}
+
+.offer-banner-photo {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 500ms ease;
+}
+
+.offer-banner-card:hover .offer-banner-photo {
+  transform: scale(1.045);
+}
+
+.offer-banner-photo-shade {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(42, 25, 14, 0.18), transparent 75%);
+}
+
+.offer-banner-panel {
+  position: relative;
+  display: flex;
+  width: 52%;
+  height: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 20px 42px 20px 28px;
+  background: linear-gradient(140deg, #ab440d 0%, #ab440d 72%, #492411 100%);
+  clip-path: ellipse(100% 132% at 0% 50%);
+}
+
+.offer-banner-panel[data-theme="bedroom"] {
+  background: linear-gradient(140deg, #3f633e 0%, #2f4d32 74%, #263f2a 100%);
+}
+
+.offer-banner-panel[data-theme="living"] {
+  background: linear-gradient(140deg, #ab440d 0%, #ab440d 72%, #492411 100%);
+}
+
+.offer-banner-icon {
+  display: inline-flex;
+  width: 50px;
+  height: 50px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+}
+
+.offer-banner-title {
+  max-width: 220px;
+  flex: 0 0 auto;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(19px, 1.55vw, 24px);
+  font-weight: 850;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.offer-banner-description {
+  display: -webkit-box;
+  max-width: 205px;
+  flex: 0 0 auto;
+  margin: 8px 0 0;
+  overflow: hidden;
+  color: rgba(255, 250, 244, 0.88);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.offer-banner-cta {
+  display: inline-flex;
+  min-height: 38px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 9px;
+  margin-top: 13px;
+  padding: 0 17px;
+  color: #ab440d;
+  background: #fff;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 850;
+  white-space: nowrap;
+  transition: color 160ms ease, background 160ms ease;
+}
+
+.offer-banner-card:hover .offer-banner-cta {
+  color: #fff;
+  background: #ab440d;
+}
+
+.offer-banner-skeleton {
+  height: clamp(270px, 17vw, 290px);
+  background: linear-gradient(110deg, #efe2d3, #fff4e8, #efe2d3);
+  background-size: 200% 100%;
+  border-radius: 22px;
+}
+
+.offer-banners-error {
+  padding: 14px 16px;
+  color: #9f2424;
+  background: #fff4f3;
+  border: 1px solid #f3c7c3;
+  border-radius: 14px;
+  font-size: 14px;
+}
+
+.offer-banners-section :is(a, button):focus-visible,
+.shop-by-room-section a:focus-visible {
+  outline: 2px solid #ab440d;
+  outline-offset: 3px;
+}
+
+@media (max-width: 1350px) {
+  .offer-banners-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .offer-banner-panel {
+    width: 60%;
+    padding-right: 38px;
+    padding-left: 24px;
+  }
+
+  .offer-banner-item:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .offer-banner-item:last-child:nth-child(odd) .offer-banner-card {
+    height: 270px;
+  }
+}
+
+@media (max-width: 900px) {
+  .offer-banners-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .offer-banners-section {
+    padding: 30px 0 32px;
+  }
+
+  .offer-banners-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .offer-banners-eyebrow,
+  .shop-by-room-eyebrow {
+    gap: 8px;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+  }
+
+  .offer-banners-eyebrow span,
+  .shop-by-room-eyebrow span {
+    width: 48px;
+  }
+
+  .offer-banners-title-row {
+    gap: 10px;
+  }
+
+  .offer-banners-title {
+    font-size: 30px;
+  }
+
+  .offer-banners-deal {
+    min-height: 34px;
+    gap: 6px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+
+  .offer-banners-deal svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .offer-banners-subtitle {
+    max-width: 34rem;
+    margin-top: 6px;
+    font-size: 13px;
+  }
+
+  .offer-banners-view-all {
+    min-height: 40px;
+    padding: 0 15px;
+    font-size: 12px;
+  }
+
+  .offer-banners-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .offer-banner-card,
+  .offer-banner-skeleton {
+    height: 240px;
+    border-radius: 18px;
+  }
+
+  .offer-banner-panel {
+    width: 68%;
+    padding: 15px 34px 15px 18px;
+    clip-path: ellipse(100% 145% at 0% 50%);
+  }
+
+  .offer-banner-icon {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 7px;
+    border-radius: 12px;
+  }
+
+  .offer-banner-icon svg {
+    width: 23px;
+    height: 23px;
+  }
+
+  .offer-banner-title {
+    font-size: 19px;
+  }
+
+  .offer-banner-description {
+    max-width: 170px;
+    margin-top: 6px;
+    font-size: 12px;
+  }
+
+  .offer-banner-cta {
+    min-height: 34px;
+    gap: 6px;
+    margin-top: 10px;
+    padding: 0 14px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .offer-banner-card,
+  .offer-banner-photo,
+  .offer-banner-cta,
+  .offer-banners-view-all {
+    transition: none;
+  }
+}

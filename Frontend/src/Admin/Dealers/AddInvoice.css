@@ -1,0 +1,520 @@
+.dealer-invoice-page {
+  --invoice-ink: #293d32;
+  --invoice-muted: #78877e;
+  --invoice-line: #e0e9e2;
+  padding: 10px 2px 30px;
+  background:
+    radial-gradient(ellipse at 2% 0%, rgba(35, 157, 111, .07), transparent 30%),
+    radial-gradient(ellipse at 97% 4%, rgba(171, 68, 13, .1), transparent 26%);
+}
+
+.dealer-invoice-header {
+  min-height: 78px;
+  border: 1px solid #e1e9e3;
+  border-radius: 17px;
+  background: linear-gradient(110deg, #fff, #f8fcf8 68%, #fff7e9);
+  padding: 12px 16px;
+}
+
+.dealer-invoice-header > div > p {
+  color: #ab440d;
+  font-size: 9px;
+  letter-spacing: .14em;
+}
+
+.dealer-invoice-header h1 {
+  color: #2b3e33;
+  font-size: 23px;
+  letter-spacing: -.035em;
+}
+
+.dealer-invoice-back {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border-color: #e2eae4;
+  border-radius: 12px;
+  color: #4a7560;
+  transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.dealer-invoice-back:hover {
+  transform: translateX(-2px);
+  border-color: #b6d8c2;
+  background: #eff8f2;
+}
+
+.dealer-invoice-page > div {
+  min-width: 0;
+}
+
+.dealer-invoice-page > div > div:first-child {
+  min-width: 0;
+}
+
+.dealer-invoice-details,
+.dealer-invoice-products {
+  border-color: var(--invoice-line);
+  border-radius: 18px;
+  background: linear-gradient(145deg, #fff, #fcfefc 78%, #fffaf1);
+  box-shadow: 0 8px 21px rgba(48, 69, 54, .07);
+  padding: 20px;
+}
+
+.dealer-invoice-details > h2,
+.dealer-invoice-products h2 {
+  color: #304638;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.dealer-invoice-details label {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+  color: #53685b;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.dealer-invoice-details label > input {
+  margin-top: 0;
+}
+
+.dealer-invoice-page input:not([type="checkbox"]),
+.dealer-invoice-page select,
+.dealer-invoice-page textarea {
+  border-color: #dce7df;
+  border-radius: 11px;
+  background-color: #fff;
+  color: #344a3c;
+}
+
+.dealer-invoice-page input:not([type="checkbox"]):focus,
+.dealer-invoice-page select:focus,
+.dealer-invoice-page textarea:focus {
+  border-color: #5aae83;
+  box-shadow: 0 0 0 4px rgba(74, 176, 127, .12);
+}
+
+.dealer-invoice-page input::placeholder,
+.dealer-invoice-page textarea::placeholder {
+  color: #a0aca4;
+}
+
+.dealer-invoice-details label input {
+  min-height: 43px;
+}
+
+.dealer-invoice-details label:first-child {
+  position: relative;
+}
+
+.dealer-invoice-details label:first-child > div {
+  border-color: #e1e9e3;
+  border-radius: 12px;
+  box-shadow: 0 13px 24px rgba(43, 62, 49, .14);
+}
+
+.dealer-invoice-details label:first-child > div button:hover {
+  background: linear-gradient(90deg, #eff9f2, #fff8eb);
+}
+
+.dealer-invoice-products {
+  gap: 16px;
+}
+
+.dealer-invoice-products > div:first-child {
+  border-bottom: 1px solid #edf2ee;
+  padding-bottom: 12px;
+}
+
+.dealer-invoice-products > div:first-child > span {
+  border: 1px solid #d5ecdd;
+  border-radius: 999px;
+  background: #eff9f2;
+  padding: 6px 10px;
+  color: #3e8160;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.dealer-invoice-products > div:nth-child(2) button,
+.dealer-invoice-products > div:nth-child(2) label {
+  min-height: 37px;
+  border-radius: 10px;
+  font-size: 11px;
+}
+
+.dealer-invoice-products > div:nth-child(2) button:first-child {
+  border-color: #f1d8b8;
+  background: linear-gradient(110deg, #fff7e9, #ffeed6);
+  color: #ab440d;
+}
+
+.dealer-invoice-products > div:nth-child(2) button:first-child:hover {
+  background: #ffebc8;
+}
+
+.dealer-invoice-products > div:nth-child(2) label {
+  display: inline-flex;
+  align-items: center;
+  border-color: #dfe8e1;
+  background: #fff;
+}
+
+.dealer-invoice-products > div:nth-child(3) {
+  border-color: #e2ebe4;
+  border-radius: 13px;
+  background: linear-gradient(120deg, #f7fbf8, #fffaf1);
+}
+
+.dealer-invoice-export select,
+.dealer-invoice-export input,
+.dealer-invoice-export button {
+  min-height: 35px;
+  border-radius: 9px;
+}
+
+.dealer-invoice-export button {
+  border-color: #dfe8e1;
+  background: #fff;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.dealer-invoice-export button:hover {
+  border-color: #ab440d;
+  background: #fff7e9;
+  color: #ab440d;
+}
+
+.invoice-scope-select {
+  position: relative;
+  z-index: 25;
+}
+
+.invoice-scope-trigger {
+  display: inline-flex;
+  min-width: 185px;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border: 1px solid #bad8c5;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #fff, #f8fcf8);
+  padding: 0 13px;
+  color: #3d5144;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(47, 94, 65, .05);
+  transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
+}
+
+.invoice-scope-trigger:hover,
+.invoice-scope-trigger[aria-expanded="true"] {
+  border-color: #40966a;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(64, 150, 106, .1);
+}
+
+.invoice-scope-trigger svg {
+  flex: 0 0 auto;
+  color: #3d8962;
+  transition: transform 140ms ease;
+}
+
+.invoice-scope-trigger svg.is-open {
+  transform: rotate(180deg);
+}
+
+.invoice-scope-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 50;
+  width: max(100%, 200px);
+  max-height: 250px;
+  overflow-y: auto;
+  border: 1px solid #dce8df;
+  border-radius: 13px;
+  background: #fff;
+  padding: 5px;
+  box-shadow: 0 16px 34px rgba(37, 59, 44, .18);
+  animation: invoice-menu-enter 120ms ease-out;
+}
+
+.invoice-scope-option {
+  display: flex;
+  width: 100%;
+  min-height: 39px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 0 10px;
+  color: #53675a;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.invoice-scope-option[aria-selected="true"] {
+  background: linear-gradient(100deg, #eaf6ed, #fff5e3);
+  color: #326c4b;
+  font-weight: 800;
+}
+
+.invoice-scope-option:hover,
+.invoice-scope-option:focus-visible {
+  outline: none;
+  background: linear-gradient(100deg, #eef8f0, #fff4e1);
+  color: #ab440d;
+}
+
+.invoice-scope-option svg {
+  flex: 0 0 auto;
+  color: #429466;
+}
+
+@keyframes invoice-menu-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dealer-invoice-import-preview {
+  border-color: #f0d7b4;
+  border-radius: 14px;
+  background: linear-gradient(130deg, #fff8ea, #f3fbf4);
+}
+
+.dealer-invoice-product-search {
+  min-height: 45px;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #f9fbf9, #fff);
+}
+
+.dealer-invoice-items {
+  border-color: #e0e9e2;
+  border-radius: 15px;
+}
+
+.dealer-invoice-table thead {
+  background: linear-gradient(110deg, #2d2119 0%, #59361e 60%, #ab440d 100%);
+}
+
+.dealer-invoice-table thead th {
+  height: 46px;
+  color: #ffe2a0;
+  font-size: 9px;
+  letter-spacing: .08em;
+}
+
+.dealer-invoice-table tbody tr {
+  border-color: #edf2ee;
+}
+
+.dealer-invoice-table tbody tr:nth-child(even) {
+  background: #fffdfa;
+}
+
+.dealer-invoice-table tbody tr:hover {
+  background: linear-gradient(90deg, #eff9f2, #fff8eb);
+}
+
+.dealer-invoice-table tbody td {
+  padding-block: 12px;
+  color: #526358;
+  font-size: 11px;
+  vertical-align: middle;
+}
+
+.dealer-invoice-table tbody td:nth-child(2) b {
+  color: #304638;
+}
+
+.dealer-invoice-table tbody td:nth-child(2) small {
+  color: #89968d;
+}
+
+.dealer-invoice-table tbody td input,
+.dealer-invoice-table tbody td select {
+  min-height: 35px;
+  border-color: #dfe8e1;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.dealer-invoice-summary {
+  border-color: #e4e9dc;
+  border-top-color: #ab440d;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 95% 0%, rgba(171, 68, 13, .12), transparent 33%),
+    linear-gradient(145deg, #fff, #fbfdfb 73%, #fff8eb);
+  box-shadow: 0 13px 27px rgba(55, 55, 34, .1);
+  padding: 21px;
+}
+
+.dealer-invoice-summary > h2 {
+  color: #2d4336;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.dealer-invoice-summary > div:nth-child(2) {
+  border-color: #e8eee8;
+  padding-bottom: 16px;
+}
+
+.dealer-invoice-summary > div:nth-child(2) > div {
+  min-height: 25px;
+}
+
+.dealer-invoice-summary > div:nth-child(2) span {
+  color: #73847a;
+  font-size: 11px;
+}
+
+.dealer-invoice-summary > div:nth-child(2) span:last-child {
+  color: #344a3b;
+  font-weight: 800;
+}
+
+.dealer-invoice-summary > div:nth-child(2) label {
+  min-height: 38px;
+  border-radius: 9px;
+  color: #66776c;
+  font-size: 11px;
+}
+
+.dealer-invoice-summary > div:nth-child(2) label input {
+  min-height: 35px;
+  border-color: #dfe8e1;
+  border-radius: 9px;
+  background: #fff;
+  font-size: 11px;
+}
+
+.dealer-invoice-summary > div:nth-child(3) {
+  border: 1px solid #f1dfc1;
+  border-radius: 14px;
+  background: linear-gradient(120deg, #fff4df, #ffedce);
+  padding: 14px 15px;
+}
+
+.dealer-invoice-summary > div:nth-child(3) p:first-child {
+  color: #ab440d;
+  font-size: 9px;
+  letter-spacing: .14em;
+}
+
+.dealer-invoice-summary > div:nth-child(3) p:last-child {
+  color: #402918;
+  font-size: 30px;
+  letter-spacing: -.04em;
+}
+
+.dealer-invoice-summary [role="alert"] {
+  border-radius: 12px;
+}
+
+.dealer-invoice-summary > div:last-child {
+  border-color: #e8eee8;
+}
+
+.dealer-invoice-summary > div:last-child > label {
+  color: #53685b;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.dealer-invoice-summary > div:last-child > label input,
+.dealer-invoice-summary > div:last-child > label select,
+.dealer-invoice-summary > div:last-child > input,
+.dealer-invoice-summary > div:last-child > textarea {
+  border-color: #dfe8e1;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.dealer-invoice-summary > div:last-child > button[type="submit"]:first-of-type {
+  min-height: 47px;
+  border: 1px solid #ab440d;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #ab440d, #ab440d);
+  box-shadow: 0 7px 15px rgba(171, 68, 13, .2);
+}
+
+.dealer-invoice-summary > div:last-child > button[type="submit"]:first-of-type:hover:not(:disabled) {
+  filter: brightness(1.05);
+  box-shadow: 0 9px 18px rgba(171, 68, 13, .25);
+}
+
+.dealer-invoice-summary > div:last-child > button[type="submit"]:last-child {
+  border-color: #dfe8e1;
+  background: #fff;
+  color: #46614f;
+}
+
+.dealer-invoice-summary > div:last-child > button[type="submit"]:last-child:hover:not(:disabled) {
+  border-color: #b7d9c3;
+  background: #f1f8f3;
+}
+
+.dealer-invoice-page :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid #35956b;
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .dealer-invoice-page {
+    padding: 6px 0 22px;
+  }
+
+  .dealer-invoice-header {
+    min-height: 68px;
+    padding: 10px 12px;
+  }
+
+  .dealer-invoice-header h1 {
+    font-size: 19px;
+  }
+
+  .dealer-invoice-details,
+  .dealer-invoice-products,
+  .dealer-invoice-summary {
+    padding: 15px;
+  }
+
+  .dealer-invoice-products > div:first-child {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dealer-invoice-summary > div:last-child > button[type="submit"] {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dealer-invoice-page *,
+  .dealer-invoice-page *::before,
+  .dealer-invoice-page *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}

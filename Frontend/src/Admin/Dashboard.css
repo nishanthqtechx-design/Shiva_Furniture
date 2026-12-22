@@ -1,0 +1,114 @@
+.dashboard-page {
+  perspective: 1600px;
+}
+
+.dashboard-hero {
+  isolation: isolate;
+  transform-style: preserve-3d;
+  transition:
+    transform 280ms ease,
+    box-shadow 280ms ease;
+}
+
+.dashboard-hero:hover {
+  transform: translateY(-2px) rotateX(0.45deg);
+  box-shadow: 0 24px 48px rgba(25, 57, 47, 0.24);
+}
+
+.dashboard-hero > :not(.pointer-events-none) {
+  transform: translateZ(12px);
+}
+
+.dashboard-stat-card,
+.dashboard-panel,
+.dashboard-action-card {
+  transform: translateZ(0);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transition:
+    transform 240ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    box-shadow 240ms ease,
+    border-color 240ms ease;
+}
+
+.dashboard-stat-card {
+  animation: dashboard-rise 520ms cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+  animation-delay: var(--dashboard-delay, 0ms);
+  isolation: isolate;
+}
+
+.dashboard-stat-card:hover {
+  transform: translateY(-7px) rotateX(1.4deg) rotateY(-0.8deg);
+  box-shadow: 0 24px 42px rgba(37, 40, 32, 0.25);
+  filter: saturate(1.12);
+}
+
+.dashboard-stat-shine {
+  z-index: 0;
+  background:
+    radial-gradient(circle at 100% 100%, rgba(255, 255, 255, 0.2), transparent 34%),
+    linear-gradient(112deg, transparent 25%, rgba(255, 255, 255, 0.14) 46%, transparent 65%);
+  background-size: 100% 100%, 220% 100%;
+  background-position: center, -120% 0;
+  transition: background-position 650ms ease;
+}
+
+.dashboard-stat-card:hover .dashboard-stat-shine {
+  background-position: center, 120% 0;
+}
+
+.dashboard-panel:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 20px 36px rgba(37, 50, 42, 0.1);
+}
+
+.dashboard-action-card:hover {
+  transform: translateY(-4px) rotateX(1deg);
+  box-shadow: 0 18px 30px rgba(37, 50, 42, 0.13);
+}
+
+.dashboard-panel :is(h3, h2) {
+  letter-spacing: -0.025em;
+}
+
+.dashboard-page :is(button, a, select):focus-visible {
+  outline: 2px solid #ab440d;
+  outline-offset: 3px;
+}
+
+@keyframes dashboard-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) rotateX(-2deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) rotateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-stat-card {
+    animation: none;
+  }
+
+  .dashboard-hero,
+  .dashboard-stat-card,
+  .dashboard-panel,
+  .dashboard-action-card,
+  .dashboard-stat-shine {
+    transition: none;
+  }
+
+  .dashboard-hero:hover,
+  .dashboard-stat-card:hover,
+  .dashboard-panel:hover,
+  .dashboard-action-card:hover {
+    transform: none;
+  }
+
+  .dashboard-stat-card:hover {
+    filter: none;
+  }
+}
