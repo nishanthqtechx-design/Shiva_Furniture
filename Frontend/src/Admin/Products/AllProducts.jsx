@@ -270,7 +270,9 @@ const AllProducts = () => {
     };
 
     const confirmProductImport = async () => {
-        const validRows = (importPreview || []).filter((row) => row.errors.length === 0);
+        const rows = importPreview || [];
+        const validRows = rows.filter((row) => row.errors.length === 0);
+        const skippedRows = rows.length - validRows.length;
         if (!validRows.length) return;
 
         setImporting(true);
@@ -295,7 +297,7 @@ const AllProducts = () => {
                 ? { ...row, errors: [...row.errors, `Import failed: ${failures.get(row.rowNumber)}`] }
                 : row
         )));
-        setImportResult({ created, failed: failures.size });
+        setImportResult({ created, failed: failures.size, skipped: skippedRows });
         if (created > 0) {
             setProductsCached({});
             await fetchProducts();
@@ -866,7 +868,11 @@ const AllProducts = () => {
                                         onClick={confirmProductImport}
                                         disabled={importing || importParsing || validImportCount === 0 || Boolean(importResult)}
                                     >
-                                        {importing ? "Importing..." : importResult ? "Import complete" : `Import ${validImportCount} products`}
+                                        {importing
+                                            ? "Importing..."
+                                            : importResult
+                                                ? "Import complete"
+                                                : `Import ${validImportCount} product${validImportCount === 1 ? "" : "s"}`}
                                     </button>
                                 )}
                             </div>
