@@ -5,12 +5,12 @@ import { toast } from "react-hot-toast";
 import api from "../../api";
 
 const CODE_TYPES = [
-  { key: "product", label: "Dress / Product" },
-  { key: "tackOrder", label: "Order" },
-  { key: "billing", label: "Billing" },
+  { key: "product", label: "Furniture Product" },
+  { key: "order", label: "Order" },
+  { key: "billing", label: "Invoice" },
   { key: "customer", label: "Customer" },
   { key: "category", label: "Category" },
-  { key: "fabric", label: "Fabric / Material" },
+  { key: "fabric", label: "Material" },
 ];
 
 function getSettingsPayload(settings) {
@@ -74,7 +74,7 @@ const CodeSettings = () => {
       const { data } = await api.put("/code-settings", getSettingsPayload(settings));
       setSettings(data);
       setSavedSettings(data);
-      toast.success("Code settings updated successfully.");
+      toast.success("Furniture code settings updated successfully.");
     } catch (error) {
       console.error("Failed to save code settings:", error);
       toast.error(error.response?.data?.message || "Could not save code settings.");
@@ -88,7 +88,7 @@ const CodeSettings = () => {
   };
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6">
+    <main className="mx-auto max-w-6xl space-y-6">
       <header className="relative flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl border border-orange-100 bg-gradient-to-r from-orange-50 via-white to-amber-50 p-4 shadow-[0_8px_24px_rgba(74,46,25,0.06)] sm:p-5">
         <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-12 h-36 w-36 rounded-full bg-orange-100/45" />
         <div className="relative z-10 flex min-w-0 items-center gap-3">
@@ -100,8 +100,8 @@ const CodeSettings = () => {
             <FiArrowLeft />
           </Link>
           <div className="min-w-0">
-            <h1 className="text-xl font-black text-slate-800">Code Generation</h1>
-            <p className="text-sm text-stone-500">Choose prefixes, separators, and number lengths for your records.</p>
+            <h1 className="text-xl font-black text-slate-800">Furniture Code Generation</h1>
+            <p className="text-sm text-stone-500">Choose code formats for furniture products, orders, invoices, and store records.</p>
           </div>
         </div>
         <button
@@ -116,12 +116,12 @@ const CodeSettings = () => {
 
       <form onSubmit={saveSettings} className="space-y-6 rounded-2xl border border-orange-100 bg-white p-5 shadow-sm sm:p-7">
         {loading ? (
-          <p className="text-sm text-stone-500">Loading code settings...</p>
+          <p className="text-sm text-stone-500">Loading furniture code settings...</p>
         ) : settings ? (
           <>
             <section className="grid gap-5 sm:grid-cols-2">
               <label className="block text-sm font-semibold text-slate-800">
-                Shop prefix
+                Furniture shop prefix
                 <input
                   value={settings.shopPrefix}
                   onChange={(event) => updateSetting("shopPrefix", event.target.value.toUpperCase())}
@@ -129,10 +129,10 @@ const CodeSettings = () => {
                   required
                   className="mt-2 block w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm font-normal uppercase text-slate-800 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
                 />
-                <span className="mt-1 block text-xs font-normal text-stone-500">Defaults to the first two characters of your shop name.</span>
+                <span className="mt-1 block text-xs font-normal text-stone-500">Defaults to the first two characters of your furniture shop name.</span>
               </label>
               <label className="block text-sm font-semibold text-slate-800">
-                Separator
+                Code separator
                 <select
                   value={settings.separator}
                   onChange={(event) => updateSetting("separator", event.target.value)}
@@ -148,23 +148,23 @@ const CodeSettings = () => {
             <section className="overflow-x-auto rounded-xl border border-orange-100">
               <div className="min-w-[640px]">
                 <div className="grid grid-cols-[minmax(120px,1fr)_minmax(90px,1fr)_minmax(90px,1fr)_minmax(150px,1.3fr)] gap-3 bg-orange-50/70 px-4 py-3 text-xs font-bold uppercase tracking-wide text-stone-500">
-                  <span>Record type</span>
-                  <span>Type code</span>
+                  <span>Furniture record</span>
+                  <span>Code prefix</span>
                   <span>Number length</span>
-                  <span>Example</span>
+                  <span>Example code</span>
                 </div>
                 {CODE_TYPES.map(({ key, label }) => {
                   const config = settings.codes[key];
                   const preview = [
                     settings.shopPrefix || "SH",
-                    config.prefix || "DR",
+                    config.prefix || "PR",
                     "1".padStart(Number(config.digits) || 3, "0"),
                   ].join(settings.separator);
                   return (
                     <div key={key} className="grid grid-cols-[minmax(120px,1fr)_minmax(90px,1fr)_minmax(90px,1fr)_minmax(150px,1.3fr)] items-center gap-3 border-t border-orange-50 px-4 py-3">
                       <span className="text-sm font-bold text-slate-800">{label}</span>
                       <input
-                        aria-label={`${label} type code`}
+                        aria-label={`${label} code prefix`}
                         value={config.prefix}
                         onChange={(event) => updateCode(key, "prefix", event.target.value.toUpperCase())}
                         maxLength={12}
@@ -192,12 +192,12 @@ const CodeSettings = () => {
 
             <div className="flex justify-end border-t border-orange-50 pt-5">
               <button type="submit" disabled={saving || !hasChanges} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-800 to-orange-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50">
-                <FiSave /> {saving ? "Saving..." : "Save Code Settings"}
+                <FiSave /> {saving ? "Saving..." : "Save Furniture Code Settings"}
               </button>
             </div>
           </>
         ) : (
-          <p role="alert" className="text-sm text-red-700">Code settings could not be loaded.</p>
+          <p role="alert" className="text-sm text-red-700">Furniture code settings could not be loaded.</p>
         )}
       </form>
     </main>

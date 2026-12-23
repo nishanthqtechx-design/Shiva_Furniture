@@ -1,4 +1,4 @@
-const CODE_TYPE_KEYS = ["product", "tackOrder", "billing", "customer", "category", "fabric"];
+const CODE_TYPE_KEYS = ["product", "order", "billing", "customer", "category", "fabric"];
 
 function createCodeSettingsService(pool) {
   return {
@@ -17,10 +17,19 @@ function createCodeSettingsService(pool) {
         throw new Error("Saved code settings are invalid.");
       }
 
-      if (!codes || typeof codes !== "object" || CODE_TYPE_KEYS.some((key) => (
-        !codes[key] ||
-        typeof codes[key].prefix !== "string" ||
-        !Number.isInteger(Number(codes[key].digits))
+      if (!codes || typeof codes !== "object") {
+        throw new Error("Saved code settings are invalid.");
+      }
+
+      const normalizedCodes = {
+        ...codes,
+        order: codes.order || codes.tackOrder,
+      };
+
+      if (CODE_TYPE_KEYS.some((key) => (
+        !normalizedCodes[key] ||
+        typeof normalizedCodes[key].prefix !== "string" ||
+        !Number.isInteger(Number(normalizedCodes[key].digits))
       ))) {
         throw new Error("Saved code settings are invalid.");
       }
@@ -30,7 +39,7 @@ function createCodeSettingsService(pool) {
         separator: rows[0].separator_value,
         codes: Object.fromEntries(CODE_TYPE_KEYS.map((key) => [
           key,
-          { prefix: codes[key].prefix, digits: Number(codes[key].digits) },
+          { prefix: normalizedCodes[key].prefix, digits: Number(normalizedCodes[key].digits) },
         ])),
       };
     },

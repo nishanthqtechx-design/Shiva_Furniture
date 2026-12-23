@@ -1,4 +1,4 @@
-const CODE_TYPE_KEYS = ["product", "tackOrder", "billing", "customer", "category", "fabric"];
+const CODE_TYPE_KEYS = ["product", "order", "billing", "customer", "category", "fabric"];
 const ALLOWED_SEPARATORS = new Set(["-", "_", "/"]);
 
 function badRequest(message) {

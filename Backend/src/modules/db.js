@@ -1931,7 +1931,7 @@ async function initializeDatabase(pool) {
   await pool.query("INSERT IGNORE INTO store_tax_settings (id, gst_enabled, gst_rate, tax_mode) VALUES (1, 1, 18.00, 'Tax Exclusive')");
   await pool.query("INSERT IGNORE INTO store_delivery_settings (id) VALUES (1)");
   await pool.query(`INSERT IGNORE INTO code_settings (id, shop_prefix, code_separator, codes_json) VALUES
-    (1, 'SH', '-', '{"product":{"prefix":"DR","digits":3},"tackOrder":{"prefix":"OR","digits":3},"billing":{"prefix":"BL","digits":3},"customer":{"prefix":"CU","digits":3},"category":{"prefix":"CA","digits":3},"fabric":{"prefix":"FB","digits":3}}')`);
+    (1, 'SH', '-', '{"product":{"prefix":"DR","digits":3},"order":{"prefix":"OR","digits":3},"billing":{"prefix":"BL","digits":3},"customer":{"prefix":"CU","digits":3},"category":{"prefix":"CA","digits":3},"fabric":{"prefix":"FB","digits":3}}')`);
   await pool.query(`
     INSERT IGNORE INTO stock_transactions
       (transaction_ref, transaction_type, reference_type, reference_id, reference_number, remarks)

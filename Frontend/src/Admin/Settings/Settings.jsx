@@ -178,8 +178,8 @@ const SETTINGS_SECTIONS = [
   },
   {
     id: "code-generation",
-    title: "Code Generation",
-    description: "Configure prefixes and number lengths for your records.",
+    title: "Furniture Code Generation",
+    description: "Set code formats for furniture products, orders, invoices, and store records.",
     icon: Hash,
     path: "/admin/settings/code-generation",
   },
