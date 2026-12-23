@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Armchair,
-  ArrowLeft,
-  ArrowRight,
   BedDouble,
   Grid2X2,
   Leaf,
@@ -36,6 +34,8 @@ const FeaturedProducts = () => {
   const [sliderPage, setSliderPage] = useState(0);
   const [sliderPageCount, setSliderPageCount] = useState(1);
   const sliderRef = useRef(null);
+  const isCarouselHovered = useRef(false);
+  const isCarouselFocused = useRef(false);
 
   const requestProducts = useCallback(async () => {
     const products = await fetchAllHomeProducts({ search: "", status: "All" });
@@ -122,24 +122,53 @@ const FeaturedProducts = () => {
     setActiveCategory(category);
   };
 
-  const scrollProducts = (direction) => {
-    if (!sliderRef.current) return;
-    sliderRef.current.scrollBy({
-      left: direction * sliderRef.current.clientWidth * 0.9,
-      behavior: "smooth",
-    });
-  };
-
-  const scrollToPage = (page) => {
+  const scrollToPage = useCallback((page) => {
     const slider = sliderRef.current;
     if (!slider) return;
     const maxScroll = slider.scrollWidth - slider.clientWidth;
     const left = sliderPageCount > 1 ? (page / (sliderPageCount - 1)) * maxScroll : 0;
     slider.scrollTo({ left, behavior: "smooth" });
-  };
+  }, [sliderPageCount]);
+
+  useEffect(() => {
+    if (
+      loading ||
+      error ||
+      sliderPageCount < 2 ||
+      visibleProducts.length < 2 ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return undefined;
+    }
+
+    const intervalId = window.setInterval(() => {
+      if (
+        isCarouselHovered.current ||
+        isCarouselFocused.current ||
+        document.visibilityState !== "visible"
+      ) {
+        return;
+      }
+
+      scrollToPage((sliderPage + 1) % sliderPageCount);
+    }, 5000);
+
+    return () => window.clearInterval(intervalId);
+  }, [error, loading, scrollToPage, sliderPage, sliderPageCount, visibleProducts.length]);
 
   return (
-    <section id="featured-products" className="featured-products-section">
+    <section
+      id="featured-products"
+      className="featured-products-section"
+      onPointerEnter={() => { isCarouselHovered.current = true; }}
+      onPointerLeave={() => { isCarouselHovered.current = false; }}
+      onFocusCapture={() => { isCarouselFocused.current = true; }}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          isCarouselFocused.current = false;
+        }
+      }}
+    >
       <PageContainer className="featured-products-container">
         <div className="featured-products-header">
           <div className="featured-products-intro">
@@ -212,15 +241,6 @@ const FeaturedProducts = () => {
           visibleProducts.length ? (
             <>
               <div className="featured-products-carousel">
-                <button
-                  type="button"
-                  onClick={() => scrollProducts(-1)}
-                  aria-label="Scroll to previous products"
-                  className="featured-carousel-arrow featured-carousel-arrow-previous"
-                  disabled={sliderPage === 0}
-                >
-                  <ArrowLeft size={20} />
-                </button>
                 <div
                   key={activeCategory}
                   ref={sliderRef}
@@ -234,15 +254,6 @@ const FeaturedProducts = () => {
                     </div>
                   ))}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => scrollProducts(1)}
-                  aria-label="Scroll to more products"
-                  className="featured-carousel-arrow featured-carousel-arrow-next"
-                  disabled={sliderPage >= sliderPageCount - 1}
-                >
-                  <ArrowRight size={20} />
-                </button>
               </div>
               {sliderPageCount > 1 && (
                 <div className="featured-products-pagination" aria-label="Featured product pages">
