@@ -39,6 +39,7 @@ import { AuthContext } from "../PrivateRouter/AuthContext";
 import { StoreContext } from "../PrivateRouter/StoreContext";
 import { resolveMediaUrl } from "../utils/media";
 import { INDIAN_STATES, INDIAN_UNION_TERRITORIES } from "../utils/indianStates";
+import { getPasswordRequirementErrors, PASSWORD_REQUIREMENTS } from "../utils/passwordRequirements";
 import PageContainer from "./CommenComponents/PageContainer";
 
 const inputClass =
@@ -64,14 +65,6 @@ const ORDER_FILTERS = [
   { label: "Delivered", icon: CheckCircle2 },
   { label: "Cancelled", icon: XCircle },
 ];
-const PASSWORD_REQUIREMENTS = [
-  { label: "At least 8 characters", test: (value) => value.length >= 8 },
-  { label: "One uppercase letter", test: (value) => /[A-Z]/.test(value) },
-  { label: "One number", test: (value) => /\d/.test(value) },
-  { label: "One special character", test: (value) => /[^A-Za-z0-9]/.test(value) },
-  { label: "No more than 72 characters", test: (value) => value.length > 0 && value.length <= 72 },
-];
-
 function dateInputValue(value) {
   if (!value) return "";
   if (typeof value === "string") return value.slice(0, 10);
@@ -575,10 +568,7 @@ function Account() {
       setPasswordError("The new passwords do not match.");
       return;
     }
-    if (
-      passwords.newPassword.length > 72
-      || PASSWORD_REQUIREMENTS.some((requirement) => !requirement.test(passwords.newPassword))
-    ) {
+    if (getPasswordRequirementErrors(passwords.newPassword).length > 0) {
       setPasswordError("Meet all password requirements before continuing.");
       return;
     }

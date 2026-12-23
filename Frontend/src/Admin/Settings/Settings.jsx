@@ -4,8 +4,8 @@ import { toast } from "react-hot-toast";
 import { QRCodeSVG } from "qrcode.react";
 import {
   ArrowLeft,
+  ArrowUpRight,
   CreditCard,
-  Info,
   LocateFixed,
   LoaderCircle,
   Percent,
@@ -686,18 +686,8 @@ export default function Settings() {
 
   return (
     <main className="space-y-6 pb-8">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-black text-secondary-dark">Store Settings</h1>
-          <p className="mt-1 text-sm text-stone-500">Configure Shiva Furniture's store preferences and workflows.</p>
-        </div>
-        <span className="inline-flex items-center gap-2 self-start rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 sm:self-auto">
-          <Info size={14} /> GST and delivery settings are saved
-        </span>
-      </header>
-
       {!activeSectionData ? (
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {SETTINGS_SECTIONS.map((section) => {
             const Icon = section.icon;
             return (
@@ -705,41 +695,50 @@ export default function Settings() {
                 key={section.id}
                 type="button"
                 onClick={() => setActiveSection(section.id)}
-                className="group flex min-h-32 items-start gap-4 rounded-2xl border border-orange-100/80 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+                className="group relative flex min-h-52 flex-col overflow-hidden rounded-2xl border border-orange-100/80 bg-gradient-to-br from-white via-white to-orange-50/60 p-5 text-left shadow-[0_8px_24px_rgba(74,46,25,0.06)] transition-all duration-200 hover:-translate-y-1 hover:border-orange-200 hover:shadow-[0_14px_30px_rgba(74,46,25,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/50"
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-800 transition group-hover:bg-orange-100">
-                  <Icon size={21} />
+                <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-orange-100/40 transition-transform duration-300 group-hover:scale-125" />
+                <span className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-orange-800 text-white shadow-lg shadow-orange-200/70 transition-transform duration-200 group-hover:scale-105">
+                  <Icon size={22} strokeWidth={1.9} />
                 </span>
-                <span>
-                  <span className="block font-black text-slate-800">{section.title}</span>
-                  <span className="mt-1 block text-sm leading-5 text-stone-500">{section.description}</span>
+                <span className="relative z-10 mt-4 flex flex-1 flex-col">
+                  <span className="text-base font-black text-slate-800">{section.title}</span>
+                  <span className="mt-1.5 text-sm leading-5 text-stone-500">{section.description}</span>
+                  <span className="mt-5 flex items-center justify-between border-t border-orange-100/80 pt-3">
+                    <span className="text-xs font-extrabold uppercase tracking-wide text-orange-800">Manage settings</span>
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-orange-700 shadow-sm ring-1 ring-orange-100 transition-all group-hover:bg-orange-600 group-hover:text-white group-hover:ring-orange-600">
+                      <ArrowUpRight size={16} />
+                    </span>
+                  </span>
                 </span>
               </button>
             );
           })}
         </section>
       ) : (
-        <section className="space-y-5 rounded-2xl border border-orange-100/80 bg-white p-5 shadow-sm sm:p-7">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-orange-50 pb-4">
-            <div className="flex items-center gap-3">
+        <div className="space-y-5">
+          <header className="relative flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl border border-orange-100 bg-gradient-to-r from-orange-50 via-white to-amber-50 p-4 shadow-[0_8px_24px_rgba(74,46,25,0.06)] sm:p-5">
+            <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-12 h-36 w-36 rounded-full bg-orange-100/45" />
+            <div className="relative z-10 flex min-w-0 items-center gap-3">
               <button
                 type="button"
                 onClick={() => setActiveSection(null)}
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 text-stone-600 transition hover:bg-stone-50"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-orange-100 bg-white text-stone-600 shadow-sm transition hover:border-orange-200 hover:bg-orange-50"
                 aria-label="Back to settings"
               >
                 <ArrowLeft size={17} />
               </button>
-              <div>
-                <h2 className="text-lg font-black text-slate-800">{activeSectionData.title}</h2>
+              <div className="min-w-0">
+                <h2 className="text-xl font-black text-slate-800">{activeSectionData.title}</h2>
                 <p className="text-sm text-stone-500">{activeSectionData.description}</p>
               </div>
             </div>
-            <button type="button" onClick={resetSection} disabled={(activeSection === "tax" && (!taxSettingsLoaded || taxSettingsLoading)) || (activeSection === "delivery" && (!deliverySettingsLoaded || deliverySettingsLoading))} className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold text-stone-600 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="button" onClick={resetSection} disabled={(activeSection === "tax" && (!taxSettingsLoaded || taxSettingsLoading)) || (activeSection === "delivery" && (!deliverySettingsLoaded || deliverySettingsLoading))} className="relative z-10 inline-flex shrink-0 items-center gap-2 rounded-xl border border-orange-100 bg-white/80 px-3 py-2 text-sm font-bold text-stone-600 transition hover:border-orange-200 hover:bg-white disabled:cursor-not-allowed disabled:opacity-50">
               <RotateCcw size={15} /> Reset section
             </button>
-          </div>
+          </header>
 
+          <section className="space-y-5 rounded-2xl border border-orange-100/80 bg-white p-5 shadow-sm sm:p-7">
           {activeSection === "tax" && taxSettingsLoading ? (
             <p className="rounded-xl bg-orange-50 p-4 text-sm font-semibold text-orange-900">Loading GST settings...</p>
           ) : activeSection === "delivery" && deliverySettingsLoading ? (
@@ -873,7 +872,8 @@ export default function Settings() {
                 ? "Checkout uses base, free-threshold, and express charges. With customer permission, it calculates straight-line distance from the saved store coordinates and enforces the maximum radius. Manual addresses remain available without distance pricing."
               : "These controls are a UI preview only. Changes stay on this page and reset when you leave or refresh."}
           </div>
-        </section>
+          </section>
+        </div>
       )}
     </main>
   );

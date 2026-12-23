@@ -4,6 +4,7 @@ import { AuthContext } from "../../PrivateRouter/AuthContext";
 import api from "../../api";
 import { toast } from "react-hot-toast";
 import { resolveMediaUrl } from "../../utils/media";
+import { getPasswordRequirementErrors, PASSWORD_REQUIREMENTS } from "../../utils/passwordRequirements";
 import {
     FiMail,
     FiPhone,
@@ -198,14 +199,9 @@ const Profile = () => {
             toast.error("Enter your current password");
             return;
         }
-        if (
-            newPwd.length < 8
-            || newPwd.length > 72
-            || !/[A-Z]/.test(newPwd)
-            || !/\d/.test(newPwd)
-            || !/[^A-Za-z0-9]/.test(newPwd)
-        ) {
-            toast.error("New password must be 8 to 72 characters and include an uppercase letter, a number, and a special character");
+        const unmetPasswordRequirements = getPasswordRequirementErrors(newPwd);
+        if (unmetPasswordRequirements.length > 0) {
+            toast.error(`New password does not meet: ${unmetPasswordRequirements.join(", ")}`);
             return;
         }
         if (newPwd !== confirmPwd) {
@@ -562,7 +558,7 @@ const Profile = () => {
             {isPwdModalOpen && createPortal(
                 <div className="fixed inset-0 z-[100] flex h-screen w-screen items-center justify-center bg-black/40 p-4 backdrop-blur-md">
 
-                    <div className="bg-white p-6 rounded-2xl w-full max-w-md relative">
+                    <div className="bg-white p-6 rounded-2xl w-full max-w-md relative max-h-[90vh] overflow-y-auto">
 
                         <button
                             onClick={closePwdModal}
@@ -619,6 +615,22 @@ const Profile = () => {
                                         {showPasswords.new ? <FiEyeOff /> : <FiEye />}
                                     </button>
                                 </div>
+                                <p className="mt-2 text-[11px] font-semibold text-gray-500">Password requirements</p>
+                                <ul className="mt-1 grid gap-x-3 gap-y-1 text-[11px] sm:grid-cols-2" aria-label="New password requirements">
+                                    {PASSWORD_REQUIREMENTS.map(({ label, test }) => {
+                                        const met = test(newPwd);
+                                        return (
+                                            <li key={label} className={`flex items-center gap-1.5 ${met ? "text-emerald-700" : "text-gray-500"}`}>
+                                                {met ? (
+                                                    <FiCheck aria-hidden="true" className="shrink-0 text-emerald-600" />
+                                                ) : (
+                                                    <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-full border border-gray-300" />
+                                                )}
+                                                {label}
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
                             </div>
 
                             <div>
