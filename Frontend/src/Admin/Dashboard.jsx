@@ -261,14 +261,14 @@ const Dashboard = () => {
     }));
 
     const cardStyles = [
-        { background: "linear-gradient(135deg, #ab440d 0%, #ab440d 56%, #ab440d 100%)" },
+        { background: "linear-gradient(135deg, #ab440d 0%, #d26920 56%, #853609 100%)" },
         { background: "linear-gradient(135deg, #0e574f 0%, #19796d 56%, #103d38 100%)" },
-        { background: "linear-gradient(135deg, #ab440d 0%, #ab440d 56%, #ab440d 100%)" },
+        { background: "linear-gradient(135deg, #315ba6 0%, #477bd0 56%, #213e76 100%)" },
         { background: "linear-gradient(135deg, #533269 0%, #74468e 56%, #352046 100%)" },
         { background: "linear-gradient(135deg, #1f6548 0%, #39875f 56%, #174631 100%)" },
         { background: "linear-gradient(135deg, #135c72 0%, #187b91 56%, #123d60 100%)" },
-        { background: "linear-gradient(135deg, #4f3d87 0%, #6a56a9 56%, #30245d 100%)" },
-        { background: "linear-gradient(135deg, #ab440d 0%, #ab440d 56%, #ab440d 100%)" },
+        { background: "linear-gradient(135deg, #785018 0%, #ad7628 56%, #51380f 100%)" },
+        { background: "linear-gradient(135deg, #8e3249 0%, #bd5269 56%, #5d1e39 100%)" },
     ];
 
     const quickActions = [
