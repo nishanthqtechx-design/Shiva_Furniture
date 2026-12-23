@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import {
     ArrowDown, ArrowLeft, ArrowUp, Box, Check, ChevronDown, CircleDollarSign,
     ClipboardList, ImagePlus, Layers3, LoaderCircle, PackageCheck, Plus,
-    RotateCcw, Save, ShieldCheck, Sparkles, Trash2, UploadCloud,
+    RotateCcw, Save, Search, ShieldCheck, Sparkles, Trash2, UploadCloud,
     X
 } from "lucide-react";
 import { toast } from "react-hot-toast";
@@ -28,6 +28,7 @@ const categoriesFallback = [
 const initialForm = {
     name: "", product_code: "", category: "", subcategory: "", brand: "", model_number: "",
     description: "", tags: "", product_type: "Standard", featured: false,
+    meta_title: "", url_slug: "", image_alt_text: "", search_tags: "",
     trending_product: false, offer_product: false, status: "Active",
     mrp: "", offer_type: "Percentage", offer: "", offer_price: "0", offer_price_mode: "auto",
     material_type: "", wood_type: "", colour: "", finish_type: "",
@@ -58,6 +59,17 @@ const calculateVariantSellingPrice = (variant) => {
         : mrp - offer;
     return Math.max(0, price);
 };
+
+function createProductSlug(value) {
+    const slug = String(value || "")
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    return slug && /^\d+$/.test(slug) ? `product-${slug}` : slug;
+}
 
 const inputClass = "w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-orange-400 focus:bg-white focus:ring-4 focus:ring-orange-100";
 const labelClass = "mb-1.5 block text-[11px] font-bold uppercase tracking-[0.08em] text-slate-600";
@@ -353,6 +365,7 @@ const AddProducts = () => {
         { id: "specifications", label: "Specifications", icon: ClipboardList },
         { id: "variants", label: "Variants", icon: Box },
         { id: "inventory", label: "Inventory", icon: PackageCheck },
+        { id: "seo", label: "SEO details", icon: Search },
         { id: "gallery", label: "Media gallery", icon: ImagePlus },
         { id: "customization", label: "Customization", icon: Sparkles },
     ];
@@ -454,6 +467,7 @@ const AddProducts = () => {
                         offer: String(product.offer ?? ""),
                         offer_price: String(product.offer_price ?? "0"),
                         offer_price_mode: product.offer_price_mode || "auto",
+                        url_slug: product.url_slug || createProductSlug(product.name),
                         rating: String(product.rating ?? "5"),
                         customization_enabled: Boolean(product.customization_enabled),
                     }));
@@ -494,7 +508,13 @@ const AddProducts = () => {
 
     const handleChange = (event) => {
         const { name, value, type, checked } = event.target;
-        setForm((previous) => ({ ...previous, [name]: type === "checkbox" ? checked : value }));
+        setForm((previous) => {
+            const next = { ...previous, [name]: type === "checkbox" ? checked : value };
+            if (name === "name" && (!previous.url_slug || previous.url_slug === createProductSlug(previous.name))) {
+                next.url_slug = createProductSlug(value);
+            }
+            return next;
+        });
         if (name === "product_code") setSkuError("");
     };
 
@@ -780,16 +800,21 @@ const AddProducts = () => {
             <nav aria-label="Product form sections" className="add-product-nav mb-6 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
                 <div className="add-product-nav-items grid grid-cols-2 gap-1 sm:grid-cols-4 xl:grid-cols-8">
                     {formSections.map(({ id: sectionId, label, icon: Icon }, index) => (
-                        <a
+                        <button
                             key={sectionId}
-                            href={`#${sectionId}`}
+                            type="button"
+                            onClick={() => {
+                                setActiveSection(sectionId);
+                                document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+                            }}
+                            aria-controls={sectionId}
+                            aria-pressed={activeSection === sectionId}
                             className={`add-product-step group flex min-w-0 items-center gap-2 rounded-xl px-2 py-2.5 text-xs font-bold text-slate-500 transition hover:bg-orange-50 hover:text-orange-700 sm:px-3 ${activeSection === sectionId ? "is-current" : ""}`}
-                            aria-current={activeSection === sectionId ? "location" : undefined}
                         >
                             <span className="add-product-step-number flex h-7 w-7 items-center justify-center rounded-lg bg-slate-50 text-slate-400 transition group-hover:bg-white group-hover:text-orange-600">{index + 1}</span>
                             <Icon size={15} className="add-product-step-icon text-slate-400 group-hover:text-orange-600" />
                             <span className="truncate">{label}</span>
-                        </a>
+                        </button>
                     ))}
                 </div>
             </nav>
@@ -851,8 +876,8 @@ const AddProducts = () => {
                                 </div>
                             </SectionCard>
 
-                            <SectionCard id="variants" title="Product variants" description="Offer different colours, sizes, and materials." icon={Box} action={<button type="button" onClick={addVariant} className="inline-flex items-center gap-1.5 rounded-lg bg-orange-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-orange-700"><Plus size={14} /> Add variant</button>}>
-                                {!variants.length && <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-8 text-center"><p className="text-sm font-semibold text-slate-700">No variants added</p><p className="mt-1 text-xs text-slate-500">Create colour or size options customers can choose.</p></div>}
+                            <SectionCard id="variants" title="Product variants" description="Set a separate price and stock for each colour, size, or material option." icon={Box} action={<button type="button" onClick={addVariant} className="inline-flex items-center gap-1.5 rounded-lg bg-orange-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-orange-700"><Plus size={14} /> Add variant</button>}>
+                                {!variants.length && <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-8 text-center"><p className="text-sm font-semibold text-slate-700">No variants added</p><p className="mt-1 text-xs text-slate-500">Create colour, size, or material options customers can choose.</p></div>}
                                 <div className="space-y-4">
                                     {variants.map((variant, index) => (
                                         <div key={index} className="rounded-xl border border-slate-200 p-4">
@@ -871,6 +896,7 @@ const AddProducts = () => {
                                                 <Field label="Selling price" value={calculateVariantSellingPrice(variant).toFixed(2)} readOnly type="number" min="0" step="0.01" prefix="₹" />
                                                 <Field label="Stock quantity" value={variant.stock} onChange={(event) => updateVariant(index, "stock", event.target.value)} type="number" min="0" />
                                             </div>
+                                            <p className="mt-3 text-xs text-slate-500">Selling price is calculated from this option's MRP and offer, and is used when the customer selects this variant.</p>
                                             <div className="mt-4 space-y-3">
                                                 <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-xs font-semibold text-orange-700 transition hover:bg-orange-100">
                                                     <UploadCloud size={14} /> Upload variant images
@@ -963,6 +989,27 @@ const AddProducts = () => {
                                     <span className="text-sm font-medium text-slate-600">Current inventory status</span>
                                     <span className={`rounded-full px-3 py-1 text-xs font-bold ${stockState === "In stock" ? "bg-emerald-100 text-emerald-700" : stockState === "Low stock" ? "bg-amber-100 text-amber-700" : "bg-rose-100 text-rose-700"}`}>{stockState}</span>
                                 </div>
+                            </SectionCard>
+
+                            <SectionCard id="seo" title="SEO details" description="Help customers and search engines discover this product." icon={Search}>
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                    <Field label="Meta title" name="meta_title" value={form.meta_title} onChange={handleChange} placeholder={form.name || "Search result title"} maxLength={60} />
+                                    <Field label="URL slug" name="url_slug" value={form.url_slug} onChange={handleChange} placeholder="product-name" maxLength={120} />
+                                    <Field label="Image alt text" name="image_alt_text" value={form.image_alt_text} onChange={handleChange} placeholder={form.name || "Describe the main product image"} maxLength={160} />
+                                </div>
+                                <label className="add-product-field block">
+                                    <span className={labelClass}>Search tags</span>
+                                    <textarea
+                                        className={`${inputClass} add-product-input min-h-20 resize-y`}
+                                        name="search_tags"
+                                        value={form.search_tags}
+                                        onChange={handleChange}
+                                        placeholder="teak rocking chair, solid wood, living room — separate with commas"
+                                        rows={3}
+                                        maxLength={500}
+                                    />
+                                </label>
+                                <p className="text-xs leading-5 text-slate-500">The slug is generated from the product name and can be customized. Separate search tags with commas.</p>
                             </SectionCard>
 
                         </div>

@@ -2,6 +2,11 @@ import React, { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import api from "../../api";
 import { resolveMediaUrl } from "../../utils/media";
+import {
+    getProductVariantMrp,
+    getProductVariantPrice,
+    getVariantOptionLabel,
+} from "../../utils/productVariants";
 import { toast } from "react-hot-toast";
 import { QRCodeCanvas } from "qrcode.react";
 import {
@@ -65,8 +70,8 @@ const ProductDetail = () => {
     const variantStock = product.variants?.length
         ? Number(currentVariant.stock ?? Object.values(currentVariant.sizesStock || {}).reduce((sum, quantity) => sum + (Number(quantity) || 0), 0))
         : Number(product.total_stock || 0);
-    const variantPrice = Number(currentVariant.selling_price ?? currentVariant.offer_price ?? product.offer_price ?? product.mrp ?? 0);
-    const variantMrp = Number(currentVariant.mrp ?? product.mrp ?? 0);
+    const variantPrice = getProductVariantPrice(product, currentVariant);
+    const variantMrp = getProductVariantMrp(product, currentVariant);
 
     return (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-12">
@@ -193,9 +198,9 @@ const ProductDetail = () => {
                                             className={`flex items-center justify-between p-4 rounded-2xl border transition-all cursor-pointer ${activeVariant === idx ? 'bg-blue-50 border-blue-200 ring-2 ring-blue-50/50' : 'bg-gray-50 border-gray-100 hover:border-blue-100'}`}
                                         >
                                             <div className="flex items-center gap-4 text-slate-800">
-                                                <div className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-white bg-orange-100 text-xs font-black text-orange-700 shadow-inner">{(v.color || v.colorName || "V").slice(0, 1)}</div>
+                                                <div className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-white bg-orange-100 text-xs font-black text-orange-700 shadow-inner">{(getVariantOptionLabel(v) || "V").slice(0, 1)}</div>
                                                 <div>
-                                                    <p className="text-sm font-black text-slate-700 uppercase tracking-tight">{v.color || v.colorName || "Variant"}</p>
+                                                    <p className="text-sm font-black text-slate-700 uppercase tracking-tight">{getVariantOptionLabel(v) || `Variant ${idx + 1}`}</p>
                                                     <p className="text-[10px] text-gray-400 font-bold uppercase tracking-tight">
                                                         {[v.size, v.material].filter(Boolean).join(" · ") || v.selectedSizes?.join(", ") || "Standard"}
                                                     </p>

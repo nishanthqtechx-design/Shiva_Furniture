@@ -285,7 +285,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                               group flex items-center gap-3 rounded-lg border px-3 py-2.5 text-xs font-medium tracking-wide transition-all
                               ${isActive
                                 ? "border border-[#ab440d]/30 bg-[#155048] text-[#f1d2bf] shadow-[inset_3px_0_0_#ab440d,0_6px_18px_rgba(0,0,0,0.18)]"
-                                : "border-transparent text-[#d9d7d1] hover:bg-white/[0.06] hover:text-[#ab440d]"
+                                : "border-transparent text-[#d9d7d1] hover:border-[#ab440d]/25 hover:bg-[#ab440d]/15 hover:text-[#f1d2bf]"
                               }
                             `}
                           >

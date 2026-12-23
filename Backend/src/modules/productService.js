@@ -71,6 +71,10 @@ const PUBLIC_PRODUCT_FIELDS = [
   "main_image_index",
   "product_type",
   "description",
+  "meta_title",
+  "url_slug",
+  "image_alt_text",
+  "search_tags",
   "brand",
   "model_number",
   "material_type",
@@ -90,6 +94,7 @@ const PUBLIC_VARIANT_FIELDS = [
   "color",
   "colorName",
   "colour",
+  "material",
   "size",
   "selectedSizes",
   "sizesStock",
@@ -105,8 +110,10 @@ const PUBLIC_VARIANT_FIELDS = [
 const PUBLIC_COMBO_ITEM_FIELDS = [
   "product_id",
   "quantity",
+  "variant_index",
   "variant_color",
   "variant_size",
+  "variant_material",
   "product_name",
 ];
 
@@ -218,8 +225,62 @@ function createProductService(pool, codeSettingsService) {
     return rows[0] ? toProduct(rows[0]) : null;
   }
 
+<<<<<<< Updated upstream
   async function generateCode(executor = pool) {
     return codeSettingsService.generateNextCode("product", executor);
+=======
+  async function getBySlug(slug) {
+    const [rows] = await pool.execute(
+      `SELECT ${PRODUCT_COLUMNS}, ps.available_stock, ps.reserved_stock, ps.damaged_stock,
+              ps.minimum_stock, ps.stock_type, ps.deduction_rule
+       FROM products p LEFT JOIN product_stock ps ON ps.product_id = p.id
+       WHERE JSON_UNQUOTE(JSON_EXTRACT(p.product_data, '$.url_slug')) = ?
+       LIMIT 1`,
+      [slug],
+    );
+    return rows[0] ? toProduct(rows[0]) : null;
+  }
+
+  async function assertSlugAvailable(slug, productId) {
+    if (!slug) return;
+    const [rows] = await pool.execute(
+      `SELECT id
+       FROM products
+       WHERE JSON_UNQUOTE(JSON_EXTRACT(product_data, '$.url_slug')) = ?
+         AND id <> ?
+       LIMIT 1`,
+      [slug, productId || 0],
+    );
+    if (rows.length) {
+      const error = new Error("This product URL slug is already in use.");
+      error.status = 409;
+      throw error;
+    }
+  }
+
+  async function generateCode() {
+    const year = new Date().getFullYear();
+    const prefix = `QF-${year}-`;
+    const [rows] = await pool.execute(
+      `SELECT COALESCE(MAX(CAST(SUBSTRING_INDEX(product_code, '-', -1) AS UNSIGNED)), 0) AS lastSequence
+       FROM products
+       WHERE product_code LIKE ?`,
+      [`${prefix}%`],
+    );
+    let nextSequence = Number(rows[0]?.lastSequence || 0) + 1;
+
+    for (let attempt = 0; attempt < 10000; attempt += 1) {
+      const productCode = `${prefix}${String(nextSequence).padStart(5, "0")}`;
+      const [matches] = await pool.execute(
+        "SELECT id FROM products WHERE product_code = ? LIMIT 1",
+        [productCode],
+      );
+      if (!matches.length) return productCode;
+      nextSequence += 1;
+    }
+
+    throw new Error("Could not generate an available product SKU.");
+>>>>>>> Stashed changes
   }
 
   async function save(product, actor) {
@@ -397,8 +458,8 @@ function createProductService(pool, codeSettingsService) {
       }
       if (search) {
         const searchTerm = `%${search}%`;
-        filters.push("(p.name LIKE ? OR p.product_code LIKE ? OR p.category LIKE ?)");
-        parameters.push(searchTerm, searchTerm, searchTerm);
+        filters.push("(p.name LIKE ? OR p.product_code LIKE ? OR p.category LIKE ? OR JSON_UNQUOTE(JSON_EXTRACT(p.product_data, '$.search_tags')) LIKE ?)");
+        parameters.push(searchTerm, searchTerm, searchTerm, searchTerm);
       }
       if (status === "Low Stock") {
         filters.push("COALESCE(ps.available_stock, p.total_stock) > 0 AND COALESCE(ps.available_stock, p.total_stock) <= COALESCE(ps.minimum_stock, 5)");
@@ -525,7 +586,14 @@ function createProductService(pool, codeSettingsService) {
       return toPublicProduct(product);
     },
 
+    async getPublicBySlug(slug) {
+      const product = await getBySlug(slug);
+      if (!product || product.status !== "Active") return null;
+      return toPublicProduct(product);
+    },
+
     async create(product, actor) {
+      await assertSlugAvailable(product.data.url_slug, null);
       if (product.product_code) return save(product);
 
       for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -546,6 +614,7 @@ function createProductService(pool, codeSettingsService) {
     async update(id, product, actor) {
       const existing = await getById(id);
       if (!existing) return null;
+      await assertSlugAvailable(product.data.url_slug, id);
       return save({ ...product, id }, actor);
     },
 

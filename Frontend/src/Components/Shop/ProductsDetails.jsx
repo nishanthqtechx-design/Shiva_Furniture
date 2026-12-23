@@ -28,6 +28,12 @@ import { AuthContext } from "../../PrivateRouter/AuthContext";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
 import { resolveMediaUrl } from "../../utils/media";
 import { openBuyNowCheckout } from "../../utils/buyNow";
+import {
+  getProductVariantMrp,
+  getProductVariantPrice,
+  getVariantIdentity,
+  getVariantOptionLabel,
+} from "../../utils/productVariants";
 import { getDefaultProductVariantSelection, getProductStock } from "../../utils/stock";
 import PageContainer from "../CommenComponents/PageContainer";
 import ProductCard from "./ProductCard";
@@ -141,6 +147,69 @@ function ProductDetails() {
       active = false;
     };
   }, [id, reloadKey]);
+
+  useEffect(() => {
+    if (!product) return undefined;
+
+    const previousTitle = document.title;
+    const keywords = Array.isArray(product.search_tags)
+      ? product.search_tags.join(", ")
+      : String(product.search_tags || "");
+    const description = String(product.description || "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 160);
+    const metaUpdates = [
+      ["name", "description", description],
+      ["name", "keywords", keywords],
+      ["property", "og:title", product.meta_title || product.name],
+      ["property", "og:description", description],
+    ].filter(([, , content]) => content);
+    const previousMeta = metaUpdates.map(([attribute, name, content]) => {
+      let element = document.head.querySelector(`meta[${attribute}="${name}"]`);
+      const created = !element;
+      if (!element) {
+        element = document.createElement("meta");
+        element.setAttribute(attribute, name);
+        document.head.appendChild(element);
+      }
+      const previousContent = element.getAttribute("content");
+      element.setAttribute("content", content);
+      return { element, created, previousContent };
+    });
+    let canonicalLink = null;
+    let canonicalCreated = false;
+    let previousCanonicalHref = null;
+    if (product.url_slug) {
+      canonicalLink = document.head.querySelector('link[rel="canonical"]');
+      canonicalCreated = !canonicalLink;
+      if (!canonicalLink) {
+        canonicalLink = document.createElement("link");
+        canonicalLink.setAttribute("rel", "canonical");
+        document.head.appendChild(canonicalLink);
+      }
+      previousCanonicalHref = canonicalLink.getAttribute("href");
+      canonicalLink.setAttribute(
+        "href",
+        new URL(`/products/${encodeURIComponent(product.url_slug)}`, window.location.origin).href,
+      );
+    }
+
+    document.title = product.meta_title || product.name;
+    return () => {
+      document.title = previousTitle;
+      if (canonicalLink) {
+        if (canonicalCreated) canonicalLink.remove();
+        else if (previousCanonicalHref === null) canonicalLink.removeAttribute("href");
+        else canonicalLink.setAttribute("href", previousCanonicalHref);
+      }
+      previousMeta.forEach(({ element, created, previousContent }) => {
+        if (created) element.remove();
+        else if (previousContent === null) element.removeAttribute("content");
+        else element.setAttribute("content", previousContent);
+      });
+    };
+  }, [product]);
 
   useEffect(() => {
     setActiveImage(0);
@@ -272,16 +341,16 @@ function ProductDetails() {
       : [];
   const effectiveSize = selectedSize || variantSizes[0] || "";
   const availableStock = product ? getProductStock(product, variant, effectiveSize) : 0;
-  const price = Number(
-    variant?.selling_price ?? variant?.offer_price ?? product?.selling_price ??
-    product?.offer_price ?? product?.mrp,
-  ) || 0;
-  const mrp = Number(variant?.mrp ?? product?.mrp) || 0;
+  const price = getProductVariantPrice(product, variant);
+  const mrp = getProductVariantMrp(product, variant);
   const discount = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
   const averageReviewRating = reviews.length
     ? reviews.reduce((total, review) => total + Number(review.rating || 0), 0) / reviews.length
     : 0;
-  const colorName = String(variant?.colorName || variant?.color || variant?.colour || "Default");
+  const colorName = getVariantIdentity(variant);
+  const variantOptionLabel = variants.some((item) => item?.material)
+    ? "Material / finish"
+    : "Finish";
   const productId = product?.id ?? product?.product_id;
   const isCombo = product?.product_type === "Combo Product";
   const isWishlisted = wishlist.some((item) =>
@@ -332,11 +401,11 @@ function ProductDetails() {
     openBuyNowCheckout(navigate, {
       product_id: product.id ?? product.product_id,
       quantity,
-      variant_color: String(variant?.colorName || variant?.color || variant?.colour || "Default"),
+      variant_color: colorName,
       variant_size: effectiveSize,
       name: product.name,
       image: resolveMediaUrl(gallery[activeImage] || gallery[0] || product.image || ""),
-      price: Number(variant?.offer_price ?? variant?.selling_price ?? product.offer_price ?? product.selling_price ?? product.mrp) || 0,
+      price,
       item_type: "product",
       combo_items: [],
     }, user);
@@ -475,7 +544,7 @@ function ProductDetails() {
                     {gallery.length ? (
                       <img
                         src={resolveMediaUrl(gallery[activeImage] || gallery[0])}
-                        alt={product.name}
+                        alt={product.image_alt_text || product.name}
                         className="product-gallery-image h-full w-full cursor-zoom-in object-contain"
                         onPointerMove={(event) => {
                           if (event.pointerType === "touch") return;
@@ -649,10 +718,7 @@ function ProductDetails() {
                         <ul className="mt-3 space-y-3">
                           {comboComponents.map(({ item, product: component }) => {
                             const componentVariant = parseRecords(component.variants)[Number(item.variant_index) || 0];
-                            const componentPrice = Number(
-                              componentVariant?.selling_price ?? componentVariant?.offer_price ??
-                              component.selling_price ?? component.offer_price ?? component.mrp,
-                            ) || 0;
+                            const componentPrice = getProductVariantPrice(component, componentVariant);
                             const variantLabel = [
                               item.variant_color || componentVariant?.colorName || componentVariant?.color || componentVariant?.colour,
                               item.variant_size || componentVariant?.size,
@@ -687,11 +753,11 @@ function ProductDetails() {
                   {variants.length > 0 && (
                     <div className="product-option-group">
                       <p className="product-option-heading">
-                        Finish <span>{colorName}</span>
+                        {variantOptionLabel} <span>{colorName}</span>
                       </p>
                       <div className="product-variant-list">
                         {variants.map((item, index) => {
-                          const label = item.colorName || item.color || item.colour || `Option ${index + 1}`;
+                          const label = getVariantOptionLabel(item) || `Option ${index + 1}`;
                           return (
                             <button
                               key={`${label}-${index}`}

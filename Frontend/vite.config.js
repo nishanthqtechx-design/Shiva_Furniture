@@ -9,10 +9,8 @@ export default defineConfig({
   server: {
     port: 5173, // ensure consistent port for proxying
     proxy: {
-      "/api": {
-        target: "https://furnitures.qtechx.com", 
-        // target: "http://localhost:5000", 
-
+      "/api": {       
+        target: "http://localhost:5000", 
         changeOrigin: true,
         secure: false,
       },

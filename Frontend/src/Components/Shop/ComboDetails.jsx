@@ -31,6 +31,7 @@ import { AuthContext } from "../../PrivateRouter/AuthContext";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
 import { getProductStock } from "../../utils/stock";
 import { resolveMediaUrl } from "../../utils/media";
+import { getProductVariantPrice } from "../../utils/productVariants";
 import PageContainer from "../CommenComponents/PageContainer";
 import ComboOfferCard from "./ComboOfferCard";
 import { openBuyNowCheckout } from "../../utils/buyNow";
@@ -688,10 +689,7 @@ function ComboDetails() {
                       {components.map(({ item, product }) => {
                         const variants = parseRecords(product.variants);
                         const variant = variants[Number(item.variant_index) || 0] || null;
-                        const componentPrice = Number(
-                          variant?.selling_price ?? variant?.offer_price ??
-                          product.selling_price ?? product.offer_price ?? product.mrp,
-                        ) || 0;
+                        const componentPrice = getProductVariantPrice(product, variant);
                         const variantLabel = [
                           item.variant_color || variant?.colorName || variant?.color || variant?.colour,
                           item.variant_size || variant?.size,

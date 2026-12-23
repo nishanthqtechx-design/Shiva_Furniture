@@ -11,6 +11,7 @@ import {
 import api from "../../api";
 import { resolveMediaUrl } from "../../utils/media";
 import { getProductStock } from "../../utils/stock";
+import { getProductVariantPrice } from "../../utils/productVariants";
 
 const fieldClass = "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition focus:border-orange-400 focus:ring-4 focus:ring-orange-100";
 const labelClass = "mb-1.5 block text-xs font-semibold tracking-wide text-slate-600";
@@ -49,10 +50,7 @@ function formatPrice(value) {
 }
 
 function getUnitPrice(product, variant) {
-  return Number(
-    variant?.selling_price ?? variant?.offer_price ?? product?.selling_price ??
-    product?.offer_price ?? product?.mrp,
-  ) || 0;
+  return getProductVariantPrice(product, variant);
 }
 
 function getVariantSizes(variant) {

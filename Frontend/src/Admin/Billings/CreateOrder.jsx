@@ -7,6 +7,11 @@ import { toast } from "react-hot-toast";
 
 import { formatCurrency } from "../../utils/currency";
 import { INDIAN_STATES, INDIAN_UNION_TERRITORIES } from "../../utils/indianStates";
+import {
+    getProductVariantPrice,
+    getVariantIdentity,
+    getVariantOptionLabel,
+} from "../../utils/productVariants";
 import "./CreateOrder.css";
 
 const roundCurrency = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
@@ -339,7 +344,7 @@ const CreateOrder = () => {
         }
 
         const product = selectedProductForVariant;
-        const colorName = selectedVariant.colorName || selectedVariant.color || "Standard";
+        const colorName = getVariantIdentity(selectedVariant);
 
         // Check if same product with same variant already in cart
         const existingItemIndex = formData.items.findIndex(item =>
@@ -348,14 +353,7 @@ const CreateOrder = () => {
             item.variant_size === selectedSize
         );
 
-        const price = Number(
-            selectedVariant.selling_price ??
-            selectedVariant.offer_price ??
-            product.selling_price ??
-            product.offer_price ??
-            product.price ??
-            0
-        );
+        const price = getProductVariantPrice(product, selectedVariant);
         let updatedItems = [...formData.items];
 
         if (existingItemIndex > -1) {
@@ -731,7 +729,8 @@ const CreateOrder = () => {
                                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
                                         {filteredProducts.map(product => {
                                             const productImage = getProductVariants(product)[0]?.images?.[0] || product.image;
-                                            const price = product.selling_price || product.offer_price || product.price || 0;
+                                            const variants = getProductVariants(product);
+                                            const price = getProductVariantPrice(product, variants[0] || null);
                                             const isActive = String(product.status || "").toLowerCase() === "active";
                                             const hasStock = Number(product.total_stock || product.available_stock || product.stock || 0) > 0;
                                             const isAvailable = isActive && hasStock;
@@ -935,7 +934,11 @@ const CreateOrder = () => {
                                         </div>
 
                                         <div className="space-y-3">
-                                            <p className="text-xs font-black uppercase tracking-widest text-gray-400">Select Color</p>
+                                            <p className="text-xs font-black uppercase tracking-widest text-gray-400">
+                                                {getProductVariants(selectedProductForVariant).some((variant) => variant.material)
+                                                    ? "Select material / finish"
+                                                    : "Select color"}
+                                            </p>
                                             <div className="flex flex-wrap gap-3">
                                                 {getProductVariants(selectedProductForVariant).length > 0 ? getProductVariants(selectedProductForVariant).map((variant, index) => (
                                                     <button
@@ -947,13 +950,18 @@ const CreateOrder = () => {
                                                         }}
                                                         className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold transition ${selectedVariant === variant ? "border-primary bg-orange-50 text-primary-dark" : "border-gray-200 text-slate-600 hover:border-primary"}`}
                                                         aria-pressed={selectedVariant === variant}
-                                                        aria-label={`Select color ${variant.colorName || variant.color || `option ${index + 1}`}`}
+                                                        aria-label={`Select ${getVariantOptionLabel(variant) || `option ${index + 1}`}`}
                                                     >
                                                         <span
                                                             className="h-6 w-6 rounded-full border border-gray-200"
                                                             style={{ backgroundColor: variant.color || "#ab440d" }}
                                                         />
-                                                        {variant.colorName || variant.color || `Color ${index + 1}`}
+                                                        <span className="text-left">
+                                                            <span className="block">{getVariantOptionLabel(variant) || `Option ${index + 1}`}</span>
+                                                            <span className="block text-xs font-semibold opacity-75">
+                                                                {formatCurrency(getProductVariantPrice(selectedProductForVariant, variant), { compact: false })}
+                                                            </span>
+                                                        </span>
                                                     </button>
                                                 )) : (
                                                     <span className="inline-flex items-center gap-2 rounded-xl border border-primary bg-orange-50 px-3 py-2 text-sm font-bold text-primary-dark">
@@ -966,6 +974,9 @@ const CreateOrder = () => {
 
                                         {selectedVariant && (
                                             <div className="space-y-3">
+                                                <p className="text-sm font-bold text-primary-dark">
+                                                    {getVariantIdentity(selectedVariant)} · {formatCurrency(getProductVariantPrice(selectedProductForVariant, selectedVariant), { compact: false })}
+                                                </p>
                                                 <p className="text-xs font-black uppercase tracking-widest text-gray-400">Select Size</p>
                                                 <div className="flex flex-wrap gap-2">
                                                     {Object.entries(selectedVariant.sizesStock || {}).length > 0 ? Object.entries(selectedVariant.sizesStock || {}).map(([size, stock]) => (

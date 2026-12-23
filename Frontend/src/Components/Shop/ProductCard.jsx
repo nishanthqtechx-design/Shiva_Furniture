@@ -4,6 +4,11 @@ import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../PrivateRouter/AuthContext";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
 import { resolveMediaUrl } from "../../utils/media";
+import {
+  getProductVariantMrp,
+  getProductVariantPrice,
+  getVariantIdentity,
+} from "../../utils/productVariants";
 import { getDefaultProductVariantSelection, getProductStock } from "../../utils/stock";
 import { openBuyNowCheckout } from "../../utils/buyNow";
 
@@ -23,6 +28,11 @@ function getProductImage(product, variant) {
     galleryImage || product.image ||
     product.variants?.find((item) => item.image || item.images?.length)?.image;
   return resolveMediaUrl(image);
+}
+
+function getProductPath(product) {
+  const identifier = String(product.url_slug || product.id || product.product_id || "");
+  return `/products/${encodeURIComponent(identifier)}`;
 }
 
 function formatPrice(value) {
@@ -84,11 +94,12 @@ export default function ProductCard({
   const { user } = useContext(AuthContext);
   const { cart, wishlist, addToCart, updateCartQuantity, toggleWishlist } = useContext(StoreContext);
   const productId = product.id ?? product.product_id;
+  const productPath = getProductPath(product);
   const { variant: defaultVariant, size: defaultVariantSize } = getDefaultProductVariantSelection(product);
   const image = getProductImage(product, defaultVariant);
-  const defaultVariantColor = String(defaultVariant?.colorName || defaultVariant?.color || defaultVariant?.colour || "Default");
-  const price = Number(product.offer_price ?? product.selling_price ?? product.mrp) || 0;
-  const mrp = Number(product.mrp) || 0;
+  const defaultVariantColor = getVariantIdentity(defaultVariant);
+  const price = getProductVariantPrice(product, defaultVariant);
+  const mrp = getProductVariantMrp(product, defaultVariant);
   const discount = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
   const isCombo = product.product_type === "Combo Product";
   const comboItemCount = getComboItemCount(product);
@@ -110,11 +121,11 @@ export default function ProductCard({
   return (
     <article className={`group product-card flex h-full flex-col overflow-hidden border border-[#eee4d8] bg-white transition duration-300 hover:border-[#d9b48c] hover:shadow-[0_16px_34px_rgba(53,29,14,0.12)] ${featured ? "featured-product-card" : ""} ${catalog ? "catalog-product-card" : ""} ${offerPresentation ? "offer-product-card" : ""} ${compact ? "rounded-xl shadow-[0_3px_12px_rgba(53,29,14,0.05)]" : "rounded-2xl shadow-[0_8px_24px_rgba(53,29,14,0.06)]"}`}>
       <div className="product-card-image relative aspect-[5/4] overflow-hidden bg-[#f7f1e9]">
-        <Link to={`/products/${productId}`} aria-label={`View ${product.name} details`} className="absolute inset-0">
+        <Link to={productPath} aria-label={`View ${product.name} details`} className="absolute inset-0">
           {image ? (
             <img
               src={image}
-              alt={product.name}
+              alt={product.image_alt_text || product.name}
               loading="lazy"
               className="h-full w-full object-contain transition-[filter] duration-300 group-hover:brightness-105"
             />
@@ -156,7 +167,7 @@ export default function ProductCard({
           {isCombo ? "Furniture combo" : product.category || "Furniture"}
         </p>
         <h3 className="product-card-title mt-0.5 truncate whitespace-nowrap text-base font-bold leading-6 text-[#351d0e]" title={product.name}>
-          <Link to={`/products/${productId}`} className="transition hover:text-[#ab440d]">
+          <Link to={productPath} className="transition hover:text-[#ab440d]">
             {product.name}
           </Link>
         </h3>
@@ -253,12 +264,12 @@ export default function ProductCard({
 export function ProductListCard({ product }) {
   const { cart, wishlist, addToCart, updateCartQuantity, toggleWishlist } = useContext(StoreContext);
   const productId = product.id ?? product.product_id;
-  const image = getProductImage(product);
-  const defaultVariant = product.variants?.[0] || null;
-  const defaultVariantColor = String(defaultVariant?.colorName || defaultVariant?.color || defaultVariant?.colour || "Default");
-  const defaultVariantSize = String(defaultVariant?.size || defaultVariant?.selectedSizes?.[0] || "Free Size");
-  const price = Number(product.offer_price ?? product.selling_price ?? product.mrp) || 0;
-  const mrp = Number(product.mrp) || 0;
+  const productPath = getProductPath(product);
+  const { variant: defaultVariant, size: defaultVariantSize } = getDefaultProductVariantSelection(product);
+  const image = getProductImage(product, defaultVariant);
+  const defaultVariantColor = getVariantIdentity(defaultVariant);
+  const price = getProductVariantPrice(product, defaultVariant);
+  const mrp = getProductVariantMrp(product, defaultVariant);
   const discount = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
   const rating = Number(product.rating) || 0;
   const stock = Number(product.total_stock) || 0;
@@ -275,9 +286,9 @@ export function ProductListCard({ product }) {
   return (
     <article className="group flex h-[112px] overflow-hidden rounded-xl border border-[#eee4d8] bg-white shadow-[0_3px_12px_rgba(53,29,14,0.05)] transition hover:border-[#e6c6a9] hover:shadow-[0_8px_20px_rgba(53,29,14,0.1)]">
       <div className="relative w-[38%] shrink-0 overflow-hidden bg-[#f7f1e9]">
-        <Link to={`/products/${productId}`} aria-label={`View ${product.name} details`} className="block h-full w-full">
+        <Link to={productPath} aria-label={`View ${product.name} details`} className="block h-full w-full">
           {image ? (
-            <img src={image} alt={product.name} loading="lazy" className="h-full w-full object-contain transition duration-300" />
+            <img src={image} alt={product.image_alt_text || product.name} loading="lazy" className="h-full w-full object-contain transition duration-300" />
           ) : (
             <div className="flex h-full items-center justify-center text-[#c7b5a2]">
               <Armchair size={34} strokeWidth={1.2} />
@@ -311,7 +322,7 @@ export function ProductListCard({ product }) {
             </span>
           )}
         </div>
-        <Link to={`/products/${productId}`} className="line-clamp-1 text-[10px] font-bold leading-3 text-[#251c15] hover:text-[#ab440d] sm:text-[11px]">
+        <Link to={productPath} className="line-clamp-1 text-[10px] font-bold leading-3 text-[#251c15] hover:text-[#ab440d] sm:text-[11px]">
           {product.name}
         </Link>
         <p className="truncate text-[9px] leading-3 text-[#73604f]">
@@ -357,7 +368,7 @@ export function ProductListCard({ product }) {
           ) : (
             <button
               type="button"
-              onClick={() => addToCart(product)}
+              onClick={() => addToCart(product, defaultVariant, defaultVariantSize)}
               disabled={stock <= 0}
               aria-label={`Add ${product.name} to cart`}
               className="inline-flex h-6 shrink-0 items-center justify-center gap-1 rounded-md bg-[#ab440d] px-1.5 text-[8px] font-bold text-white transition hover:bg-[#ab440d] disabled:cursor-not-allowed disabled:bg-[#c7b5a2] sm:px-2"
@@ -375,12 +386,12 @@ export function ProductListCard({ product }) {
 export function ProductTableRow({ product }) {
   const { cart, wishlist, addToCart, updateCartQuantity, toggleWishlist } = useContext(StoreContext);
   const productId = product.id ?? product.product_id;
-  const image = getProductImage(product);
-  const defaultVariant = product.variants?.[0] || null;
-  const defaultVariantColor = String(defaultVariant?.colorName || defaultVariant?.color || defaultVariant?.colour || "Default");
-  const defaultVariantSize = String(defaultVariant?.size || defaultVariant?.selectedSizes?.[0] || "Free Size");
-  const price = Number(product.offer_price ?? product.selling_price ?? product.mrp) || 0;
-  const mrp = Number(product.mrp) || 0;
+  const productPath = getProductPath(product);
+  const { variant: defaultVariant, size: defaultVariantSize } = getDefaultProductVariantSelection(product);
+  const image = getProductImage(product, defaultVariant);
+  const defaultVariantColor = getVariantIdentity(defaultVariant);
+  const price = getProductVariantPrice(product, defaultVariant);
+  const mrp = getProductVariantMrp(product, defaultVariant);
   const discount = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
   const rating = Number(product.rating) || 0;
   const stock = Number(product.total_stock) || 0;
@@ -400,18 +411,18 @@ export function ProductTableRow({ product }) {
       <td className="px-3 py-2.5">
         <div className="flex min-w-[230px] items-center gap-3">
           <Link
-            to={`/products/${productId}`}
+            to={productPath}
             aria-label={`View ${product.name} details`}
             className="flex h-14 w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#f7f1e9]"
           >
             {image ? (
-              <img src={image} alt={product.name} loading="lazy" className="h-full w-full object-contain" />
+              <img src={image} alt={product.image_alt_text || product.name} loading="lazy" className="h-full w-full object-contain" />
             ) : (
               <Armchair size={28} className="text-[#c7b5a2]" strokeWidth={1.2} />
             )}
           </Link>
           <div className="min-w-0">
-            <Link to={`/products/${productId}`} className="line-clamp-2 text-xs font-semibold leading-4 text-[#351d0e] hover:text-[#ab440d]">
+            <Link to={productPath} className="line-clamp-2 text-xs font-semibold leading-4 text-[#351d0e] hover:text-[#ab440d]">
               {product.name}
             </Link>
             <p className="mt-0.5 text-[10px] text-[#8b7b6d]">
@@ -485,7 +496,7 @@ export function ProductTableRow({ product }) {
           ) : (
             <button
               type="button"
-              onClick={() => addToCart(product)}
+              onClick={() => addToCart(product, defaultVariant, defaultVariantSize)}
               disabled={stock <= 0}
               aria-label={`Add ${product.name} to cart`}
               className="flex h-8 w-8 items-center justify-center rounded-md bg-[#ab440d] text-white transition hover:bg-[#ab440d] disabled:cursor-not-allowed disabled:bg-[#c7b5a2]"

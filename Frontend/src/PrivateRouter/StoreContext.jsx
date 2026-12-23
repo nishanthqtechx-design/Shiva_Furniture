@@ -5,6 +5,7 @@ import api from "../api";
 import { AuthContext } from "./AuthContext";
 import { getProductStock } from "../utils/stock";
 import { resolveMediaUrl } from "../utils/media";
+import { getVariantIdentity } from "../utils/productVariants";
 
 export const StoreContext = createContext();
 
@@ -119,7 +120,7 @@ export const StoreProvider = ({ children }) => {
             toast.error(`Only ${availableStock} item${availableStock === 1 ? "" : "s"} available`);
             return false;
         }
-        const variantColor = selectedVariant?.colorName || selectedVariant?.color || selectedVariant?.colour || "Default";
+        const variantColor = getVariantIdentity(selectedVariant);
         
         try {
             await api.post("/cart", {

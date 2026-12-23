@@ -282,11 +282,11 @@
 
 .shop-page .catalog-product-card .product-card-image {
   aspect-ratio: 1.48 / 1;
-  background: #f4ede5;
+  background: #fff;
 }
 
 .shop-page .catalog-product-card .product-card-image img {
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .shop-page .catalog-product-card .product-card-image > span:first-of-type {

@@ -119,12 +119,6 @@ const Footer = () => {
               </button>
             </form>
           </div>
-          <img
-            src="/images/pageheader1.png"
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute right-0 top-0 hidden h-full w-[280px] object-cover object-right lg:block"
-          />
         </PageContainer>
       </section>
 

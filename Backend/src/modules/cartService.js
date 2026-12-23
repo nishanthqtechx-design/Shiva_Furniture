@@ -1,6 +1,11 @@
 const { toProduct } = require("./productService");
 const { PRODUCT_SNAPSHOT_FIELDS } = require("./productSnapshotFields");
 const { toCombo } = require("./comboService");
+const {
+  calculateProductVariantPrice,
+  findProductVariant,
+  getVariantOptionLabel,
+} = require("./productVariant");
 
 function cartError(status, message) {
   const error = new Error(message);
@@ -16,31 +21,10 @@ function normalizePositiveInteger(value, field, maximum = 10000) {
   return number;
 }
 
-function matchesVariant(variant, color, size) {
-  const colors = [variant.color, variant.colorName, variant.colour]
-    .filter((value) => value != null)
-    .map((value) => String(value).trim().toLowerCase());
-  const normalizedColor = color.trim().toLowerCase();
-  if (normalizedColor && normalizedColor !== "default" &&
-      colors.length && !colors.includes(normalizedColor)) return false;
-
-  if (size && variant.size != null && String(variant.size).trim()) {
-    return String(variant.size).trim().toLowerCase() === size.toLowerCase();
-  }
-  if (size && Array.isArray(variant.selectedSizes) && variant.selectedSizes.length) {
-    return variant.selectedSizes.some((availableSize) =>
-      String(availableSize).trim().toLowerCase() === size.toLowerCase());
-  }
-  if (size && variant.sizesStock && typeof variant.sizesStock === "object") {
-    return Object.prototype.hasOwnProperty.call(variant.sizesStock, size);
-  }
-  return true;
-}
-
 function getSelectedVariant(product, color, size) {
   const variants = Array.isArray(product.variants) ? product.variants : [];
   if (!variants.length) return null;
-  const variant = variants.find((candidate) => matchesVariant(candidate, color, size));
+  const variant = findProductVariant(variants, color, size);
   if (!variant) {
     throw cartError(409, "The selected product variant is not available.");
   }
@@ -56,16 +40,7 @@ function getAvailableStock(product, variant, size) {
 }
 
 function getUnitPrice(product, variant) {
-  let value = variant?.selling_price ?? variant?.offer_price;
-  if (value == null && variant?.mrp != null) {
-    const mrp = Number(variant.mrp);
-    const offer = Number(variant.offer) || 0;
-    value = variant.offer_type === "Fixed Amount"
-      ? mrp - offer
-      : mrp * (1 - offer / 100);
-  }
-  if (value == null) value = product.selling_price ?? product.offer_price;
-  const price = Number(value);
+  const price = calculateProductVariantPrice(product, variant);
   if (!Number.isFinite(price) || price < 0) {
     throw cartError(409, "A valid price is unavailable for this product.");
   }
@@ -340,7 +315,7 @@ function createCartService(pool) {
       const product = toProduct(rows[0]);
       const selectedVariant = getSelectedVariant(product, color, size);
       const canonicalColor = selectedVariant
-        ? String(selectedVariant.colorName || selectedVariant.color || selectedVariant.colour || color || "Default").slice(0, 100)
+        ? getVariantOptionLabel(selectedVariant) || color || "Default"
         : color || "Default";
       const canonicalSize = selectedVariant
         ? String(
@@ -522,7 +497,7 @@ function createCartService(pool) {
         const { product: storedProduct } = await getProductForUpdate(connection, productId);
         const selectedVariant = getSelectedVariant(storedProduct, color, size);
         const canonicalColor = selectedVariant
-          ? String(selectedVariant.colorName || selectedVariant.color || selectedVariant.colour || color || "Default").slice(0, 100)
+            ? getVariantOptionLabel(selectedVariant) || color || "Default"
           : color || "Default";
         const canonicalSize = selectedVariant
           ? String(

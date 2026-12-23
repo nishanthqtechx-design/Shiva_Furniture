@@ -152,11 +152,11 @@
 
 .home-product-rail--split .featured-product-card .product-card-image {
   aspect-ratio: 1.48 / 1;
-  background: #f5eee5;
+  background: #fff;
 }
 
 .home-product-rail--split .featured-product-card .product-card-image img {
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .home-product-rail--split .featured-product-card .product-card-content {
@@ -474,11 +474,11 @@
 
 .home-product-rail--offers .offer-product-card .product-card-image {
   aspect-ratio: 1.42 / 1;
-  background: #f5eee5;
+  background: #fff;
 }
 
 .home-product-rail--offers .offer-product-card .product-card-image img {
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .home-product-rail--offers .offer-product-card .product-card-discount {

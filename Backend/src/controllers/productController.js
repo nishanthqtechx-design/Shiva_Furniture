@@ -16,6 +16,17 @@ function parseNumber(value, field, fallback) {
   return number;
 }
 
+function createProductSlug(value) {
+  const slug = String(value || "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return slug && /^\d+$/.test(slug) ? `product-${slug}` : slug;
+}
+
 function normalizeProduct(body, existing = {}) {
   const input = { ...existing, ...body };
   if (input.product_type === "Combo Product") {
@@ -25,6 +36,7 @@ function normalizeProduct(body, existing = {}) {
   const category = typeof input.category === "string" ? input.category.trim() : "";
   const productCode = typeof input.product_code === "string" ? input.product_code.trim() : "";
   const subcategory = typeof input.subcategory === "string" ? input.subcategory.trim() : "";
+  const urlSlug = createProductSlug(input.url_slug || name);
 
   if (!name || name.length > 191) {
     throw badRequest("Product name is required and must be 191 characters or fewer.");
@@ -34,6 +46,9 @@ function normalizeProduct(body, existing = {}) {
   }
   if (productCode.length > 128) {
     throw badRequest("Product SKU must be 128 characters or fewer.");
+  }
+  if (urlSlug.length > 120) {
+    throw badRequest("Product URL slug must be 120 characters or fewer.");
   }
 
   const mrp = parseNumber(input.mrp, "MRP");
@@ -84,6 +99,7 @@ function normalizeProduct(body, existing = {}) {
   delete data.updated_at;
   Object.assign(data, {
     name,
+    url_slug: urlSlug,
     product_code: productCode,
     category,
     subcategory,
@@ -174,7 +190,10 @@ function createProductController(productService) {
 
   handlers.handler3 = async (request, response, next) => {
     try {
-      const product = await productService.getPublicById(parseId(request.params.id));
+      const identifier = request.params.id;
+      const product = /^\d+$/.test(identifier)
+        ? await productService.getPublicById(parseId(identifier))
+        : await productService.getPublicBySlug(identifier);
       if (!product) return response.status(404).json({ message: "Product was not found." });
       return response.json(product);
     } catch (error) {
@@ -204,6 +223,7 @@ function createProductController(productService) {
       return response.status(201).json(product);
     } catch (error) {
       if (error.status === 400) return response.status(400).json({ message: error.message });
+      if (error.status === 409) return response.status(409).json({ message: error.message });
       if (error.code === "ER_DUP_ENTRY") {
         return response.status(409).json({ message: "A product with this SKU already exists." });
       }
@@ -222,6 +242,7 @@ function createProductController(productService) {
       return response.json(product);
     } catch (error) {
       if (error.status === 400) return response.status(400).json({ message: error.message });
+      if (error.status === 409) return response.status(409).json({ message: error.message });
       if (error.code === "ER_DUP_ENTRY") {
         return response.status(409).json({ message: "A product with this SKU already exists." });
       }

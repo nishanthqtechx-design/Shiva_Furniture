@@ -34,10 +34,10 @@
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 21px;
   background:
-    radial-gradient(ellipse at 75% -30%, rgba(108, 225, 190, 0.26), transparent 36%),
-    linear-gradient(115deg, #173f3b 0%, #1c6157 52%, #27796b 100%);
+    radial-gradient(ellipse at 75% -30%, rgba(255, 215, 181, 0.22), transparent 36%),
+    linear-gradient(115deg, #3b1a0b 0%, #7b310b 52%, #ab440d 100%);
   padding: 23px 26px;
-  box-shadow: 0 12px 28px rgba(27, 86, 76, 0.18);
+  box-shadow: 0 12px 28px rgba(91, 38, 18, 0.18);
 }
 
 .products-heading::before,
@@ -172,8 +172,8 @@
 
 .products-heading .products-button-primary {
   background: linear-gradient(135deg, #ab440d, #ab440d);
-  box-shadow: 0 7px 18px rgba(16, 51, 46, 0.25);
-  color: #35220d;
+  box-shadow: 0 7px 18px rgba(43, 20, 10, 0.25);
+  color: #fff;
 }
 
 .products-heading .products-button-primary:hover:not(:disabled) {

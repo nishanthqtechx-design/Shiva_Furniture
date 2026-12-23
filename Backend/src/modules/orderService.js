@@ -7,6 +7,10 @@ const ORDER_STATUSES = new Set([
   "Cancelled",
 ]);
 const PAYMENT_METHODS = new Set(["Cash", "UPI", "Card", "Online"]);
+const {
+  calculateProductVariantPrice,
+  findProductVariant,
+} = require("./productVariant");
 
 function requestError(status, message) {
   const error = new Error(message);
@@ -281,35 +285,8 @@ function parseProductData(value) {
   return parsed;
 }
 
-function variantColorMatches(variant, color) {
-  if (!color) return true;
-  const labels = [variant.colorName, variant.color, variant.colour]
-    .filter((label) => label != null)
-    .map((label) => String(label).trim().toLowerCase());
-  return labels.includes(color.trim().toLowerCase());
-}
-
-function variantSizeMatches(variant, size) {
-  if (!size) return true;
-  if (variant.size != null && String(variant.size).trim()) {
-    return String(variant.size).trim().toLowerCase() === size.trim().toLowerCase();
-  }
-  if (variant.sizesStock && Object.prototype.hasOwnProperty.call(variant.sizesStock, size)) {
-    return true;
-  }
-  if (Array.isArray(variant.selectedSizes) && variant.selectedSizes.length) {
-    return variant.selectedSizes.some((availableSize) => String(availableSize).toLowerCase() === size.toLowerCase());
-  }
-  return true;
-}
-
 function findVariant(variants, item) {
-  return variants.find((variant) => (
-    variant &&
-    typeof variant === "object" &&
-    variantColorMatches(variant, item.variantColor) &&
-    variantSizeMatches(variant, item.variantSize)
-  ));
+  return findProductVariant(variants, item.variantColor, item.variantSize);
 }
 
 function decreaseVariantStock(variant, item) {
@@ -627,12 +604,7 @@ function createOrderService(pool, codeSettingsService) {
           const cartPrice = options.useCartPrices ? Number(body.items[itemIndex]?.price) : null;
           const price = options.useCartPrices
             ? roundCurrency(cartPrice)
-            : Number(
-              variant?.selling_price ??
-              variant?.offer_price ??
-              product.selling_price ??
-              product.offer_price,
-            );
+            : calculateProductVariantPrice(product, variant);
           if (!Number.isFinite(price) || price < 0) {
             throw requestError(409, `A valid price is unavailable for ${product.name}.`);
           }

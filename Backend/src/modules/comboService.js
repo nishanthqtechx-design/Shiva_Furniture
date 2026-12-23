@@ -1,3 +1,5 @@
+const { calculateProductVariantPrice } = require("./productVariant");
+
 function comboError(message, status = 400) {
   const error = new Error(message);
   error.status = status;
@@ -141,10 +143,7 @@ function getComponentPrice(product, item) {
   if (variants.length && !variant) {
     throw comboError(`The selected variant for ${product.name} is no longer available.`);
   }
-  const price = Number(
-    variant?.selling_price ?? variant?.offer_price ?? product.selling_price ??
-    product.offer_price ?? product.mrp,
-  );
+  const price = calculateProductVariantPrice(product, variant);
   if (!Number.isFinite(price) || price < 0) {
     throw comboError(`Could not determine the price for ${product.name}.`);
   }
