@@ -453,7 +453,7 @@ const Header = ({ onMenuClick, onSearchQueryChange }) => {
               leading-none tracking-tight text-[#2b2118]`}>
               {getPageTitle()}
             </h1>
-            <p className="mt-1 hidden text-[10px] font-bold uppercase tracking-[0.2em] text-[#f1d2bf] opacity-90 sm:block">
+            <p className="mt-1 hidden text-[10px] font-bold uppercase tracking-[0.2em] text-[#704229] sm:block">
               Hi Welcome, {userName} ({userRole})
             </p>
           </div>
