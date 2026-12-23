@@ -4,7 +4,8 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const express = require("express");
 const jwt = require("jsonwebtoken");
-const { createUploadRouter, uploadsDirectory } = require("./uploadRouter");
+const createUploadRouter = require("./uploadRouter");
+const { createUploadController, uploadsDirectory } = require("../controllers/uploadController");
 
 test("category image uploads are reachable through the public uploads path", async (t) => {
   const secret = "category-upload-test-secret";
@@ -14,7 +15,7 @@ test("category image uploads are reachable through the public uploads path", asy
   process.env.JWT_SECRET = secret;
   const app = express();
   app.use("/uploads", express.static(publicUploadsDirectory, { dotfiles: "deny", index: false }));
-  app.use("/api", createUploadRouter({}));
+  app.use("/api", createUploadRouter(createUploadController({})));
   app.use((error, request, response, next) => {
     response.status(error.status || 500).json({ message: error.message });
   });

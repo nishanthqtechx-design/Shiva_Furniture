@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const createOrderRouter = require("./orderRouter");
+const { createOrderController } = require("../controllers/orderController");
 
 test("checkout orders and Razorpay totals use server-side tax settings", async (t) => {
   const secret = "order-router-tax-test-secret";
@@ -14,7 +15,7 @@ test("checkout orders and Razorpay totals use server-side tax settings", async (
   let verifiedAmount;
   const app = express();
   app.use(express.json());
-  app.use("/api/orders", createOrderRouter(
+  app.use("/api/orders", createOrderRouter(createOrderController(
     {
       async create(order, options) {
         createdOrders.push(order);
@@ -97,7 +98,7 @@ test("checkout orders and Razorpay totals use server-side tax settings", async (
         };
       },
     },
-  ));
+  )));
   app.use((error, request, response, next) => {
     response.status(error.status || 500).json({ message: error.message });
   });

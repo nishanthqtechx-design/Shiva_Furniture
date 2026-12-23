@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const createBannerRouter = require("./bannerRouter");
+const { createBannerController } = require("../controllers/bannerController");
 
 test("allows editing and deleting a legacy banner with ID zero", async (t) => {
   const secret = "banner-router-test-secret";
@@ -25,7 +26,7 @@ test("allows editing and deleting a legacy banner with ID zero", async (t) => {
   const deletedIds = [];
   const app = express();
   app.use(express.json());
-  app.use("/api/admin/banners", createBannerRouter({
+  app.use("/api/admin/banners", createBannerRouter(createBannerController({
     async getById(id) {
       assert.equal(id, 0);
       return existingBanner;
@@ -38,7 +39,7 @@ test("allows editing and deleting a legacy banner with ID zero", async (t) => {
       deletedIds.push(id);
       return existingBanner;
     },
-  }));
+  })));
   const server = app.listen(0, "127.0.0.1");
   t.after(async () => {
     await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));

@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const createCodeSettingsRouter = require("./codeSettingsRouter");
+const { createCodeSettingsController } = require("../controllers/codeSettingsController");
 
 const settings = {
   shopPrefix: "SH",
@@ -24,7 +25,7 @@ test("code settings routes require an admin and validate saved settings", async 
   let saved;
   const app = express();
   app.use(express.json());
-  app.use("/api", createCodeSettingsRouter({
+  app.use("/api", createCodeSettingsRouter(createCodeSettingsController({
     async getSettings() {
       return settings;
     },
@@ -32,7 +33,7 @@ test("code settings routes require an admin and validate saved settings", async 
       saved = value;
       return value;
     },
-  }));
+  })));
   app.use((error, request, response, next) => {
     response.status(500).json({ message: error.message });
   });

@@ -3,10 +3,11 @@ const assert = require("node:assert/strict");
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const createOfferRouter = require("./offerRouter");
+const { createOfferController } = require("../controllers/offerController");
 
 async function withRouter(offerService, handler) {
   const app = express();
-  app.use("/api/offers", createOfferRouter(offerService));
+  app.use("/api/offers", createOfferRouter(createOfferController(offerService)));
   const server = app.listen(0, "127.0.0.1");
   try {
     await new Promise((resolve) => server.once("listening", resolve));

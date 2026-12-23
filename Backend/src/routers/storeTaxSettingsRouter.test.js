@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const createStoreTaxSettingsRouter = require("./storeTaxSettingsRouter");
+const { createStoreTaxSettingsController } = require("../controllers/storeTaxSettingsController");
 
 test("GST settings routes require an admin and validate persisted settings", async (t) => {
   const secret = "store-tax-settings-router-test-secret";
@@ -11,7 +12,7 @@ test("GST settings routes require an admin and validate persisted settings", asy
   const saved = [];
   const app = express();
   app.use(express.json());
-  app.use("/api/settings", createStoreTaxSettingsRouter({
+  app.use("/api/settings", createStoreTaxSettingsRouter(createStoreTaxSettingsController({
     async getSettings() {
       return { gst_enabled: true, gst_rate: 18, tax_mode: "Tax Exclusive" };
     },
@@ -23,7 +24,7 @@ test("GST settings routes require an admin and validate persisted settings", asy
         tax_mode: settings.taxMode,
       };
     },
-  }));
+  })));
   app.use((error, request, response, next) => {
     response.status(500).json({ message: error.message });
   });

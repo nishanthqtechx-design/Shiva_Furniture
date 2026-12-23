@@ -8,6 +8,27 @@ const { createUserAddressService } = require("./src/modules/userAddressService")
 const { createAuthController } = require("./src/controllers/authController");
 const { createFavoriteController } = require("./src/controllers/favoriteController");
 const { createCartController } = require("./src/controllers/cartController");
+const { createSystemController } = require("./src/controllers/systemController");
+const { createCategoryController } = require("./src/controllers/categoryController");
+const { createProductController } = require("./src/controllers/productController");
+const { createComboController } = require("./src/controllers/comboController");
+const { createOrderController } = require("./src/controllers/orderController");
+const { createBannerController, createPublicBannerController } = require("./src/controllers/bannerController");
+const { createDashboardController } = require("./src/controllers/dashboardController");
+const { createReportsController } = require("./src/controllers/reportsController");
+const { createReviewController } = require("./src/controllers/reviewController");
+const { createYoutubeVideoController } = require("./src/controllers/youtubeVideoController");
+const { createCouponController } = require("./src/controllers/couponController");
+const { createOfferController } = require("./src/controllers/offerController");
+const { createDealerController } = require("./src/controllers/dealerController");
+const { createInvoiceController } = require("./src/controllers/invoiceController");
+const { createStockController } = require("./src/controllers/stockController");
+const { createStoreTaxSettingsController } = require("./src/controllers/storeTaxSettingsController");
+const { createStoreDeliverySettingsController } = require("./src/controllers/storeDeliverySettingsController");
+const { createCodeSettingsController } = require("./src/controllers/codeSettingsController");
+const { createInvoiceProductController } = require("./src/controllers/invoiceProductController");
+const { createUserController } = require("./src/controllers/userController");
+const { createUploadController } = require("./src/controllers/uploadController");
 const { createCategoryService } = require("./src/modules/categoryService");
 const { createProductService } = require("./src/modules/productService");
 const { createComboService } = require("./src/modules/comboService");
@@ -30,6 +51,7 @@ const { createInvoiceProductService } = require("./src/modules/invoiceProductSer
 const { createFavoriteService } = require("./src/modules/favoriteService");
 const { createCartService } = require("./src/modules/cartService");
 const createAuthRouter = require("./src/routers/authRouter");
+const createSystemRouter = require("./src/routers/systemRouter");
 const createCategoryRouter = require("./src/routers/categoryRouter");
 const createProductRouter = require("./src/routers/productRouter");
 const createComboRouter = require("./src/routers/comboRouter");
@@ -52,7 +74,7 @@ const createCodeSettingsRouter = require("./src/routers/codeSettingsRouter");
 const createInvoiceProductRouter = require("./src/routers/invoiceProductRouter");
 const createFavoriteRouter = require("./src/routers/favoriteRouter");
 const createCartRouter = require("./src/routers/cartRouter");
-const { createUploadRouter } = require("./src/routers/uploadRouter");
+const createUploadRouter = require("./src/routers/uploadRouter");
 const { requireApiAuthentication } = require("./src/middleware/auth");
 
 const port = Number(process.env.PORT || 5000);
@@ -91,81 +113,69 @@ const favoriteService = createFavoriteService(pool);
 const favoriteController = createFavoriteController(favoriteService);
 const cartService = createCartService(pool);
 const cartController = createCartController(cartService);
-
-app.use(cors());
-app.use(express.json({ limit: "1mb" }));
-app.use("/uploads", express.static(path.join(__dirname, "uploads"), { dotfiles: "deny", index: false }));
-app.get("/", (request, response) => {
-  response.type("html").send("<!doctype html><html><body>Backend is running.</body></html>");
-});
-app.get("/api/health", async (request, response) => {
-  if (startupState !== "ready") {
-    response.status(503).json({ status: startupState, database: "unavailable" });
-    return;
-  }
-
-  try {
-    await pool.query("SELECT 1");
-    response.json({ status: "ok", database: "connected" });
-  } catch (error) {
-    console.error("Database health check failed:", error);
-    response.status(503).json({ status: "error", database: "unavailable" });
-  }
-});
-app.use("/api", (request, response, next) => {
-  if (startupState === "ready") {
-    next();
-    return;
-  }
-
-  response.status(503).json({
-    message: startupState === "initializing"
-      ? "Backend is initializing."
-      : "Backend initialization failed.",
-  });
-});
-app.use("/api/auth", createAuthRouter(authController));
-app.use("/api", requireApiAuthentication);
-app.use("/api/categories", createCategoryRouter(categoryService));
-app.use("/api/products", createProductRouter(productService));
-app.use("/api/combos", createComboRouter(comboService));
-app.use("/api/favorites", createFavoriteRouter(favoriteController));
-app.use("/api/cart", createCartRouter(cartController));
-app.use("/api/coupons", createCouponRouter(couponService));
-app.use("/api/offers", createOfferRouter(offerService));
-app.use("/api/orders", createOrderRouter(
+const systemController = createSystemController(pool, () => startupState);
+const categoryController = createCategoryController(categoryService);
+const productController = createProductController(productService);
+const comboController = createComboController(comboService);
+const orderController = createOrderController(
   orderService,
   cartService,
   razorpayService,
   storeTaxSettingsService,
   couponService,
   storeDeliverySettingsService,
-));
-app.use("/api/dashboard", createDashboardRouter(dashboardService));
-app.use("/api/reports", createReportsRouter(reportsService));
-app.use("/api/banners", createPublicBannerRouter(bannerService));
-app.use("/api/banners", createBannerRouter(bannerService));
-app.use("/api/admin/banners", createBannerRouter(bannerService));
-app.use("/api/reviews", createReviewRouter(reviewService));
-app.use("/api/admin/content/youtube-videos", createYoutubeVideoRouter(youtubeVideoService));
-app.use("/api/dealers", createDealerRouter(dealerService));
-app.use("/api/invoices", createInvoiceRouter(invoiceService));
-app.use("/api/stock", createStockRouter(stockService));
-app.use("/api/settings", createStoreDeliverySettingsRouter(storeDeliverySettingsService));
-app.use("/api/settings", createStoreTaxSettingsRouter(storeTaxSettingsService));
-app.use("/api", createCodeSettingsRouter(codeSettingsService));
-app.use("/api/invoice-products", createInvoiceProductRouter(invoiceProductService));
-app.use("/api/users", createUserRouter(authService, userAddressService));
-app.use("/api/auth/users", createUserRouter(authService, userAddressService));
-app.use("/api", createUploadRouter(authService));
+);
+const bannerController = createBannerController(bannerService);
+const publicBannerController = createPublicBannerController(bannerService);
+const dashboardController = createDashboardController(dashboardService);
+const reportsController = createReportsController(reportsService);
+const reviewController = createReviewController(reviewService);
+const youtubeVideoController = createYoutubeVideoController(youtubeVideoService);
+const couponController = createCouponController(couponService);
+const offerController = createOfferController(offerService);
+const dealerController = createDealerController(dealerService);
+const invoiceController = createInvoiceController(invoiceService);
+const stockController = createStockController(stockService);
+const storeTaxSettingsController = createStoreTaxSettingsController(storeTaxSettingsService);
+const storeDeliverySettingsController = createStoreDeliverySettingsController(storeDeliverySettingsService);
+const codeSettingsController = createCodeSettingsController(codeSettingsService);
+const invoiceProductController = createInvoiceProductController(invoiceProductService);
+const userController = createUserController(authService, userAddressService);
+const uploadController = createUploadController(authService);
 
-app.use((error, request, response, next) => {
-  console.error("Backend request failed:", error);
-  const status = Number.isInteger(error.status) && error.status >= 400 && error.status < 500
-    ? error.status
-    : 500;
-  response.status(status).json({ message: status === 500 ? "Internal server error." : error.message });
-});
+app.use(cors());
+app.use(express.json({ limit: "1mb" }));
+app.use("/uploads", express.static(path.join(__dirname, "uploads"), { dotfiles: "deny", index: false }));
+app.use(createSystemRouter(systemController));
+app.use("/api/auth", createAuthRouter(authController));
+app.use("/api", requireApiAuthentication);
+app.use("/api/categories", createCategoryRouter(categoryController));
+app.use("/api/products", createProductRouter(productController));
+app.use("/api/combos", createComboRouter(comboController));
+app.use("/api/favorites", createFavoriteRouter(favoriteController));
+app.use("/api/cart", createCartRouter(cartController));
+app.use("/api/coupons", createCouponRouter(couponController));
+app.use("/api/offers", createOfferRouter(offerController));
+app.use("/api/orders", createOrderRouter(orderController));
+app.use("/api/dashboard", createDashboardRouter(dashboardController));
+app.use("/api/reports", createReportsRouter(reportsController));
+app.use("/api/banners", createPublicBannerRouter(publicBannerController));
+app.use("/api/banners", createBannerRouter(bannerController));
+app.use("/api/admin/banners", createBannerRouter(bannerController));
+app.use("/api/reviews", createReviewRouter(reviewController));
+app.use("/api/admin/content/youtube-videos", createYoutubeVideoRouter(youtubeVideoController));
+app.use("/api/dealers", createDealerRouter(dealerController));
+app.use("/api/invoices", createInvoiceRouter(invoiceController));
+app.use("/api/stock", createStockRouter(stockController));
+app.use("/api/settings", createStoreDeliverySettingsRouter(storeDeliverySettingsController));
+app.use("/api/settings", createStoreTaxSettingsRouter(storeTaxSettingsController));
+app.use("/api", createCodeSettingsRouter(codeSettingsController));
+app.use("/api/invoice-products", createInvoiceProductRouter(invoiceProductController));
+app.use("/api/users", createUserRouter(userController));
+app.use("/api/auth/users", createUserRouter(userController));
+app.use("/api", createUploadRouter(uploadController));
+
+app.use(systemController.handleError);
 
 async function start() {
   app.listen(port, () => {

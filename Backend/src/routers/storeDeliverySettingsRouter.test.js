@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const createStoreDeliverySettingsRouter = require("./storeDeliverySettingsRouter");
+const { createStoreDeliverySettingsController } = require("../controllers/storeDeliverySettingsController");
 
 test("public delivery settings are readable and admin changes are validated and saved", async (t) => {
   const secret = "store-delivery-settings-router-test-secret";
@@ -23,7 +24,7 @@ test("public delivery settings are readable and admin changes are validated and 
   };
   const app = express();
   app.use(express.json());
-  app.use("/api/settings", createStoreDeliverySettingsRouter({
+  app.use("/api/settings", createStoreDeliverySettingsRouter(createStoreDeliverySettingsController({
     async getSettings() {
       return settings;
     },
@@ -42,7 +43,7 @@ test("public delivery settings are readable and admin changes are validated and 
         store_longitude: value.storeLongitude,
       } };
     },
-  }));
+  })));
   app.use((error, request, response, next) => {
     response.status(error.status || 500).json({ message: error.message });
   });

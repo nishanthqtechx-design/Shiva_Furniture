@@ -1,5 +1,18 @@
 function createAuthController(authService) {
   return {
+    index(request, response) {
+      return response.json({
+        message: "Authentication API",
+        endpoints: {
+          register: "POST /api/auth/register",
+          login: "POST /api/auth/login",
+          googleLogin: "POST /api/auth/google-login",
+          google: "POST /api/auth/google",
+          listUsers: "GET /api/auth/users (admin Bearer token required)",
+        },
+      });
+    },
+
     async register(request, response, next) {
       const body = request.body || {};
       const username = typeof body.username === "string" ? body.username.trim() : "";

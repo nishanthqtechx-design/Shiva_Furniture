@@ -3,15 +3,16 @@ const assert = require("node:assert/strict");
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const createReportsRouter = require("./reportsRouter");
+const { createReportsController } = require("../controllers/reportsController");
 
 test("reports endpoints reject unauthenticated and non-admin callers", async (t) => {
   const secret = "reports-router-test-secret";
   const previousSecret = process.env.JWT_SECRET;
   process.env.JWT_SECRET = secret;
   const app = express();
-  app.use("/api/reports", createReportsRouter({
+  app.use("/api/reports", createReportsRouter(createReportsController({
     getSummary: async () => { throw new Error("Protected report service was reached."); },
-  }));
+  })));
   const server = app.listen(0);
   t.after(async () => {
     await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));

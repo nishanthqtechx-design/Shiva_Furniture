@@ -1,63 +1,17 @@
 const express = require("express");
 const { requireAuthentication, requireAdmin } = require("../middleware/auth");
 
-function readFilters(query) {
-  const stringValue = (value) => typeof value === "string" ? value.trim() : "";
-  return {
-    period: stringValue(query.period) || "this-month",
-    from: stringValue(query.from),
-    to: stringValue(query.to),
-  };
-}
-
-function createReportsRouter(reportsService) {
+function createReportsRouter(controller) {
   const router = express.Router();
   router.use(requireAuthentication, requireAdmin);
-
-  router.get("/options", async (request, response, next) => {
-    try {
-      return response.json(await reportsService.getOptions());
-    } catch (error) {
-      return next(error);
-    }
-  });
-
-  router.get("/summary", async (request, response, next) => {
-    try {
-      return response.json(await reportsService.getSummary(readFilters(request.query)));
-    } catch (error) {
-      if (error.status === 400) return response.status(400).json({ message: error.message });
-      return next(error);
-    }
-  });
-
-  router.get("/:type", async (request, response, next) => {
-    try {
-      const report = await reportsService.getReport(request.params.type, readFilters(request.query));
-      return response.json(report);
-    } catch (error) {
-      if (error.status === 400) return response.status(400).json({ message: error.message });
-      return next(error);
-    }
-  });
-
-  const writeRecord = (createRecord, responseStatus = 201) => async (request, response, next) => {
-    try {
-      const actor = request.auth?.user_id || null;
-      const record = await createRecord(request.body, actor);
-      return response.status(responseStatus).json({ record });
-    } catch (error) {
-      if (error.status) return response.status(error.status).json({ message: error.message });
-      return next(error);
-    }
-  };
-
-  router.post("/suppliers", writeRecord((body) => reportsService.createSupplier(body)));
-  router.post("/purchases", writeRecord((body, actor) => reportsService.createPurchase(body, actor)));
-  router.post("/purchase-payments", writeRecord((body) => reportsService.createPurchasePayment(body)));
-  router.post("/expenses", writeRecord((body, actor) => reportsService.createExpense(body, actor)));
-  router.post("/purchase-returns", writeRecord((body, actor) => reportsService.createPurchaseReturn(body, actor)));
-
+  router.get("/options", controller.handler0);
+  router.get("/summary", controller.handler1);
+  router.get("/:type", controller.handler2);
+  router.post("/suppliers", controller.handler3);
+  router.post("/purchases", controller.handler4);
+  router.post("/purchase-payments", controller.handler5);
+  router.post("/expenses", controller.handler6);
+  router.post("/purchase-returns", controller.handler7);
   return router;
 }
 
