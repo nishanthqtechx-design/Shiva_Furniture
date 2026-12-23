@@ -79,6 +79,7 @@ const pageTitles = {
   "/admin/reviews": "Reviews",
   "/admin/reports": "Reports",
   "/admin/settings": "Settings",
+  "/admin/settings/code-generation": "Code Generation",
   "/admin/profile": "Profile",
   "/admin/settings/profile": "Profile",
 };

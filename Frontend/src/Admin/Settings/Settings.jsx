@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   ArrowUpRight,
   CreditCard,
+  Hash,
   LocateFixed,
   LoaderCircle,
   Percent,
@@ -174,6 +175,13 @@ const SETTINGS_SECTIONS = [
       { name: "deliveryArea", label: "Delivery service area", type: "select", options: ["Local", "City", "Custom radius"], placeholder: "Select a service area" },
       { name: "estimatedDelivery", label: "Estimated delivery", placeholder: "e.g. 3-7 business days" },
     ],
+  },
+  {
+    id: "code-generation",
+    title: "Code Generation",
+    description: "Configure prefixes and number lengths for your records.",
+    icon: Hash,
+    path: "/admin/settings/code-generation",
   },
 ];
 
@@ -423,7 +431,7 @@ export default function Settings() {
   const [deliverySettingsLoadKey, setDeliverySettingsLoadKey] = useState(0);
   const [gettingStoreLocation, setGettingStoreLocation] = useState(false);
   const autoStoreLocationRequested = useRef(false);
-  const activeSectionData = SETTINGS_SECTIONS.find((section) => section.id === activeSection);
+  const activeSectionData = SETTINGS_SECTIONS.find((section) => section.id === activeSection && !section.path);
   const currentGstRate = Number(String(settings.gstRate).replace("%", "").trim());
   const taxSettingsDirty = savedTaxSettings !== null && (
     settings.gstEnabled !== savedTaxSettings.gstEnabled ||
@@ -694,7 +702,13 @@ export default function Settings() {
               <button
                 key={section.id}
                 type="button"
-                onClick={() => setActiveSection(section.id)}
+                onClick={() => {
+                  if (section.path) {
+                    navigate(section.path);
+                    return;
+                  }
+                  setActiveSection(section.id);
+                }}
                 className="group relative flex min-h-52 flex-col overflow-hidden rounded-2xl border border-orange-100/80 bg-gradient-to-br from-white via-white to-orange-50/60 p-5 text-left shadow-[0_8px_24px_rgba(74,46,25,0.06)] transition-all duration-200 hover:-translate-y-1 hover:border-orange-200 hover:shadow-[0_14px_30px_rgba(74,46,25,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/50"
               >
                 <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-orange-100/40 transition-transform duration-300 group-hover:scale-125" />

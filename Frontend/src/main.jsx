@@ -54,6 +54,7 @@ const Dealers = React.lazy(() => import("./Admin/Dealers/Dealers.jsx"));
 const AddInvoice = React.lazy(() => import("./Admin/Dealers/AddInvoice.jsx"));
 const StockMovementHistory = React.lazy(() => import("./Admin/Stocks/StockMovementHistory.jsx"));
 const SettingsPage = React.lazy(() => import("./Admin/Settings/Settings.jsx"));
+const CodeSettingsPage = React.lazy(() => import("./Admin/Settings/CodeSettings.jsx"));
 const Profile = React.lazy(() => import("./Admin/Settings/Profile.jsx"));
 
 const ErrorPage = React.lazy(() => import("./Admin/Pages/ErrorPage.jsx"));
@@ -144,6 +145,7 @@ const router = createHashRouter([
           { path: "dealers", element: <Dealers /> },
           { path: "invoices/add", element: <AddInvoice /> },
           { path: "settings", element: <SettingsPage /> },
+          { path: "settings/code-generation", element: <CodeSettingsPage /> },
           { path: "profile", element: <Profile /> },
         ],
       },

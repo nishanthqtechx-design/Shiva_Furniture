@@ -1658,6 +1658,15 @@ async function initializeDatabase(pool) {
       updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS code_settings (
+      id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
+      shop_prefix VARCHAR(10) NOT NULL DEFAULT 'SH',
+      code_separator VARCHAR(1) NOT NULL DEFAULT '-',
+      codes_json LONGTEXT NOT NULL,
+      updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  `);
   const [storeTaxSettingColumns] = await pool.execute(
     `SELECT COLUMN_NAME
      FROM INFORMATION_SCHEMA.COLUMNS
@@ -1921,6 +1930,8 @@ async function initializeDatabase(pool) {
   await pool.query("INSERT IGNORE INTO stock_settings (id, allow_negative_stock) VALUES (1, 0)");
   await pool.query("INSERT IGNORE INTO store_tax_settings (id, gst_enabled, gst_rate, tax_mode) VALUES (1, 1, 18.00, 'Tax Exclusive')");
   await pool.query("INSERT IGNORE INTO store_delivery_settings (id) VALUES (1)");
+  await pool.query(`INSERT IGNORE INTO code_settings (id, shop_prefix, code_separator, codes_json) VALUES
+    (1, 'SH', '-', '{"product":{"prefix":"DR","digits":3},"tackOrder":{"prefix":"OR","digits":3},"billing":{"prefix":"BL","digits":3},"customer":{"prefix":"CU","digits":3},"category":{"prefix":"CA","digits":3},"fabric":{"prefix":"FB","digits":3}}')`);
   await pool.query(`
     INSERT IGNORE INTO stock_transactions
       (transaction_ref, transaction_type, reference_type, reference_id, reference_number, remarks)
