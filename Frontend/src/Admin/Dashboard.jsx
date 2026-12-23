@@ -450,23 +450,23 @@ const Dashboard = () => {
                         {quickActions.length} shortcuts
                     </span>
                 </div>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-5">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
                     {quickActions.map((action) => (
                         <button
                             key={action.label}
                             type="button"
                             onClick={() => navigate(action.path)}
-                            className={`dashboard-action-card group relative flex min-h-20 items-center gap-2 overflow-hidden rounded-xl border border-orange-100/80 bg-white/95 px-2.5 py-3 text-left shadow-[0_8px_24px_rgba(74,46,25,0.06)] ${action.border} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/40`}
+                            className={`dashboard-action-card group relative flex min-h-24 items-center gap-3 overflow-hidden rounded-xl border border-orange-100/80 bg-white/95 px-3 py-3 text-left shadow-[0_8px_24px_rgba(74,46,25,0.06)] ${action.border} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/40`}
                         >
                             <span className={`absolute inset-y-3 left-0 w-1 rounded-r-full bg-gradient-to-b ${action.color}`} />
-                            <div className={`relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-lg transition-transform duration-200 group-hover:scale-105 ${action.color}`}>
+                            <div className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-lg transition-transform duration-200 group-hover:scale-105 ${action.color}`}>
                                 {action.icon}
                             </div>
                             <span className="relative z-10 min-w-0 flex-1">
-                                <span className="block truncate text-xs font-bold text-slate-800 xl:text-sm">{action.label}</span>
-                                <span className="mt-0.5 hidden truncate text-[11px] text-stone-500 xl:block">{action.description}</span>
+                                <span className="block text-sm font-bold leading-5 text-slate-800">{action.label}</span>
+                                <span className="mt-0.5 block text-[11px] leading-4 text-stone-500">{action.description}</span>
                             </span>
-                            <FiArrowUpRight className="relative z-10 hidden shrink-0 text-stone-400 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-orange-600 xl:block" size={16} />
+                            <FiArrowUpRight className="relative z-10 shrink-0 text-stone-400 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-orange-600" size={16} />
                         </button>
                     ))}
                 </div>
