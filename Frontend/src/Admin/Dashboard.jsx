@@ -290,7 +290,7 @@ const Dashboard = () => {
             <section
                 className="dashboard-hero relative flex min-h-36 flex-col items-start justify-center gap-3 overflow-hidden rounded-2xl border border-[#386b5c] bg-cover bg-center px-4 py-6 shadow-[0_16px_34px_rgba(25,57,47,0.2)] sm:flex-row sm:items-center sm:justify-between sm:px-7"
                 style={{
-                    backgroundImage: "radial-gradient(circle at 88% 18%, rgba(171, 68, 13, 0.3), transparent 25%), radial-gradient(circle at 72% 112%, rgba(85, 165, 139, 0.28), transparent 42%), linear-gradient(115deg, #173b34 0%, #205448 58%, #30271b 100%)",
+                    backgroundImage: "linear-gradient(90deg, rgba(13, 24, 39, 0.38) 0%, rgba(13, 24, 39, 0.14) 52%, rgba(13, 24, 39, 0.04) 100%), url('/images/welcome.png')",
                 }}
             >
                 <div className="absolute -right-8 -top-14 h-48 w-48 rounded-full border border-white/10" />
