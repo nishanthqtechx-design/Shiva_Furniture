@@ -204,7 +204,7 @@ function getSeedVariants(product) {
   });
 }
 
-function createProductService(pool) {
+function createProductService(pool, codeSettingsService) {
   const stockService = createStockService(pool);
 
   async function getById(id) {
@@ -218,28 +218,8 @@ function createProductService(pool) {
     return rows[0] ? toProduct(rows[0]) : null;
   }
 
-  async function generateCode() {
-    const year = new Date().getFullYear();
-    const prefix = `QF-${year}-`;
-    const [rows] = await pool.execute(
-      `SELECT COALESCE(MAX(CAST(SUBSTRING_INDEX(product_code, '-', -1) AS UNSIGNED)), 0) AS lastSequence
-       FROM products
-       WHERE product_code LIKE ?`,
-      [`${prefix}%`],
-    );
-    let nextSequence = Number(rows[0]?.lastSequence || 0) + 1;
-
-    for (let attempt = 0; attempt < 10000; attempt += 1) {
-      const productCode = `${prefix}${String(nextSequence).padStart(5, "0")}`;
-      const [matches] = await pool.execute(
-        "SELECT id FROM products WHERE product_code = ? LIMIT 1",
-        [productCode],
-      );
-      if (!matches.length) return productCode;
-      nextSequence += 1;
-    }
-
-    throw new Error("Could not generate an available product SKU.");
+  async function generateCode(executor = pool) {
+    return codeSettingsService.generateNextCode("product", executor);
   }
 
   async function save(product, actor) {
@@ -343,6 +323,7 @@ function createProductService(pool) {
             [product.product_code],
           );
           if (existing.length) continue;
+          const productCode = await codeSettingsService.generateNextCode("product", connection);
 
           const mrp = Number(product.mrp);
           const offer = Number(product.offer) || 0;
@@ -352,6 +333,7 @@ function createProductService(pool) {
           );
           const data = {
             ...product,
+            product_code: productCode,
             product_type: "Variable Product",
             status: "Active",
             rating: 5,
@@ -369,7 +351,7 @@ function createProductService(pool) {
               selling_price, total_stock, rating, status, product_data)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
-              product.product_code,
+              productCode,
               product.name,
               product.category,
               product.subcategory,

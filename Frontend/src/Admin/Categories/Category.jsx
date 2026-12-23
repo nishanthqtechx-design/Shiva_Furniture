@@ -147,7 +147,7 @@ const Category = () => {
     };
 
     const handleSaveCategory = async () => {
-        if (!formData.catId || !formData.name) return;
+        if ((isEditing && !formData.catId) || !formData.name) return;
 
         const newCatData = {
             ...formData,
@@ -163,7 +163,11 @@ const Category = () => {
                 ));
             } else {
                 const response = await api.post("/categories", newCatData);
-                setCategories([{ ...newCatData, id: response.data.id }, ...categories]);
+                setCategories([{
+                    ...newCatData,
+                    id: response.data.id,
+                    catId: response.data.catId,
+                }, ...categories]);
                 toast.success("Category created successfully!");
             }
             setIsModalOpen(false);
@@ -196,19 +200,16 @@ const Category = () => {
         setIsEditing(false);
     };
 
-    const openAddModal = () => {
-        let nextId = "CAT001";
-        if (categories.length > 0) {
-            const existingIds = categories.map(c => {
-                const match = c.catId.match(/\d+/);
-                return match ? parseInt(match[0], 10) : 0;
-            });
-            const maxId = Math.max(...existingIds);
-            nextId = `CAT${String(maxId + 1).padStart(3, '0')}`;
-        }
+    const openAddModal = async () => {
         resetModalForm();
-        setFormData(prev => ({ ...prev, catId: nextId }));
         setIsModalOpen(true);
+        try {
+            const { data } = await api.get("/categories/latest-code");
+            setFormData(prev => ({ ...prev, catId: data.latestCode }));
+        } catch (error) {
+            console.error("Failed to generate category code:", error);
+            toast.error(error.response?.data?.message || "Could not generate a category code.");
+        }
     };
 
     const openEditModal = (category) => {
@@ -548,12 +549,13 @@ const Category = () => {
                                 {/* Left Column: Inputs */}
                                 <div className="space-y-4">
                                     <div>
-                                        <label className="block text-xs font-bold text-gray-700 mb-1.5">Category ID (Auto)</label>
+                                        <label className="block text-xs font-bold text-gray-700 mb-1.5">Category Code (Auto)</label>
                                         <input
                                             type="text"
                                             name="catId"
                                             value={formData.catId}
                                             readOnly
+                                            placeholder="Generated from code settings"
                                             className="w-full bg-gray-50 border border-gray-200 text-gray-500 font-bold rounded-xl px-4 py-2.5 cursor-not-allowed focus:outline-none text-sm"
                                         />
                                     </div>

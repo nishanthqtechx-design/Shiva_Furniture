@@ -64,7 +64,7 @@ function normalizeDateTime(value, field) {
   return `${match[1]}:${match[2] || "00"}`;
 }
 
-function normalizeCoupon(body, existing = {}) {
+function normalizeCoupon(body, existing = {}, allowGeneratedCode = false) {
   const input = { ...existing, ...body };
   const code = typeof input.code === "string" ? input.code.trim().toUpperCase() : "";
   const name = typeof input.name === "string" ? input.name.trim() : "";
@@ -84,8 +84,10 @@ function normalizeCoupon(body, existing = {}) {
   const applicableCategoryIds = normalizeIdArray(input.applicable_category_ids, "Category IDs");
   const applicableSubcategoryIds = normalizeIdArray(input.applicable_subcategory_ids, "Subcategory IDs");
 
-  if (!code || code.length > 64 || !/^[A-Z0-9][A-Z0-9_-]*$/.test(code)) {
-    throw badRequest("Coupon code may contain only letters, numbers, hyphens, and underscores.");
+  if ((!code && !allowGeneratedCode) ||
+      code.length > 64 ||
+      (code && !/^[A-Z0-9][A-Z0-9_/-]*$/.test(code))) {
+    throw badRequest("Coupon code may contain only letters, numbers, hyphens, underscores, and slashes.");
   }
   if (!name || name.length > 160) throw badRequest("Coupon name is required and must be 160 characters or fewer.");
   if (description.length > 5000) throw badRequest("Description must be 5,000 characters or fewer.");
@@ -152,7 +154,7 @@ function createCouponController(couponService) {
 
   handlers.handler1 = async (request, response, next) => {
     try {
-      const coupon = await couponService.create(normalizeCoupon(request.body || {}));
+      const coupon = await couponService.create(normalizeCoupon(request.body || {}, {}, true));
       return response.status(201).json({ success: true, coupon });
     } catch (error) {
       if (error.status === 400) return response.status(400).json({ message: error.message });

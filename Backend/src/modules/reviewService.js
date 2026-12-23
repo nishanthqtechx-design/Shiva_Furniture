@@ -1,4 +1,4 @@
-function createReviewService(pool) {
+function createReviewService(pool, codeSettingsService) {
   async function getById(id) {
     const [rows] = await pool.execute(
       `SELECT reviews.*, products.name AS product_name, combos.name AS combo_name
@@ -14,7 +14,7 @@ function createReviewService(pool) {
   return {
     async listPublished() {
       const [reviews] = await pool.execute(
-        `SELECT reviews.id, reviews.product_id, reviews.combo_id, reviews.user_name, reviews.rating,
+        `SELECT reviews.id, reviews.review_code, reviews.product_id, reviews.combo_id, reviews.user_name, reviews.rating,
                 reviews.comment, reviews.review_image, reviews.admin_reply, reviews.created_at,
                 products.name AS product_name, combos.name AS combo_name
          FROM reviews
@@ -29,7 +29,7 @@ function createReviewService(pool) {
 
     async listPublishedForProduct(productId) {
       const [reviews] = await pool.execute(
-        `SELECT reviews.id, reviews.product_id, reviews.user_name, reviews.rating,
+        `SELECT reviews.id, reviews.review_code, reviews.product_id, reviews.user_name, reviews.rating,
                 reviews.comment, reviews.review_image, reviews.admin_reply, reviews.created_at
          FROM reviews
          WHERE reviews.status = 'Published' AND reviews.product_id = ?
@@ -41,7 +41,7 @@ function createReviewService(pool) {
 
     async listPublishedForCombo(comboId) {
       const [reviews] = await pool.execute(
-        `SELECT reviews.id, reviews.combo_id, reviews.user_name, reviews.rating,
+        `SELECT reviews.id, reviews.review_code, reviews.combo_id, reviews.user_name, reviews.rating,
                 reviews.comment, reviews.review_image, reviews.admin_reply, reviews.created_at
          FROM reviews
          WHERE reviews.status = 'Published' AND reviews.combo_id = ?
@@ -113,10 +113,12 @@ function createReviewService(pool) {
     getById,
 
     async create(review) {
+      const reviewCode = await codeSettingsService.generateNextCode("review");
       const [result] = await pool.execute(
-        `INSERT INTO reviews (product_id, user_name, user_email, rating, comment, review_image)
-         VALUES (?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO reviews (review_code, product_id, user_name, user_email, rating, comment, review_image)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
         [
+          reviewCode,
           review.product_id,
           review.user_name,
           review.user_email,
@@ -129,26 +131,28 @@ function createReviewService(pool) {
     },
 
     async createCustomer(review, userId) {
+      const reviewCode = await codeSettingsService.generateNextCode("review");
       const [result] = await pool.execute(
         `INSERT INTO reviews
-           (product_id, reviewer_user_id, user_name, user_email, rating, comment, review_image)
-         SELECT ?, users.id, users.username, users.email, ?, ?, ?
+           (review_code, product_id, reviewer_user_id, user_name, user_email, rating, comment, review_image)
+         SELECT ?, ?, users.id, users.username, users.email, ?, ?, ?
          FROM users
          WHERE users.id = ?`,
-        [review.product_id, review.rating, review.comment, review.review_image, userId],
+        [reviewCode, review.product_id, review.rating, review.comment, review.review_image, userId],
       );
       if (!result.affectedRows) return null;
       return getById(result.insertId);
     },
 
     async createCustomerCombo(review, userId) {
+      const reviewCode = await codeSettingsService.generateNextCode("review");
       const [result] = await pool.execute(
         `INSERT INTO reviews
-           (combo_id, reviewer_user_id, user_name, user_email, rating, comment, review_image)
-         SELECT ?, users.id, users.username, users.email, ?, ?, ?
+           (review_code, combo_id, reviewer_user_id, user_name, user_email, rating, comment, review_image)
+         SELECT ?, ?, users.id, users.username, users.email, ?, ?, ?
          FROM users
          WHERE users.id = ?`,
-        [review.combo_id, review.rating, review.comment, review.review_image, userId],
+        [reviewCode, review.combo_id, review.rating, review.comment, review.review_image, userId],
       );
       if (!result.affectedRows) return null;
       return getById(result.insertId);

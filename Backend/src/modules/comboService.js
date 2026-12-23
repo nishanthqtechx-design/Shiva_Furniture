@@ -169,27 +169,14 @@ function getComponentStock(product, item) {
   return totalStock;
 }
 
-function createComboService(pool) {
+function createComboService(pool, codeSettingsService) {
   async function getById(id, executor = pool) {
     const [rows] = await executor.execute("SELECT * FROM combos WHERE id = ? LIMIT 1", [id]);
     return rows[0] ? toCombo(rows[0]) : null;
   }
 
   async function generateCode(executor = pool) {
-    const prefix = `QFC-${new Date().getFullYear()}-`;
-    const [rows] = await executor.execute(
-      `SELECT COALESCE(MAX(CAST(SUBSTRING_INDEX(combo_code, '-', -1) AS UNSIGNED)), 0) AS lastSequence
-       FROM combos WHERE combo_code LIKE ?`,
-      [`${prefix}%`],
-    );
-    let sequence = Number(rows[0]?.lastSequence || 0) + 1;
-    for (let attempt = 0; attempt < 10000; attempt += 1) {
-      const code = `${prefix}${String(sequence).padStart(5, "0")}`;
-      const [matches] = await executor.execute("SELECT id FROM combos WHERE combo_code = ? LIMIT 1", [code]);
-      if (!matches.length) return code;
-      sequence += 1;
-    }
-    throw new Error("Could not generate an available combo code.");
+    return codeSettingsService.generateNextCode("combo", executor);
   }
 
   async function save(id, input, actor) {

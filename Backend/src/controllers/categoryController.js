@@ -14,7 +14,7 @@ function normalizeStringArray(value, fieldName) {
   return value.map((entry) => entry.trim()).filter(Boolean);
 }
 
-function normalizeCategory(body, includeCatId) {
+function normalizeCategory(body) {
   const catId = typeof body.catId === "string" ? body.catId.trim() : "";
   const name = typeof body.name === "string" ? body.name.trim() : "";
   const description = body.description == null
@@ -23,8 +23,8 @@ function normalizeCategory(body, includeCatId) {
       ? body.description.trim()
       : null;
 
-  if (includeCatId && (!catId || catId.length > 64)) {
-    throw badRequest("Category ID is required and must be 64 characters or fewer.");
+  if (catId.length > 64) {
+    throw badRequest("Category code must be 64 characters or fewer.");
   }
   if (!name || name.length > 191) {
     throw badRequest("Category name is required and must be 191 characters or fewer.");
@@ -59,12 +59,12 @@ function createCategoryController(categoryService) {
 
   handlers.handler1 = async (request, response, next) => {
     try {
-      const category = normalizeCategory(request.body || {}, true);
-      const id = await categoryService.create({
+      const category = normalizeCategory(request.body || {});
+      const created = await categoryService.create({
         ...category,
         userId: request.auth.user_id || null,
       });
-      return response.status(201).json({ id });
+      return response.status(201).json(created);
     } catch (error) {
       if (error.code === "ER_DUP_ENTRY") {
         return response.status(409).json({ message: "A category with this ID already exists." });
@@ -81,7 +81,7 @@ function createCategoryController(categoryService) {
   handlers.handler2 = async (request, response, next) => {
     try {
       const catId = request.params.catId.trim();
-      const category = normalizeCategory(request.body || {}, false);
+      const category = normalizeCategory(request.body || {});
       const updated = await categoryService.update(catId, category);
       if (!updated) {
         return response.status(404).json({ message: "Category was not found." });
@@ -109,6 +109,13 @@ function createCategoryController(categoryService) {
     }
   };
 
+  handlers.handler4 = async (request, response, next) => {
+    try {
+      return response.json({ latestCode: await categoryService.generateCode() });
+    } catch (error) {
+      return next(error);
+    }
+  };
 
   return handlers;
 

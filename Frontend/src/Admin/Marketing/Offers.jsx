@@ -110,7 +110,9 @@ function Offers() {
     return (offers || []).filter((offer) => {
       const matchesSearch = !query ||
         String(offer.title || "").toLowerCase().includes(query) ||
-        String(offer.id || "").toLowerCase().includes(query);
+        String(offer.id || "").toLowerCase().includes(query) ||
+        String(offer.offer_code || "").toLowerCase().includes(query) ||
+        String(offer.header_tag_code || "").toLowerCase().includes(query);
       const matchesStatus = statusFilter === "all" || offer.status === statusFilter;
       return matchesSearch && matchesStatus;
     });
@@ -135,7 +137,8 @@ function Offers() {
       ? { ...item, show_in_header: showInHeader }
       : item));
     try {
-      await api.patch(`/offers/${offer.id}/header`, { show_in_header: showInHeader });
+      const { data } = await api.patch(`/offers/${offer.id}/header`, { show_in_header: showInHeader });
+      setOffers((current) => current.map((item) => item.id === offer.id ? data.offer : item));
     } catch (error) {
       setOffers((current) => current.map((item) => item.id === offer.id
         ? { ...item, show_in_header: previousValue }
@@ -225,7 +228,8 @@ function Offers() {
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <h3 className="truncate text-sm font-bold text-slate-800">{offer.title}</h3>
-                <p className="mt-1 text-[10px] font-semibold text-slate-400">Offer ID #{offer.id}</p>
+                <p className="mt-1 font-mono text-[10px] font-semibold text-primary-dark">{offer.offer_code || `Offer ID #${offer.id}`}</p>
+                {offer.header_tag_code && <p className="mt-1 font-mono text-[10px] font-semibold text-slate-400">Header: {offer.header_tag_code}</p>}
               </div>
               <span className={`shrink-0 rounded-lg px-2 py-1 text-[10px] font-bold uppercase ${isActive ? "bg-emerald-50 text-emerald-600" : "bg-orange-50 text-orange-600"}`}>
                 {getStatusLabel(offer)}
@@ -345,7 +349,7 @@ function Offers() {
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
                           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-primary-dark"><Icon className="h-5 w-5" /></span>
-                          <div className="min-w-0"><p className="max-w-xs truncate text-sm font-bold text-slate-900">{offer.title}</p><p className="mt-1 max-w-xs truncate text-xs text-slate-400">{offer.description}</p></div>
+                          <div className="min-w-0"><p className="max-w-xs truncate text-sm font-bold text-slate-900">{offer.title}</p><p className="mt-1 font-mono text-[10px] font-semibold text-primary-dark">{offer.offer_code || `Offer ID #${offer.id}`}</p>{offer.header_tag_code && <p className="mt-0.5 font-mono text-[10px] text-slate-400">Header: {offer.header_tag_code}</p>}<p className="mt-1 max-w-xs truncate text-xs text-slate-400">{offer.description}</p></div>
                         </div>
                       </td>
                       <td className="px-5 py-4"><span className="inline-flex rounded-lg bg-amber-100 px-3 py-1.5 text-sm font-extrabold text-amber-800">{Number(offer.offer_percentage)}% OFF</span></td>
@@ -393,7 +397,7 @@ function Offers() {
               <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
                 <div className="flex items-center gap-4 rounded-2xl bg-gradient-to-r from-orange-50 to-amber-50 p-5">
                   {(() => { const Icon = OFFER_ICONS[dialog.offer.icon] || Tag; return <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-primary-dark shadow-sm"><Icon className="h-6 w-6" /></span>; })()}
-                  <div><p className="text-2xl font-black text-secondary-dark">{Number(dialog.offer.offer_percentage)}% OFF</p><p className="mt-1 text-sm text-slate-500">Offer ID #{dialog.offer.id}</p></div>
+                  <div><p className="text-2xl font-black text-secondary-dark">{Number(dialog.offer.offer_percentage)}% OFF</p><p className="mt-1 font-mono text-sm text-primary-dark">{dialog.offer.offer_code || `Offer ID #${dialog.offer.id}`}</p>{dialog.offer.header_tag_code && <p className="mt-1 font-mono text-xs text-slate-500">Header tag: {dialog.offer.header_tag_code}</p>}</div>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="rounded-xl border border-slate-100 p-4"><p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Status</p><p className="mt-2 font-bold text-slate-800">{getStatusLabel(dialog.offer)}</p></div>
@@ -406,9 +410,15 @@ function Offers() {
               <form onSubmit={saveOffer} className="flex min-h-0 flex-1 flex-col overflow-hidden">
                 <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
                   <label className="block">
-                    <span className="mb-1.5 block text-sm font-semibold text-slate-700">Offer ID</span>
-                    <input readOnly value={dialog.mode === "edit" ? dialog.offer.id : "Generated automatically"} className="w-full cursor-not-allowed rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-medium text-gray-500 outline-none" />
+                    <span className="mb-1.5 block text-sm font-semibold text-slate-700">Offer code</span>
+                    <input readOnly value={dialog.mode === "edit" ? dialog.offer.offer_code || "Existing offer" : "Generated automatically on save"} className="w-full cursor-not-allowed rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-medium text-gray-500 outline-none" />
                   </label>
+                  {form.show_in_header && (
+                    <label className="block">
+                      <span className="mb-1.5 block text-sm font-semibold text-slate-700">Top header tag code</span>
+                      <input readOnly value={dialog.mode === "edit" ? dialog.offer.header_tag_code || "Generated when enabled" : "Generated when enabled"} className="w-full cursor-not-allowed rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-medium text-gray-500 outline-none" />
+                    </label>
+                  )}
                   <label className="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-orange-100 bg-orange-50/60 px-4 py-3 text-sm font-semibold text-slate-700">
                     <input type="checkbox" checked={Boolean(form.show_in_header)} onChange={(event) => setForm((current) => ({ ...current, show_in_header: event.target.checked }))} className="h-4 w-4 rounded border-slate-300 accent-primary focus:ring-2 focus:ring-orange-500" />
                     Show on Website Header

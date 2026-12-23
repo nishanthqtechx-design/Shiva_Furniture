@@ -16,7 +16,7 @@ const VIDEO_COLUMNS = [
   "updated_at",
 ].join(", ");
 
-function createYoutubeVideoService(pool) {
+function createYoutubeVideoService(pool, codeSettingsService) {
   async function getById(id) {
     const [rows] = await pool.execute(
       `SELECT ${VIDEO_COLUMNS} FROM youtube_videos WHERE id = ? LIMIT 1`,
@@ -34,24 +34,20 @@ function createYoutubeVideoService(pool) {
     },
 
     async getNextVideoCode() {
-      const [rows] = await pool.execute(
-        `SELECT COALESCE(MAX(CAST(SUBSTRING(video_code, 4) AS UNSIGNED)), 0) AS lastSequence
-         FROM youtube_videos
-         WHERE video_code REGEXP '^YT-[0-9]+$'`,
-      );
-      return `YT-${String(Number(rows[0]?.lastSequence || 0) + 1).padStart(5, "0")}`;
+      return codeSettingsService.generateNextCode("video");
     },
 
     getById,
 
     async create(video) {
+      const videoCode = await codeSettingsService.generateNextCode("video");
       const [result] = await pool.execute(
         `INSERT INTO youtube_videos
          (video_code, title, video_source, video_url, video_id, description, thumbnail_image, thumbnail_url,
           application_links, documents, follow_up_notes, status)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
-          video.video_code,
+          videoCode,
           video.title,
           video.video_source,
           video.video_url,

@@ -474,8 +474,8 @@ function Coupons() {
             </header>
             <form id="coupon-form" onSubmit={handleSubmit} className="coupon-modal-form min-h-0 flex-1 space-y-5 overflow-y-auto bg-white p-6">
               <div className="grid gap-4 sm:grid-cols-2">
-                <label className="text-xs font-bold text-slate-700">Coupon code *
-                  <input required maxLength={64} pattern="[A-Za-z0-9][A-Za-z0-9_-]*" name="code" value={formData.code} onChange={handleChange} placeholder="e.g. SUMMER50" className={`${inputClass} mt-2 uppercase`} />
+                <label className="text-xs font-bold text-slate-700">Coupon code (leave blank to generate)
+                  <input maxLength={64} pattern="[A-Za-z0-9][A-Za-z0-9_/-]*" name="code" value={formData.code} onChange={handleChange} placeholder="Generated from code settings" className={`${inputClass} mt-2 uppercase`} />
                 </label>
                 <label className="text-xs font-bold text-slate-700">Coupon name *
                   <input required maxLength={160} name="name" value={formData.name} onChange={handleChange} placeholder="e.g. Summer special sale" className={`${inputClass} mt-2`} />

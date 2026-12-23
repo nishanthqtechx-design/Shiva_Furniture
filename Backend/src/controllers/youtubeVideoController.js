@@ -62,8 +62,8 @@ function normalizeVideo(input) {
   const followUpNotes = typeof input.follow_up_notes === "string" ? input.follow_up_notes.trim() : "";
   const status = input.status || "Active";
 
-  if (!/^YT-\d{5}$/.test(videoCode)) {
-    throw badRequest("Video ID must be in the generated YT-00000 format.");
+  if (videoCode.length > 32 || (videoCode && !/^[A-Z0-9][A-Z0-9_/-]*$/i.test(videoCode))) {
+    throw badRequest("Video code must use letters, numbers, hyphens, underscores, or slashes.");
   }
   if (!title || title.length < 2 || title.length > 160) {
     throw badRequest("Video title is required and must be 2 to 160 characters.");

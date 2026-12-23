@@ -1,5 +1,6 @@
 const BANNER_COLUMNS = [
   "id",
+  "banner_code",
   "title",
   "subtitle",
   "description",
@@ -14,7 +15,7 @@ const BANNER_COLUMNS = [
   "updated_at",
 ].join(", ");
 
-function createBannerService(pool) {
+function createBannerService(pool, codeSettingsService) {
   const getById = async (id) => {
     const [rows] = await pool.execute(
       `SELECT ${BANNER_COLUMNS} FROM banners WHERE id = ? LIMIT 1`,
@@ -52,12 +53,14 @@ function createBannerService(pool) {
     getById,
 
     async create(banner) {
+      const bannerCode = await codeSettingsService.generateNextCode("heroBanner");
       const [result] = await pool.execute(
         `INSERT INTO banners
-         (title, subtitle, description, offer, destination_link, destination_links, target_section, is_published,
+         (banner_code, title, subtitle, description, offer, destination_link, destination_links, target_section, is_published,
           desktop_image, mobile_image, image_url, link_url, status, sort_order)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
+          bannerCode,
           banner.title,
           banner.subtitle,
           banner.description,

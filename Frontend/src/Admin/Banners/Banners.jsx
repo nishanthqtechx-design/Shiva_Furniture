@@ -766,6 +766,7 @@ function Banners() {
                         <div className="min-w-0">
                           <h4 className="max-w-[220px] truncate text-sm font-bold text-slate-800">{banner.title}</h4>
                           {banner.subtitle && <p className="max-w-[220px] truncate text-[11px] text-gray-400">{banner.subtitle}</p>}
+                          {banner.banner_code && <p className="mt-0.5 text-[10px] font-semibold text-primary-dark">Code: {banner.banner_code}</p>}
                           <p className="mt-0.5 text-[10px] font-medium text-gray-400">ID: {banner.id}</p>
                         </div>
                       </div>
@@ -804,6 +805,7 @@ function Banners() {
                 </div>
                 <div className="flex-1">
                   <h3 className="mb-1 text-sm font-bold text-slate-800">{banner.title}</h3>
+                  {banner.banner_code && <p className="mb-2 font-mono text-[10px] font-bold text-primary-dark">{banner.banner_code}</p>}
                   {banner.subtitle && <p className="mb-2 line-clamp-1 text-xs font-semibold text-primary-dark">{banner.subtitle}</p>}
                   <p className="mb-4 line-clamp-2 text-xs text-gray-500">{banner.description || "No description provided."}</p>
                   <div className="mb-4 flex flex-wrap items-center gap-4">

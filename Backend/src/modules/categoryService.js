@@ -27,7 +27,7 @@ function toCategory(row) {
   };
 }
 
-function createCategoryService(pool) {
+function createCategoryService(pool, codeSettingsService) {
   return {
     async list() {
       const [rows] = await pool.execute(
@@ -43,20 +43,32 @@ function createCategoryService(pool) {
       return rows.map(toCategory);
     },
 
+    async generateCode(executor = pool) {
+      return codeSettingsService.generateNextCode("category", executor);
+    },
+
     async create(category) {
-      const [result] = await pool.execute(
-        `INSERT INTO categories (cat_id, name, description, subcategory, images, user_id)
-         VALUES (?, ?, ?, ?, ?, ?)`,
-        [
-          category.catId,
-          category.name,
-          category.description,
-          JSON.stringify(category.subcategory),
-          JSON.stringify(category.images),
-          category.userId,
-        ],
-      );
-      return result.insertId;
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        const catId = await codeSettingsService.generateNextCode("category");
+        try {
+          const [result] = await pool.execute(
+            `INSERT INTO categories (cat_id, name, description, subcategory, images, user_id)
+             VALUES (?, ?, ?, ?, ?, ?)`,
+            [
+              catId,
+              category.name,
+              category.description,
+              JSON.stringify(category.subcategory),
+              JSON.stringify(category.images),
+              category.userId,
+            ],
+          );
+          return { id: result.insertId, catId };
+        } catch (error) {
+          if (error.code !== "ER_DUP_ENTRY" || attempt === 2) throw error;
+        }
+      }
+      throw new Error("Could not generate an available category code.");
     },
 
     async seedDefaults() {
@@ -77,7 +89,7 @@ function createCategoryService(pool) {
         }
 
         for (const category of furnitureCategories) {
-          const catId = `CAT${String(category.id).padStart(3, "0")}`;
+          const catId = await codeSettingsService.generateNextCode("category", connection);
           try {
             await connection.execute(
               `INSERT INTO categories (cat_id, name, description, subcategory, images)

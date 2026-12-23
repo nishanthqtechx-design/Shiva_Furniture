@@ -1,5 +1,7 @@
 const OFFER_COLUMNS = [
   "id",
+  "offer_code",
+  "header_tag_code",
   "title",
   "offer_percentage",
   "description",
@@ -10,7 +12,7 @@ const OFFER_COLUMNS = [
   "updated_at",
 ].join(", ");
 
-function createOfferService(pool) {
+function createOfferService(pool, codeSettingsService) {
   async function getById(id) {
     const [rows] = await pool.execute(
       `SELECT ${OFFER_COLUMNS} FROM offers WHERE id = ? LIMIT 1`,
@@ -39,10 +41,17 @@ function createOfferService(pool) {
     getById,
 
     async create(offer) {
+      const offerCode = await codeSettingsService.generateNextCode("offer");
+      const headerTagCode = offer.show_in_header
+        ? await codeSettingsService.generateNextCode("topHeaderTag")
+        : null;
       const [result] = await pool.execute(
-        `INSERT INTO offers (title, offer_percentage, description, icon, status, show_in_header)
-         VALUES (?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO offers
+         (offer_code, header_tag_code, title, offer_percentage, description, icon, status, show_in_header)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         [
+          offerCode,
+          headerTagCode,
           offer.title,
           offer.offer_percentage,
           offer.description,
@@ -55,9 +64,15 @@ function createOfferService(pool) {
     },
 
     async update(id, offer) {
+      const existing = await getById(id);
+      if (!existing) return null;
+      const headerTagCode = offer.show_in_header
+        ? existing.header_tag_code || await codeSettingsService.generateNextCode("topHeaderTag")
+        : existing.header_tag_code;
       await pool.execute(
         `UPDATE offers
          SET title = ?, offer_percentage = ?, description = ?, icon = ?, status = ?, show_in_header = ?
+             , header_tag_code = ?
          WHERE id = ?`,
         [
           offer.title,
@@ -66,6 +81,7 @@ function createOfferService(pool) {
           offer.icon,
           offer.status,
           offer.show_in_header ? 1 : 0,
+          headerTagCode,
           id,
         ],
       );
@@ -73,9 +89,14 @@ function createOfferService(pool) {
     },
 
     async updateHeaderVisibility(id, showInHeader) {
+      const existing = await getById(id);
+      if (!existing) return null;
+      const headerTagCode = showInHeader
+        ? existing.header_tag_code || await codeSettingsService.generateNextCode("topHeaderTag")
+        : existing.header_tag_code;
       await pool.execute(
-        "UPDATE offers SET show_in_header = ? WHERE id = ?",
-        [showInHeader ? 1 : 0, id],
+        "UPDATE offers SET show_in_header = ?, header_tag_code = ? WHERE id = ?",
+        [showInHeader ? 1 : 0, headerTagCode, id],
       );
       return getById(id);
     },

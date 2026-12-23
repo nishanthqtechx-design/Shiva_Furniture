@@ -26,7 +26,7 @@ const DEALER_COLUMNS = [
   "updated_at",
 ].join(", ");
 
-function createDealerService(pool) {
+function createDealerService(pool, codeSettingsService) {
   async function getById(id) {
     const [rows] = await pool.execute(
       `SELECT ${DEALER_COLUMNS} FROM dealers WHERE id = ? LIMIT 1`,
@@ -173,7 +173,7 @@ function createDealerService(pool) {
           ],
         );
         id = result.insertId;
-        const dealerCode = `DLR-${String(id).padStart(6, "0")}`;
+        const dealerCode = await codeSettingsService.generateNextCode("dealer", connection);
         await connection.execute("UPDATE dealers SET dealer_code = ? WHERE id = ?", [dealerCode, id]);
         if (dealer.opening_balance > 0) {
           await connection.execute(

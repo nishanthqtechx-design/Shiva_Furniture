@@ -344,6 +344,7 @@ const Reviews = () => {
                       <td className="px-4 py-4 text-center text-sm font-bold text-gray-500">{index + 1}</td>
                       <td className="px-6 py-4">
                         <p className="font-bold text-slate-800">{item.user_name}</p>
+                        {item.review_code && <p className="font-mono text-[10px] font-semibold text-primary-dark">{item.review_code}</p>}
                         <p className="text-xs text-gray-400">{new Date(item.created_at).toLocaleDateString()}</p>
                       </td>
                       <td className="px-6 py-4 text-sm font-medium text-gray-600">
@@ -407,6 +408,7 @@ const Reviews = () => {
                     </div>
                     <div>
                       <h4 className="font-black text-slate-800 text-sm truncate w-24">{item.user_name}</h4>
+                      {item.review_code && <p className="font-mono text-[9px] font-bold text-primary-dark">{item.review_code}</p>}
                       <p className="text-[9px] text-slate-400 font-bold uppercase tracking-wider">
                         {new Date(item.created_at).toLocaleDateString()}
                       </p>

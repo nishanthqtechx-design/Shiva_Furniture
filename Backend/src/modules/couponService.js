@@ -41,7 +41,7 @@ function roundCurrency(value) {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
-function createCouponService(pool) {
+function createCouponService(pool, codeSettingsService) {
   async function getById(id) {
     const [rows] = await pool.execute(
       `SELECT ${COUPON_COLUMNS} FROM coupons WHERE id = ? LIMIT 1`,
@@ -69,7 +69,7 @@ function createCouponService(pool) {
 
     async applyForCheckout(code, userId, cartItems) {
       const normalizedCode = typeof code === "string" ? code.trim().toUpperCase() : "";
-      if (!normalizedCode || normalizedCode.length > 64 || !/^[A-Z0-9][A-Z0-9_-]*$/.test(normalizedCode)) {
+      if (!normalizedCode || normalizedCode.length > 64 || !/^[A-Z0-9][A-Z0-9_/-]*$/.test(normalizedCode)) {
         throw checkoutError(400, "Enter a valid coupon code.");
       }
       if (!userId) throw checkoutError(401, "Sign in to apply a coupon.");
@@ -185,6 +185,7 @@ function createCouponService(pool) {
     },
 
     async create(coupon) {
+      const code = coupon.code || await codeSettingsService.generateNextCode("coupon");
       const [result] = await pool.execute(
         `INSERT INTO coupons
          (code, name, description, discount_type, discount_value, min_order_value,
@@ -192,7 +193,7 @@ function createCouponService(pool) {
           coupon_scope, applicable_product_ids, applicable_category_ids, applicable_subcategory_ids)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
-          coupon.code,
+          code,
           coupon.name,
           coupon.description,
           coupon.discount_type,

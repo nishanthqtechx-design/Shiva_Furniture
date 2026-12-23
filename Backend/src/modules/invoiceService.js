@@ -26,7 +26,7 @@ function invoiceStatus(amountPaid, total, dueDate) {
   return "Unpaid";
 }
 
-function createInvoiceService(pool, stockService = createStockService(pool)) {
+function createInvoiceService(pool, stockService = createStockService(pool), codeSettingsService) {
   async function getById(id, executor = pool) {
     const [rows] = await executor.execute(
       `SELECT i.*, d.dealer_code
@@ -460,7 +460,7 @@ function createInvoiceService(pool, stockService = createStockService(pool)) {
           ],
         );
         const invoiceId = invoiceResult.insertId;
-        const invoiceNumber = `QF-INV-${input.invoice_date.slice(0, 4)}-${String(invoiceId).padStart(6, "0")}`;
+        const invoiceNumber = await codeSettingsService.formatCode("billing", invoiceId, connection);
         await connection.execute("UPDATE invoices SET invoice_number = ? WHERE id = ?", [invoiceNumber, invoiceId]);
 
         const savedItems = [];

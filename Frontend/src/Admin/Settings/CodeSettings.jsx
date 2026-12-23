@@ -6,11 +6,18 @@ import api from "../../api";
 
 const CODE_TYPES = [
   { key: "product", label: "Furniture Product" },
+  { key: "combo", label: "Furniture Combo" },
   { key: "order", label: "Order" },
   { key: "billing", label: "Invoice" },
-  { key: "customer", label: "Customer" },
+  { key: "customer", label: "Dealer / Customer" },
   { key: "category", label: "Category" },
   { key: "fabric", label: "Material" },
+  { key: "coupon", label: "Coupon" },
+  { key: "heroBanner", label: "Hero Banner" },
+  { key: "video", label: "Video" },
+  { key: "review", label: "Review" },
+  { key: "topHeaderTag", label: "Top Header Tag" },
+  { key: "offer", label: "Offer" },
 ];
 
 function getSettingsPayload(settings) {
@@ -101,7 +108,7 @@ const CodeSettings = () => {
           </Link>
           <div className="min-w-0">
             <h1 className="text-xl font-black text-slate-800">Furniture Code Generation</h1>
-            <p className="text-sm text-stone-500">Choose code formats for furniture products, orders, invoices, and store records.</p>
+            <p className="text-sm text-stone-500">Choose code formats for furniture products, combos, orders, promotions, and store records.</p>
           </div>
         </div>
         <button

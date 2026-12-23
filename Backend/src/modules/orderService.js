@@ -396,7 +396,7 @@ function mapOrder(row, address, items) {
   };
 }
 
-function createOrderService(pool) {
+function createOrderService(pool, codeSettingsService) {
   async function hydrateOrders(rows) {
     if (!rows.length) return [];
 
@@ -772,7 +772,7 @@ function createOrderService(pool) {
             throw requestError(409, "This coupon is no longer available.");
           }
         }
-        const orderId = `ORD${String(result.insertId).padStart(4, "0")}`;
+        const orderId = await codeSettingsService.formatCode("order", result.insertId, connection);
         await connection.execute(
           "UPDATE orders SET order_id = ? WHERE id = ?",
           [orderId, result.insertId],

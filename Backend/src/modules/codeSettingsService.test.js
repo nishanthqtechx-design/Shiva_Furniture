@@ -52,3 +52,29 @@ test("updateSettings persists the canonical order key", async () => {
   assert.deepEqual(savedCodes.order, { prefix: "OR", digits: 4 });
   assert.equal(Object.hasOwn(savedCodes, "tackOrder"), false);
 });
+
+test("generateNextCode applies configured furniture prefix and number length", async () => {
+  const settings = createCodeSettingsService({
+    async execute(query) {
+      if (query.includes("shop_prefix")) {
+        return [[{
+          shop_prefix: "SH",
+          separator_value: "-",
+          codes_json: JSON.stringify({
+            product: { prefix: "FR", digits: 3 },
+            order: { prefix: "OR", digits: 4 },
+            billing: { prefix: "IN", digits: 3 },
+            customer: { prefix: "CU", digits: 3 },
+            category: { prefix: "CA", digits: 3 },
+            fabric: { prefix: "MT", digits: 3 },
+          }),
+        }]];
+      }
+      if (query.includes("MAX(CAST")) return [[{ lastSequence: 6 }]];
+      if (query.includes("SELECT id FROM `products`")) return [[]];
+      throw new Error(`Unexpected query: ${query}`);
+    },
+  });
+
+  assert.equal(await settings.generateNextCode("product"), "SH-FR-007");
+});

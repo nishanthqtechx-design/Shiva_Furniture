@@ -179,7 +179,7 @@ const SETTINGS_SECTIONS = [
   {
     id: "code-generation",
     title: "Furniture Code Generation",
-    description: "Set code formats for furniture products, orders, invoices, and store records.",
+    description: "Set code formats for furniture products, categories, orders, invoices, and dealer customers.",
     icon: Hash,
     path: "/admin/settings/code-generation",
   },

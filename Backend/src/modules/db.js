@@ -886,6 +886,7 @@ async function initializeDatabase(pool) {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS banners (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      banner_code VARCHAR(32) NULL UNIQUE,
       title VARCHAR(191) NOT NULL,
       image_url VARCHAR(512) NOT NULL,
       link_url VARCHAR(2048) NULL,
@@ -925,6 +926,7 @@ async function initializeDatabase(pool) {
   );
   const existingBannerColumns = new Set(bannerColumnRows.map((column) => column.COLUMN_NAME));
   const bannerMigrations = [
+    ["banner_code", "ALTER TABLE banners ADD COLUMN banner_code VARCHAR(32) NULL UNIQUE"],
     ["subtitle", "ALTER TABLE banners ADD COLUMN subtitle VARCHAR(240) NOT NULL DEFAULT ''"],
     ["description", "ALTER TABLE banners ADD COLUMN description TEXT NULL"],
     ["offer", "ALTER TABLE banners ADD COLUMN offer VARCHAR(80) NOT NULL DEFAULT ''"],
@@ -1243,6 +1245,8 @@ async function initializeDatabase(pool) {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS offers (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      offer_code VARCHAR(32) NULL UNIQUE,
+      header_tag_code VARCHAR(32) NULL UNIQUE,
       title VARCHAR(160) NOT NULL,
       offer_percentage DECIMAL(5,2) NOT NULL DEFAULT 0,
       description TEXT NULL,
@@ -1254,9 +1258,21 @@ async function initializeDatabase(pool) {
       KEY offers_header_visibility_idx (status, show_in_header)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
+  const [offerCodeColumns] = await pool.execute(
+    `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'offers'`,
+  );
+  const existingOfferCodeColumns = new Set(offerCodeColumns.map((column) => column.COLUMN_NAME));
+  if (!existingOfferCodeColumns.has("offer_code")) {
+    await pool.query("ALTER TABLE offers ADD COLUMN offer_code VARCHAR(32) NULL UNIQUE");
+  }
+  if (!existingOfferCodeColumns.has("header_tag_code")) {
+    await pool.query("ALTER TABLE offers ADD COLUMN header_tag_code VARCHAR(32) NULL UNIQUE");
+  }
   await pool.query(`
     CREATE TABLE IF NOT EXISTS reviews (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      review_code VARCHAR(32) NULL UNIQUE,
       product_id BIGINT UNSIGNED NULL,
       combo_id BIGINT UNSIGNED NULL,
       user_name VARCHAR(191) NOT NULL,
@@ -1281,6 +1297,13 @@ async function initializeDatabase(pool) {
         FOREIGN KEY (combo_id) REFERENCES combos(id) ON DELETE SET NULL
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
+  const [reviewCodeColumns] = await pool.execute(
+    `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'reviews' AND COLUMN_NAME = 'review_code'`,
+  );
+  if (!reviewCodeColumns.length) {
+    await pool.query("ALTER TABLE reviews ADD COLUMN review_code VARCHAR(32) NULL UNIQUE AFTER id");
+  }
   const [comboReviewColumnRows] = await pool.execute(
     `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'reviews' AND COLUMN_NAME = 'combo_id'`,
@@ -1931,7 +1954,7 @@ async function initializeDatabase(pool) {
   await pool.query("INSERT IGNORE INTO store_tax_settings (id, gst_enabled, gst_rate, tax_mode) VALUES (1, 1, 18.00, 'Tax Exclusive')");
   await pool.query("INSERT IGNORE INTO store_delivery_settings (id) VALUES (1)");
   await pool.query(`INSERT IGNORE INTO code_settings (id, shop_prefix, code_separator, codes_json) VALUES
-    (1, 'SH', '-', '{"product":{"prefix":"DR","digits":3},"order":{"prefix":"OR","digits":3},"billing":{"prefix":"BL","digits":3},"customer":{"prefix":"CU","digits":3},"category":{"prefix":"CA","digits":3},"fabric":{"prefix":"FB","digits":3}}')`);
+    (1, 'SH', '-', '{"product":{"prefix":"FR","digits":3},"combo":{"prefix":"CO","digits":3},"order":{"prefix":"OR","digits":3},"billing":{"prefix":"BL","digits":3},"customer":{"prefix":"CU","digits":3},"category":{"prefix":"CA","digits":3},"fabric":{"prefix":"FB","digits":3},"coupon":{"prefix":"CP","digits":3},"heroBanner":{"prefix":"HB","digits":3},"video":{"prefix":"VD","digits":3},"review":{"prefix":"RV","digits":3},"topHeaderTag":{"prefix":"HT","digits":3},"offer":{"prefix":"OF","digits":3}}')`);
   await pool.query(`
     INSERT IGNORE INTO stock_transactions
       (transaction_ref, transaction_type, reference_type, reference_id, reference_number, remarks)
