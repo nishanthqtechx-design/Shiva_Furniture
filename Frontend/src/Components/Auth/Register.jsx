@@ -130,18 +130,18 @@ function Register() {
         </div>
       </section>
 
-      <div className="relative z-10 flex min-h-dvh items-center justify-center bg-white/65 px-4 py-8 sm:px-2 md:bg-transparent md:px-2">
+      <div className="relative z-10 flex min-h-dvh items-start justify-center bg-white/65 px-4 py-8 sm:px-2 md:h-dvh md:min-h-0 md:overflow-y-auto md:bg-transparent md:px-2 md:py-4">
         <div
           aria-hidden="true"
           className="absolute inset-0 hidden bg-white md:block"
           style={{ borderTopLeftRadius: "80px", borderBottomLeftRadius: "80px" }}
         />
-        <section className="relative z-10 w-full min-w-0 max-w-sm rounded-[28px] border border-white/90 bg-white/95 p-4 shadow-[0_24px_70px_rgba(53,29,14,0.16)] backdrop-blur-xl sm:p-2 md:rounded-none md:border-0 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none">
+        <section className="relative z-10 my-auto w-full min-w-0 max-w-sm rounded-[28px] border border-white/90 bg-white/95 p-4 shadow-[0_24px_70px_rgba(53,29,14,0.16)] backdrop-blur-xl sm:p-2 md:rounded-none md:border-0 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none">
           <header className="mb-5 text-center">
             <img
               src="/images/shiva-furnitures-logo-transparent.png"
               alt="Shiva Furniture's"
-              className="mx-auto mb-3 block h-auto w-64 max-w-full object-contain"
+              className="mx-auto mb-3 block h-auto w-64 max-w-full object-contain md:h-[clamp(5rem,16dvh,8rem)] md:w-auto md:max-w-[72vw]"
             />
             <h1 className="text-3xl font-black tracking-tight text-secondary-dark sm:text-4xl">
               Create an <span className="text-primary">Account</span>
@@ -212,59 +212,61 @@ function Register() {
               </div>
             </div>
 
-            <div>
-              <label htmlFor="register-password" className="mb-1.5 block text-sm font-semibold text-secondary-dark">
-                Password
-              </label>
-              <div className="relative">
-                <LockKeyhole className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400" size={19} aria-hidden="true" />
-                <input
-                  id="register-password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="new-password"
-                  placeholder="Password"
-                  value={form.password}
-                  onChange={handleChange}
-                  className={`${inputClass} pr-12`}
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((visible) => !visible)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-stone-400 transition hover:text-primary-dark"
-                >
-                  {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
-                </button>
+            <div className="grid gap-3 md:grid-cols-2">
+              <div>
+                <label htmlFor="register-password" className="mb-1.5 block text-sm font-semibold text-secondary-dark">
+                  Password
+                </label>
+                <div className="relative">
+                  <LockKeyhole className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400" size={19} aria-hidden="true" />
+                  <input
+                    id="register-password"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    placeholder="Password"
+                    value={form.password}
+                    onChange={handleChange}
+                    className={`${inputClass} pr-12`}
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((visible) => !visible)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-stone-400 transition hover:text-primary-dark"
+                  >
+                    {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                  </button>
+                </div>
               </div>
-            </div>
 
-            <div>
-              <label htmlFor="register-confirm-password" className="mb-1.5 block text-sm font-semibold text-secondary-dark">
-                Confirm password
-              </label>
-              <div className="relative">
-                <LockKeyhole className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400" size={19} aria-hidden="true" />
-                <input
-                  id="register-confirm-password"
-                  name="confirmPassword"
-                  type={showConfirmPassword ? "text" : "password"}
-                  autoComplete="new-password"
-                  placeholder="Confirm Password"
-                  value={form.confirmPassword}
-                  onChange={handleChange}
-                  className={`${inputClass} pr-12`}
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowConfirmPassword((visible) => !visible)}
-                  aria-label={showConfirmPassword ? "Hide password" : "Show password"}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-stone-400 transition hover:text-primary-dark"
-                >
-                  {showConfirmPassword ? <EyeOff size={19} /> : <Eye size={19} />}
-                </button>
+              <div>
+                <label htmlFor="register-confirm-password" className="mb-1.5 block text-sm font-semibold text-secondary-dark">
+                  Confirm password
+                </label>
+                <div className="relative">
+                  <LockKeyhole className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400" size={19} aria-hidden="true" />
+                  <input
+                    id="register-confirm-password"
+                    name="confirmPassword"
+                    type={showConfirmPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    placeholder="Confirm Password"
+                    value={form.confirmPassword}
+                    onChange={handleChange}
+                    className={`${inputClass} pr-12`}
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((visible) => !visible)}
+                    aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-stone-400 transition hover:text-primary-dark"
+                  >
+                    {showConfirmPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                  </button>
+                </div>
               </div>
             </div>
 

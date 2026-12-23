@@ -232,6 +232,31 @@ function roundCheckoutAmount(value) {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
+async function geocodeDeliveryAddress(query, signal) {
+  const response = await fetch(
+    `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&q=${encodeURIComponent(query)}`,
+    { headers: { "Accept-Language": "en" }, signal },
+  );
+  if (!response.ok) {
+    throw new Error("Address lookup failed. Please check the address and try again.");
+  }
+
+  const results = await response.json();
+  const latitude = Number(results?.[0]?.lat);
+  const longitude = Number(results?.[0]?.lon);
+  if (
+    !Number.isFinite(latitude) ||
+    latitude < -90 ||
+    latitude > 90 ||
+    !Number.isFinite(longitude) ||
+    longitude < -180 ||
+    longitude > 180
+  ) {
+    throw new Error("Could not locate that address. Check the details or use your current location.");
+  }
+  return { latitude, longitude };
+}
+
 function loadRazorpay() {
   if (window.Razorpay) return Promise.resolve(true);
   if (!razorpayScriptPromise) {
@@ -280,6 +305,8 @@ const Checkout = () => {
   const [deliverySettingsError, setDeliverySettingsError] = useState("");
   const [deliverySettingsLoadKey, setDeliverySettingsLoadKey] = useState(0);
   const [deliveryCoordinates, setDeliveryCoordinates] = useState(null);
+  const [deliveryLocationError, setDeliveryLocationError] = useState("");
+  const deliveryLookupRef = useRef({ sequence: 0, controller: null });
   const [expressDelivery, setExpressDelivery] = useState(false);
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState(null);
@@ -570,6 +597,7 @@ const Checkout = () => {
     const field = event.target.name;
     if (["street_address", "city", "district", "state", "country", "zip_code", "fulfillment_type"].includes(field)) {
       setDeliveryCoordinates(null);
+      setDeliveryLocationError("");
     }
     if (field === "fulfillment_type" && event.target.value === "Pickup") {
       setExpressDelivery(false);
@@ -582,6 +610,7 @@ const Checkout = () => {
 
   const updateState = (state) => {
     setDeliveryCoordinates(null);
+    setDeliveryLocationError("");
     setSelectedAddressId(null);
     setForm((current) => ({ ...current, state }));
   };
@@ -590,6 +619,7 @@ const Checkout = () => {
     setSelectedAddressId(address.id);
     setIsAddingAddress(false);
     setDeliveryCoordinates(null);
+    setDeliveryLocationError("");
     setForm((current) => ({
       ...current,
       customer_name: address.customer_name || current.customer_name,
@@ -611,6 +641,11 @@ const Checkout = () => {
       return;
     }
 
+    deliveryLookupRef.current.sequence += 1;
+    deliveryLookupRef.current.controller?.abort();
+    deliveryLookupRef.current.controller = null;
+    setCalculatingDelivery(false);
+    setDeliveryLocationError("");
     setLocating(true);
     try {
       const position = await new Promise((resolve, reject) => {
@@ -688,7 +723,13 @@ const Checkout = () => {
       return;
     }
 
+    deliveryLookupRef.current.sequence += 1;
+    deliveryLookupRef.current.controller?.abort();
     setCalculatingDelivery(true);
+    setDeliveryLocationError("");
+    const requestSequence = deliveryLookupRef.current.sequence;
+    const controller = new AbortController();
+    deliveryLookupRef.current.controller = controller;
     try {
       const query = [
         form.street_address,
@@ -698,36 +739,89 @@ const Checkout = () => {
         form.zip_code,
         form.country,
       ].filter(Boolean).join(", ");
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&q=${encodeURIComponent(query)}`,
-        { headers: { "Accept-Language": "en" } },
-      );
-      if (!response.ok) {
-        throw new Error("Address lookup failed. Please check the address and try again.");
-      }
-
-      const results = await response.json();
-      const latitude = Number(results?.[0]?.lat);
-      const longitude = Number(results?.[0]?.lon);
-      if (
-        !Number.isFinite(latitude) ||
-        latitude < -90 ||
-        latitude > 90 ||
-        !Number.isFinite(longitude) ||
-        longitude < -180 ||
-        longitude > 180
-      ) {
-        throw new Error("Could not locate that address. Check the details or use your current location.");
-      }
-
-      setDeliveryCoordinates({ latitude, longitude });
+      const coordinates = await geocodeDeliveryAddress(query, controller.signal);
+      if (requestSequence !== deliveryLookupRef.current.sequence) return;
+      setDeliveryCoordinates(coordinates);
       toast.success("Delivery charge calculated from the entered address.");
     } catch (error) {
+      if (error.name === "AbortError" || requestSequence !== deliveryLookupRef.current.sequence) return;
+      setDeliveryLocationError(error.message || "Unable to calculate delivery charges for this address.");
       toast.error(error.message || "Unable to calculate delivery charges for this address.");
     } finally {
-      setCalculatingDelivery(false);
+      if (requestSequence === deliveryLookupRef.current.sequence) {
+        deliveryLookupRef.current.controller = null;
+        setCalculatingDelivery(false);
+      }
     }
   };
+
+  useEffect(() => {
+    const requiredFields = ["street_address", "city", "state", "country", "zip_code"];
+    if (
+      form.fulfillment_type !== "Delivery" ||
+      deliveryCoordinates ||
+      !deliverySettings ||
+      deliverySettings.store_latitude == null ||
+      deliverySettings.store_longitude == null ||
+      requiredFields.some((field) => !form[field].trim())
+    ) {
+      return undefined;
+    }
+
+    const query = [
+      form.street_address,
+      form.city,
+      form.district,
+      form.state,
+      form.zip_code,
+      form.country,
+    ].filter(Boolean).join(", ");
+    const controller = new AbortController();
+    const requestSequence = ++deliveryLookupRef.current.sequence;
+    const timeout = setTimeout(async () => {
+      if (requestSequence !== deliveryLookupRef.current.sequence) return;
+      deliveryLookupRef.current.controller = controller;
+      setCalculatingDelivery(true);
+      setDeliveryLocationError("");
+      try {
+        const coordinates = await geocodeDeliveryAddress(query, controller.signal);
+        if (requestSequence === deliveryLookupRef.current.sequence) {
+          setDeliveryCoordinates(coordinates);
+        }
+      } catch (error) {
+        if (error.name !== "AbortError" && requestSequence === deliveryLookupRef.current.sequence) {
+          setDeliveryLocationError(error.message || "Unable to calculate delivery charges for this address.");
+        }
+      } finally {
+        if (requestSequence === deliveryLookupRef.current.sequence) {
+          deliveryLookupRef.current.controller = null;
+          setCalculatingDelivery(false);
+        }
+      }
+    }, 1000);
+
+    return () => {
+      clearTimeout(timeout);
+      if (requestSequence === deliveryLookupRef.current.sequence) {
+        deliveryLookupRef.current.sequence += 1;
+        controller.abort();
+        if (deliveryLookupRef.current.controller === controller) {
+          deliveryLookupRef.current.controller = null;
+          setCalculatingDelivery(false);
+        }
+      }
+    };
+  }, [
+    form.fulfillment_type,
+    form.street_address,
+    form.city,
+    form.district,
+    form.state,
+    form.country,
+    form.zip_code,
+    deliveryCoordinates,
+    deliverySettings,
+  ]);
 
   const finishOrder = async (data) => {
     if (!data?.order_id) {
@@ -1465,7 +1559,11 @@ const Checkout = () => {
                               : "Delivery settings are unavailable. Retry before checkout."
                             : deliverySettings.store_latitude == null
                               ? "Store coordinates are not set, so distance fees and range checks are unavailable."
-                              : `Use Current Location or Calculate Delivery Charge to calculate the ₹${deliverySettings.per_km_charge || 0}/KM delivery fee. Checkout is unavailable until a location is calculated.`}
+                              : calculatingDelivery
+                                ? "Calculating distance for this delivery address..."
+                                : deliveryLocationError
+                                  ? `${deliveryLocationError} Correct the address or use your current location.`
+                                  : `Delivery distance and the ₹${deliverySettings.per_km_charge || 0}/KM charge will calculate automatically when the address is complete.`}
                         </p>
                       )}
                       {deliveryOutsideRange && (

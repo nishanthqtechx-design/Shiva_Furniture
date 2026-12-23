@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { QRCodeSVG } from "qrcode.react";
@@ -16,6 +16,7 @@ import {
   Truck,
 } from "lucide-react";
 import { formatCurrency } from "../../utils/currency";
+import { INDIAN_STATES, INDIAN_UNION_TERRITORIES } from "../../utils/indianStates";
 import api from "../../api";
 
 const INITIAL_SETTINGS = {
@@ -32,6 +33,7 @@ const INITIAL_SETTINGS = {
   phone: "",
   address: "",
   city: "",
+  district: "",
   state: "",
   country: "India",
   zipCode: "",
@@ -158,6 +160,12 @@ const SETTINGS_SECTIONS = [
     description: "Set delivery pricing, service areas, and estimated delivery time.",
     icon: Truck,
     fields: [
+      { name: "storeName", label: "Shop name" },
+      { name: "address", label: "Shop street address", placeholder: "Enter shop street address" },
+      { name: "city", label: "Shop city" },
+      { name: "district", label: "Shop district" },
+      { name: "state", label: "Shop state" },
+      { name: "country", label: "Shop country" },
       { name: "perKmCharge", label: "Delivery rate per KM (₹)", type: "number", min: 0, step: "0.01", placeholder: "e.g. 25" },
       { name: "freeDeliveryMinimum", label: "Free delivery minimum (₹)", type: "number", min: 0, step: "0.01", placeholder: "e.g. 50000 (0 disables)" },
       { name: "maxDeliveryDistance", label: "Maximum delivery distance (km)", type: "number", min: 0, step: "0.1", placeholder: "e.g. 15 (0 disables)" },
@@ -232,6 +240,42 @@ function toDeliverySettingsPayload(settings) {
     store_latitude: settings.latitude === "" ? null : Number(settings.latitude),
     store_longitude: settings.longitude === "" ? null : Number(settings.longitude),
   };
+}
+
+async function reverseGeocodeStoreLocation(latitude, longitude) {
+  const response = await fetch(
+    `https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}`,
+    { headers: { "Accept-Language": "en" } },
+  );
+  if (!response.ok) {
+    throw new Error("The address lookup service could not be reached.");
+  }
+
+  const result = await response.json();
+  const address = result?.address;
+  if (!address) {
+    throw new Error("No address details were found for this location.");
+  }
+
+  const rawState = address.state || "";
+  const state = [...INDIAN_STATES, ...INDIAN_UNION_TERRITORIES]
+    .find((item) => item.toLowerCase() === rawState.toLowerCase()) || rawState;
+  const streetAddress = [
+    address.house_number,
+    address.road || address.pedestrian || address.footway,
+    address.neighbourhood || address.suburb,
+  ].filter(Boolean).join(", ");
+  const locationFields = {
+    address: (streetAddress || result.name || "").slice(0, 255),
+    city: address.city || address.town || address.village || address.municipality || address.suburb || "",
+    district: address.state_district || address.county || address.district || address.city_district || "",
+    state,
+    country: address.country || "",
+  };
+  if (!Object.values(locationFields).some(Boolean)) {
+    throw new Error("No city, district, state, or country details were found.");
+  }
+  return locationFields;
 }
 
 function SettingField({ field, value, onChange }) {
@@ -378,6 +422,7 @@ export default function Settings() {
   const [deliverySettingsError, setDeliverySettingsError] = useState("");
   const [deliverySettingsLoadKey, setDeliverySettingsLoadKey] = useState(0);
   const [gettingStoreLocation, setGettingStoreLocation] = useState(false);
+  const autoStoreLocationRequested = useRef(false);
   const activeSectionData = SETTINGS_SECTIONS.find((section) => section.id === activeSection);
   const currentGstRate = Number(String(settings.gstRate).replace("%", "").trim());
   const taxSettingsDirty = savedTaxSettings !== null && (
@@ -542,7 +587,7 @@ export default function Settings() {
     }
   };
 
-  const useCurrentStoreLocation = async () => {
+  const useCurrentStoreLocation = useCallback(async () => {
     if (!navigator.geolocation) {
       toast.error("Location is not supported by this browser.");
       return;
@@ -557,9 +602,22 @@ export default function Settings() {
           maximumAge: 60000,
         });
       });
-      updateSetting("latitude", position.coords.latitude.toFixed(7));
-      updateSetting("longitude", position.coords.longitude.toFixed(7));
-      toast.success("Store coordinates filled from your current location.");
+      const { latitude, longitude } = position.coords;
+      setSettings((current) => ({
+        ...current,
+        latitude: latitude.toFixed(7),
+        longitude: longitude.toFixed(7),
+      }));
+      try {
+        const locationFields = await reverseGeocodeStoreLocation(latitude, longitude);
+        setSettings((current) => ({
+          ...current,
+          ...Object.fromEntries(Object.entries(locationFields).filter(([, value]) => value)),
+        }));
+        toast.success("Shop coordinates and location details filled automatically.");
+      } catch (error) {
+        toast.error(`Coordinates were found, but the address details could not be filled: ${error.message}`);
+      }
     } catch (error) {
       const messages = {
         1: "Location permission was denied. Allow location access or enter the store coordinates manually.",
@@ -570,7 +628,51 @@ export default function Settings() {
     } finally {
       setGettingStoreLocation(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (
+      activeSection !== "delivery" ||
+      !deliverySettingsLoaded ||
+      autoStoreLocationRequested.current
+    ) {
+      return;
+    }
+
+    autoStoreLocationRequested.current = true;
+    const hasLatitude = Boolean(settings.latitude);
+    const hasLongitude = Boolean(settings.longitude);
+    if (!hasLatitude && !hasLongitude) {
+      void useCurrentStoreLocation();
+    } else if (
+      hasLatitude &&
+      hasLongitude &&
+      (!settings.city || !settings.district || !settings.state || !settings.country)
+    ) {
+      void reverseGeocodeStoreLocation(Number(settings.latitude), Number(settings.longitude))
+        .then((locationFields) => {
+          setSettings((current) => ({
+            ...current,
+            ...Object.fromEntries(
+              Object.entries(locationFields).filter(([, value]) => value),
+            ),
+          }));
+        })
+        .catch((error) => {
+          toast.error(`Shop address details could not be filled: ${error.message}`);
+        });
+    }
+  }, [
+    activeSection,
+    deliverySettingsLoaded,
+    settings.city,
+    settings.country,
+    settings.district,
+    settings.latitude,
+    settings.longitude,
+    settings.state,
+    useCurrentStoreLocation,
+  ]);
 
   const resetSection = () => {
     if (!activeSectionData) return;

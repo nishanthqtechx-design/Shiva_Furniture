@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import {
     ArrowDown, ArrowLeft, ArrowUp, Box, Check, ChevronDown, CircleDollarSign,
     ClipboardList, ImagePlus, Layers3, LoaderCircle, PackageCheck, Plus,
-    RotateCcw, Save, ShieldCheck, Sparkles, Trash2, Truck, UploadCloud,
+    RotateCcw, Save, ShieldCheck, Sparkles, Trash2, UploadCloud,
     X
 } from "lucide-react";
 import { toast } from "react-hot-toast";
@@ -354,7 +354,6 @@ const AddProducts = () => {
         { id: "variants", label: "Variants", icon: Box },
         { id: "inventory", label: "Inventory", icon: PackageCheck },
         { id: "gallery", label: "Media gallery", icon: ImagePlus },
-        { id: "shipping", label: "Delivery", icon: Truck },
         { id: "customization", label: "Customization", icon: Sparkles },
     ];
     const completionItems = [
@@ -969,29 +968,7 @@ const AddProducts = () => {
                         </div>
                     </div>
 
-                    <div className="grid items-start gap-5 xl:grid-cols-2">
-                        <SectionCard id="shipping" title="Delivery & shipping" description="Set delivery preferences and package details." icon={Truck}>
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <Field label="Package length" name="package_length" value={form.package_length} onChange={handleChange} type="number" min="0" suffix="cm" />
-                                <Field label="Package width" name="package_width" value={form.package_width} onChange={handleChange} type="number" min="0" suffix="cm" />
-                                <Field label="Package height" name="package_height" value={form.package_height} onChange={handleChange} type="number" min="0" suffix="cm" />
-                            </div>
-                            <div className="grid gap-3 md:grid-cols-2">
-                                <Toggle label="Delivery available" checked={form.delivery_available} onChange={(checked) => setForm((previous) => ({ ...previous, delivery_available: checked }))} />
-                                <Toggle label="Free delivery" checked={form.free_delivery} onChange={(checked) => setForm((previous) => ({ ...previous, free_delivery: checked }))} />
-                                <Toggle label="Assembly required" checked={form.assembly_required} onChange={(checked) => setForm((previous) => ({ ...previous, assembly_required: checked }))} />
-                                <Toggle label="Installation available" checked={form.installation_available} onChange={(checked) => setForm((previous) => ({ ...previous, installation_available: checked }))} />
-                            </div>
-                            <div className="grid gap-4 md:grid-cols-2">
-                                <Field label="Delivery charges" name="delivery_charges" value={form.delivery_charges} onChange={handleChange} type="number" min="0" suffix="₹" disabled={form.free_delivery} />
-                                <Field label="Estimated delivery days" name="estimated_delivery_days" value={form.estimated_delivery_days} onChange={handleChange} type="number" min="0" suffix="days" />
-                            </div>
-                            <label className="add-product-field block">
-                                <span className={labelClass}>Return policy</span>
-                                <textarea className={`${inputClass} add-product-input min-h-20 resize-y`} name="return_policy" value={form.return_policy} onChange={handleChange} placeholder="Add the return window and product condition requirements…" rows={3} />
-                            </label>
-                        </SectionCard>
-
+                    <div className="grid items-start gap-5">
                         <div className="min-w-0 space-y-5">
                             <SectionCard id="customization" title="Customization options" description="Let customers configure this product before adding it to cart." icon={Sparkles}>
                                 <Toggle label="Enable product customization" description="Customization is available on the product details page when enabled." checked={form.customization_enabled} onChange={(checked) => setForm((previous) => ({ ...previous, customization_enabled: checked }))} />
