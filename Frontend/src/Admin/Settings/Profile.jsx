@@ -1,4 +1,5 @@
 import React, { useContext, useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { AuthContext } from "../../PrivateRouter/AuthContext";
 import api from "../../api";
 import { toast } from "react-hot-toast";
@@ -377,7 +378,7 @@ const Profile = () => {
 
 
             {/* EDIT PROFILE MODAL */}
-            {isEditModalOpen && (
+            {isEditModalOpen && createPortal(
                 <div className="fixed inset-0 z-[100] flex h-screen w-screen items-center justify-center bg-black/40 p-4 backdrop-blur-md">
 
                     <div className="bg-white p-6 rounded-2xl w-full max-w-lg relative max-h-[90vh] overflow-y-auto">
@@ -552,13 +553,13 @@ const Profile = () => {
                         </div>
 
                     </div>
-
-                </div>
+                </div>,
+                document.body,
             )}
 
 
             {/* PASSWORD MODAL */}
-            {isPwdModalOpen && (
+            {isPwdModalOpen && createPortal(
                 <div className="fixed inset-0 z-[100] flex h-screen w-screen items-center justify-center bg-black/40 p-4 backdrop-blur-md">
 
                     <div className="bg-white p-6 rounded-2xl w-full max-w-md relative">
@@ -662,8 +663,8 @@ const Profile = () => {
                         </div>
 
                     </div>
-
-                </div>
+                </div>,
+                document.body,
             )}
 
         </div>
