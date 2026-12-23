@@ -29,12 +29,30 @@ const productColumns = [
     { header: "Mattress Size", key: "mattress_size", width: 18 },
     { header: "Warranty Period", key: "warranty_period", width: 18 },
     { header: "Country of Origin", key: "country_of_origin", width: 20 },
+    { header: "Offer Price Mode", key: "offer_price_mode", width: 18 },
+    { header: "Selling Price Mode", key: "selling_price_mode", width: 20 },
     { header: "Featured", key: "featured", width: 12 },
     { header: "Trending Product", key: "trending_product", width: 18 },
     { header: "Offer Product", key: "offer_product", width: 14 },
     { header: "Tags", key: "tags", width: 24 },
+    { header: "Package Length", key: "package_length", width: 16 },
+    { header: "Package Width", key: "package_width", width: 16 },
+    { header: "Package Height", key: "package_height", width: 16 },
+    { header: "Delivery Available", key: "delivery_available", width: 18 },
+    { header: "Delivery Charges", key: "delivery_charges", width: 18 },
+    { header: "Free Delivery", key: "free_delivery", width: 14 },
+    { header: "Estimated Delivery Days", key: "estimated_delivery_days", width: 24 },
+    { header: "Assembly Required", key: "assembly_required", width: 18 },
+    { header: "Installation Available", key: "installation_available", width: 22 },
+    { header: "Return Policy", key: "return_policy", width: 28 },
+    { header: "Video URL", key: "video_url", width: 40 },
+    { header: "Customization Enabled", key: "customization_enabled", width: 22 },
+    { header: "Customization Title", key: "customization_title", width: 24 },
+    { header: "Customization Description", key: "customization_description", width: 40 },
     { header: "Image URL", key: "image", width: 40 },
     { header: "Images JSON", key: "images", width: 40 },
+    { header: "Image Roles JSON", key: "image_roles", width: 40 },
+    { header: "Main Image Index", key: "main_image_index", width: 18 },
     { header: "Variants JSON", key: "variants", width: 48 },
     { header: "Specifications JSON", key: "specifications", width: 48 },
     { header: "Shipping JSON", key: "shipping", width: 48 },
@@ -69,6 +87,9 @@ const textFields = [
     "description", "status", "product_type", "material_type", "wood_type", "colour",
     "finish_type", "height", "width", "depth", "weight", "seating_capacity", "doors",
     "drawers", "mattress_size", "warranty_period", "country_of_origin", "tags", "image",
+    "offer_price_mode", "selling_price_mode", "package_length", "package_width",
+    "package_height", "delivery_charges", "estimated_delivery_days", "return_policy",
+    "video_url", "customization_title", "customization_description",
 ];
 
 const booleanFields = [
@@ -293,6 +314,12 @@ function validateRows(rawRows) {
             status: normalizedStatus,
             product_type: productType,
         };
+        const mainImageIndex = getText("main_image_index");
+        if (mainImageIndex) {
+            const parsedIndex = readNumber("main_image_index", "Main Image Index", 0, { integer: true });
+            if (parsedIndex < 0) errors.push("Main Image Index cannot be negative.");
+            else payload.main_image_index = parsedIndex;
+        }
 
         for (const field of textFields) {
             if (["product_code", "name", "category", "status", "product_type"].includes(field)) continue;

@@ -10,7 +10,9 @@ import {
     ChevronLeft,
     ChevronRight,
     CircleDollarSign,
+    Download,
     Eye,
+    FileSpreadsheet,
     Grid2X2,
     Layers3,
     List,
@@ -21,11 +23,17 @@ import {
     Search,
     Sparkles,
     Trash2,
+    Upload,
     X,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { useAdmin } from "../../PrivateRouter/AdminContext";
 import api from "../../api";
+import {
+    createProductExportBlob,
+    createProductTemplateBlob,
+    parseProductImportFile,
+} from "./productSpreadsheet";
 import "./AllProducts.css";
 
 const ITEMS_PER_PAGE = 10;
@@ -37,6 +45,17 @@ const formatCurrency = (amount) => new Intl.NumberFormat("en-IN", {
     currency: "INR",
     maximumFractionDigits: 0,
 }).format(Number(amount) || 0);
+
+const downloadBlob = (blob, fileName) => {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+};
 
 const getInventoryStatus = (product) => {
     if (product.inventory_status) return product.inventory_status;
@@ -89,6 +108,15 @@ const AllProducts = () => {
     const [isRapidAddOpen, setIsRapidAddOpen] = useState(false);
     const [rapidSaving, setRapidSaving] = useState(false);
     const [rapidProd, setRapidProd] = useState({ name: "", mrp: "", status: "Active" });
+    const [isImportOpen, setIsImportOpen] = useState(false);
+    const [importPreview, setImportPreview] = useState(null);
+    const [importFileName, setImportFileName] = useState("");
+    const [importParsing, setImportParsing] = useState(false);
+    const [importing, setImporting] = useState(false);
+    const [importProgress, setImportProgress] = useState({ current: 0, total: 0 });
+    const [importResult, setImportResult] = useState(null);
+    const [exporting, setExporting] = useState("");
+    const importFileInputRef = useRef(null);
     const productsCacheRef = useRef(productsCache);
 
     const fetchProducts = useCallback(async () => {
@@ -147,6 +175,138 @@ const AllProducts = () => {
         const timeout = window.setTimeout(fetchProducts, 300);
         return () => window.clearTimeout(timeout);
     }, [fetchProducts]);
+
+    const downloadProductTemplate = async () => {
+        try {
+            const blob = await createProductTemplateBlob();
+            downloadBlob(blob, "product-import-template.xlsx");
+            toast.success("Product import template downloaded.");
+        } catch (error) {
+            console.error("Product import template download failed:", error);
+            toast.error("Could not create the product import template.");
+        }
+    };
+
+    const exportProducts = async (format) => {
+        setExporting(format);
+        try {
+            const productsToExport = [];
+            let totalPagesToExport = 1;
+            for (let page = 1; page <= totalPagesToExport; page += 1) {
+                const response = await api.get("/products", {
+                    params: {
+                        page,
+                        limit: 100,
+                        search: searchTerm.trim(),
+                        status: statusFilter === "All statuses" ? "All" : statusFilter,
+                        exclude_combo_products: true,
+                    },
+                });
+                const data = response.data;
+                if (Array.isArray(data)) {
+                    productsToExport.push(...data);
+                    break;
+                }
+                if (!Array.isArray(data?.products)) {
+                    throw new Error("The product API returned an invalid export response.");
+                }
+                productsToExport.push(...data.products);
+                if (page === 1) {
+                    totalPagesToExport = Math.max(1, Number(data.pagination?.totalPages) || 1);
+                }
+            }
+
+            if (!productsToExport.length) {
+                throw new Error("There are no products matching the current filters to export.");
+            }
+
+            const blob = await createProductExportBlob(productsToExport, format);
+            const date = new Date().toISOString().slice(0, 10);
+            downloadBlob(blob, `products-${date}.${format === "excel" ? "xlsx" : "csv"}`);
+            toast.success(`${productsToExport.length} products exported.`);
+        } catch (error) {
+            console.error("Product export failed:", error);
+            toast.error(error.response?.data?.message || error.message || "Could not export products.");
+        } finally {
+            setExporting("");
+        }
+    };
+
+    const openProductImport = () => {
+        setImportPreview(null);
+        setImportFileName("");
+        setImportResult(null);
+        setImportProgress({ current: 0, total: 0 });
+        setIsImportOpen(true);
+    };
+
+    const closeProductImport = () => {
+        if (importing || importParsing) return;
+        setIsImportOpen(false);
+        setImportPreview(null);
+        setImportFileName("");
+        setImportResult(null);
+    };
+
+    const handleProductImportFile = async (event) => {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        if (!file) return;
+
+        setImportFileName(file.name);
+        setImportParsing(true);
+        setImportPreview(null);
+        setImportResult(null);
+        try {
+            const rows = await parseProductImportFile(file);
+            setImportPreview(rows);
+            toast.success(`${rows.length} product rows ready for review.`);
+        } catch (error) {
+            console.error("Product import file parsing failed:", error);
+            toast.error(error.message || "Could not read this product file.");
+        } finally {
+            setImportParsing(false);
+        }
+    };
+
+    const confirmProductImport = async () => {
+        const validRows = (importPreview || []).filter((row) => row.errors.length === 0);
+        if (!validRows.length) return;
+
+        setImporting(true);
+        setImportProgress({ current: 0, total: validRows.length });
+        let created = 0;
+        const failures = new Map();
+        for (let index = 0; index < validRows.length; index += 1) {
+            const row = validRows[index];
+            setImportProgress({ current: index + 1, total: validRows.length });
+            try {
+                await api.post("/products", row.payload);
+                created += 1;
+            } catch (error) {
+                const message = error.response?.data?.message || error.message || "Product could not be imported.";
+                failures.set(row.rowNumber, message);
+                console.error(`Product import failed on spreadsheet row ${row.rowNumber}:`, error);
+            }
+        }
+
+        setImportPreview((rows) => rows?.map((row) => (
+            failures.has(row.rowNumber)
+                ? { ...row, errors: [...row.errors, `Import failed: ${failures.get(row.rowNumber)}`] }
+                : row
+        )));
+        setImportResult({ created, failed: failures.size });
+        if (created > 0) {
+            setProductsCached({});
+            await fetchProducts();
+        }
+        if (failures.size) {
+            toast.error(`${created} imported; ${failures.size} failed. Review the row errors.`);
+        } else {
+            toast.success(`${created} products imported successfully.`);
+        }
+        setImporting(false);
+    };
 
     const handleDelete = async (id) => {
         if (!window.confirm("Are you sure you want to delete this product?")) return;
@@ -272,6 +432,11 @@ const AllProducts = () => {
         );
     };
 
+    const validImportCount = (importPreview || []).filter((row) => row.errors.length === 0).length;
+    const invalidImportCount = (importPreview || []).length - validImportCount;
+    const previewProducts = (importPreview || []).filter((row) => row.errors.length === 0).slice(0, 5);
+    const previewErrors = (importPreview || []).filter((row) => row.errors.length > 0).slice(0, 8);
+
     return (
         <section className="all-products-page">
             <header className="products-heading">
@@ -289,6 +454,40 @@ const AllProducts = () => {
                     </button>
                 </div>
             </header>
+
+            <section className="products-transfer-panel" aria-label="Product import and export">
+                <div className="products-transfer-copy">
+                    <span className="products-transfer-icon"><FileSpreadsheet size={20} /></span>
+                    <div>
+                        <h2>Product data</h2>
+                        <p>Import from a spreadsheet or export all products matching your current filters.</p>
+                    </div>
+                </div>
+                <div className="products-transfer-actions">
+                    <button type="button" className="products-data-button" onClick={downloadProductTemplate}>
+                        <Download size={15} /> Template
+                    </button>
+                    <button type="button" className="products-data-button is-primary" onClick={openProductImport}>
+                        <Upload size={15} /> Import products
+                    </button>
+                    <button
+                        type="button"
+                        className="products-data-button"
+                        onClick={() => exportProducts("excel")}
+                        disabled={loading || Boolean(exporting) || totalItems === 0}
+                    >
+                        <FileSpreadsheet size={15} /> {exporting === "excel" ? "Exporting..." : "Export Excel"}
+                    </button>
+                    <button
+                        type="button"
+                        className="products-data-button"
+                        onClick={() => exportProducts("csv")}
+                        disabled={loading || Boolean(exporting) || totalItems === 0}
+                    >
+                        <Download size={15} /> {exporting === "csv" ? "Exporting..." : "Export CSV"}
+                    </button>
+                </div>
+            </section>
 
             <div className="products-stat-grid">
                 {statCards.map(({ label, value, detail, Icon, tone, filter }) => (
@@ -553,6 +752,129 @@ const AllProducts = () => {
                     </footer>
                 )}
             </section>
+
+            {isImportOpen && createPortal(
+                <div className="products-modal-layer" role="presentation">
+                    <button
+                        className="products-modal-backdrop"
+                        onClick={closeProductImport}
+                        disabled={importing || importParsing}
+                        aria-label="Close product import"
+                    />
+                    <section
+                        className="products-modal products-import-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="product-import-title"
+                    >
+                        <div className="products-modal-heading">
+                            <span className="products-modal-icon"><FileSpreadsheet size={20} /></span>
+                            <button type="button" onClick={closeProductImport} disabled={importing || importParsing} aria-label="Close dialog">
+                                <X size={18} />
+                            </button>
+                            <p>CATALOG TOOLS</p>
+                            <h2 id="product-import-title">Import products</h2>
+                            <span>Review spreadsheet rows before creating new products.</span>
+                        </div>
+                        <div className="products-modal-body products-import-modal-body">
+                            <div className="products-import-note">
+                                Required columns: <strong>Product Name, Category, MRP.</strong> Import creates new products; it does not update existing listings. Duplicate SKUs are rejected.
+                            </div>
+                            <label className="products-import-file-picker">
+                                <Upload size={18} />
+                                <span>
+                                    <strong>{importFileName || "Choose an .xlsx or .csv file"}</strong>
+                                    <small>{importParsing ? "Reading file..." : "Use the product template for the supported columns."}</small>
+                                </span>
+                                <input
+                                    ref={importFileInputRef}
+                                    type="file"
+                                    accept=".xlsx,.csv"
+                                    className="sr-only"
+                                    onChange={handleProductImportFile}
+                                    disabled={importParsing || importing}
+                                />
+                            </label>
+
+                            {importParsing && (
+                                <div className="products-import-status" role="status">
+                                    <span className="products-button-spinner" /> Reading spreadsheet...
+                                </div>
+                            )}
+
+                            {importPreview && (
+                                <>
+                                    <div className="products-import-summary">
+                                        <span><strong>{validImportCount}</strong> ready to import</span>
+                                        <span><strong>{invalidImportCount}</strong> rows need attention</span>
+                                    </div>
+                                    {importResult && (
+                                        <div className={`products-import-result ${importResult.failed ? "has-errors" : ""}`} role="status">
+                                            <strong>{importResult.created} created</strong>
+                                            <span>{importResult.failed} API failures · {importResult.skipped} invalid rows skipped</span>
+                                        </div>
+                                    )}
+                                    {previewProducts.length > 0 && (
+                                        <div className="products-import-list">
+                                            <h3>Ready rows</h3>
+                                            {previewProducts.map((row) => (
+                                                <div className="products-import-row" key={row.rowNumber}>
+                                                    <span className="products-import-row-number">Row {row.rowNumber}</span>
+                                                    <span className="products-import-row-name">{row.name}</span>
+                                                    <span className="products-import-row-detail">{row.category} · {formatCurrency(row.mrp)}</span>
+                                                </div>
+                                            ))}
+                                            {validImportCount > previewProducts.length && (
+                                                <p className="products-import-more">and {validImportCount - previewProducts.length} more ready rows</p>
+                                            )}
+                                        </div>
+                                    )}
+                                    {previewErrors.length > 0 && (
+                                        <div className="products-import-list is-errors">
+                                            <h3>Rows to review</h3>
+                                            {previewErrors.map((row) => (
+                                                <div className="products-import-error-row" key={row.rowNumber}>
+                                                    <strong>Row {row.rowNumber}: {row.name || "Unnamed product"}</strong>
+                                                    <span>{row.errors.join(" ")}</span>
+                                                </div>
+                                            ))}
+                                            {invalidImportCount > previewErrors.length && (
+                                                <p className="products-import-more">and {invalidImportCount - previewErrors.length} more rows need attention</p>
+                                            )}
+                                        </div>
+                                    )}
+                                    {importing && (
+                                        <div className="products-import-status" role="status" aria-live="polite">
+                                            <span className="products-button-spinner" />
+                                            Creating product {importProgress.current} of {importProgress.total}...
+                                        </div>
+                                    )}
+                                </>
+                            )}
+
+                            <div className="products-import-footer">
+                                <button type="button" className="products-data-button" onClick={downloadProductTemplate} disabled={importing || importParsing}>
+                                    <Download size={15} /> Download template
+                                </button>
+                                <button type="button" className="products-data-button" onClick={closeProductImport} disabled={importing || importParsing}>
+                                    Close
+                                </button>
+                                {importPreview && (
+                                    <button
+                                        type="button"
+                                        className="products-data-button is-primary"
+                                        onClick={confirmProductImport}
+                                        disabled={importing || importParsing || validImportCount === 0 || Boolean(importResult)}
+                                    >
+                                        {importing ? "Importing..." : importResult ? "Import complete" : `Import ${validImportCount} products`}
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                    </section>
+                </div>,
+                document.body
+            )}
 
             {currentProduct && createPortal(
                 <div className="products-modal-layer" role="presentation">
