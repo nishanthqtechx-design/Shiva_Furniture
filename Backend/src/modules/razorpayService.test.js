@@ -37,7 +37,7 @@ test("verifies and captures using the amount derived from the payment order snap
     orderId: "order-1",
     paymentId: "payment-1",
     signature: getSignature("order-1", "payment-1", secret),
-    getExpectedAmount: (order) => {
+    getExpectedAmount: async (order) => {
       const totals = calculateCartTotals(
         [{ price: 118, quantity: 1 }],
         Number(order.notes.gst_rate),

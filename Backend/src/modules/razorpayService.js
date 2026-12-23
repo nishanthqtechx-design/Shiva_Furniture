@@ -94,7 +94,7 @@ function createRazorpayService({
         throw reportGatewayError("verify the payment", error);
       }
 
-      const expectedAmount = getExpectedAmount ? getExpectedAmount(order) : amount;
+      const expectedAmount = getExpectedAmount ? await getExpectedAmount(order) : amount;
       if (!Number.isSafeInteger(expectedAmount) || expectedAmount < 0 ||
           payment.order_id !== orderId ||
           Number(payment.amount) !== expectedAmount || payment.currency !== "INR" ||

@@ -61,9 +61,8 @@ const INITIAL_SETTINGS = {
   taxMode: "Tax Exclusive",
   timeFormat: "12-hour",
   numberFormat: "Indian (1,00,000)",
-  baseDeliveryCharge: "",
-  freeDeliveryMinimum: "",
-  perKmCharge: "",
+  perKmCharge: "25",
+  freeDeliveryMinimum: "50000",
   maxDeliveryDistance: "15",
   deliveryArea: "Local",
   expressDelivery: false,
@@ -159,24 +158,20 @@ const SETTINGS_SECTIONS = [
     description: "Set delivery pricing, service areas, and estimated delivery time.",
     icon: Truck,
     fields: [
-      { name: "baseDeliveryCharge", label: "Base delivery charge (₹)", type: "number", min: 0, step: "0.01", placeholder: "e.g. 150" },
-      { name: "freeDeliveryMinimum", label: "Free delivery minimum (₹)", type: "number", min: 0, step: "0.01", placeholder: "e.g. 5,000 (0 disables)" },
-      { name: "perKmCharge", label: "Charge per kilometre (₹)", type: "number", min: 0, step: "0.01", placeholder: "e.g. 20" },
+      { name: "perKmCharge", label: "Delivery rate per KM (₹)", type: "number", min: 0, step: "0.01", placeholder: "e.g. 25" },
+      { name: "freeDeliveryMinimum", label: "Free delivery minimum (₹)", type: "number", min: 0, step: "0.01", placeholder: "e.g. 50000 (0 disables)" },
       { name: "maxDeliveryDistance", label: "Maximum delivery distance (km)", type: "number", min: 0, step: "0.1", placeholder: "e.g. 15 (0 disables)" },
       { name: "latitude", label: "Store location latitude", type: "number", min: -90, max: 90, step: "any", placeholder: "e.g. 13.0827" },
       { name: "longitude", label: "Store location longitude", type: "number", min: -180, max: 180, step: "any", placeholder: "e.g. 80.2707" },
       { name: "deliveryArea", label: "Delivery service area", type: "select", options: ["Local", "City", "Custom radius"], placeholder: "Select a service area" },
-      { name: "expressDelivery", label: "Offer express delivery", type: "toggle" },
-      { name: "expressCharge", label: "Express delivery charge (₹)", type: "number", min: 0, step: "0.01", placeholder: "e.g. 250" },
       { name: "estimatedDelivery", label: "Estimated delivery", placeholder: "e.g. 3-7 business days" },
     ],
   },
 ];
 
 const DELIVERY_SETTING_KEYS = [
-  "baseDeliveryCharge",
-  "freeDeliveryMinimum",
   "perKmCharge",
+  "freeDeliveryMinimum",
   "maxDeliveryDistance",
   "latitude",
   "longitude",
@@ -188,9 +183,8 @@ const DELIVERY_SETTING_KEYS = [
 
 function mapDeliverySettings(data) {
   const numericValues = [
-    data?.base_delivery_charge,
-    data?.free_delivery_minimum,
     data?.per_km_charge,
+    data?.free_delivery_minimum,
     data?.max_delivery_distance,
     data?.express_charge,
   ].map(Number);
@@ -213,22 +207,21 @@ function mapDeliverySettings(data) {
   }
   const formNumber = (value) => value === 0 ? "" : String(value);
   return {
-    baseDeliveryCharge: formNumber(numericValues[0]),
+    perKmCharge: String(numericValues[0]),
     freeDeliveryMinimum: formNumber(numericValues[1]),
-    perKmCharge: formNumber(numericValues[2]),
-    maxDeliveryDistance: String(numericValues[3]),
+    maxDeliveryDistance: String(numericValues[2]),
     latitude: latitude === "" ? "" : String(latitude),
     longitude: longitude === "" ? "" : String(longitude),
     deliveryArea: data.delivery_area,
     expressDelivery: data.express_delivery,
-    expressCharge: formNumber(numericValues[4]),
+    expressCharge: formNumber(numericValues[3]),
     estimatedDelivery: data.estimated_delivery,
   };
 }
 
 function toDeliverySettingsPayload(settings) {
   return {
-    base_delivery_charge: Number(settings.baseDeliveryCharge),
+    base_delivery_charge: 0,
     free_delivery_minimum: Number(settings.freeDeliveryMinimum),
     per_km_charge: Number(settings.perKmCharge),
     max_delivery_distance: Number(settings.maxDeliveryDistance),
@@ -330,6 +323,7 @@ function SettingField({ field, value, onChange }) {
           step={field.step}
           placeholder={field.placeholder}
           onChange={(event) => onChange(event.target.value)}
+          disabled={field.disabled}
           className={controlClass}
         />
       )}

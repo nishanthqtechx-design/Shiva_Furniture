@@ -45,7 +45,7 @@ test("checkout orders and Razorpay totals use server-side tax settings", async (
       },
       async verifyPayment({ orderId, getExpectedAmount }) {
         const order = { id: orderId, notes: gatewayOrderInput.notes };
-        verifiedAmount = getExpectedAmount(order);
+        verifiedAmount = await getExpectedAmount(order);
         return {
           payment: { id: "razorpay-pickup-payment", method: "upi" },
           order,
@@ -86,14 +86,14 @@ test("checkout orders and Razorpay totals use server-side tax settings", async (
         return {
           base_delivery_charge: 20,
           free_delivery_minimum: 0,
-          per_km_charge: 0,
+          per_km_charge: 25,
           max_delivery_distance: 15,
           delivery_area: "Local",
           express_delivery: false,
           express_charge: 0,
           estimated_delivery: "3-7 business days",
-          store_latitude: null,
-          store_longitude: null,
+          store_latitude: 0,
+          store_longitude: 0,
         };
       },
     },
@@ -126,6 +126,8 @@ test("checkout orders and Razorpay totals use server-side tax settings", async (
     gst_rate: 3,
     tax_mode: "Tax Exclusive",
     delivery_charge: 999,
+    delivery_latitude: 0,
+    delivery_longitude: 2.5 / 6371 * 180 / Math.PI,
   };
   const baseUrl = `http://127.0.0.1:${server.address().port}/api/orders/checkout`;
 
@@ -138,7 +140,7 @@ test("checkout orders and Razorpay totals use server-side tax settings", async (
   assert.equal(createdOrders[0].gst_rate, 18);
   assert.equal(createdOrders[0].tax_mode, "Tax Inclusive");
   assert.equal(createdOrders[0].fulfillment_type, "Delivery");
-  assert.equal(createdOrders[0].delivery_charge, 20);
+  assert.equal(createdOrders[0].delivery_charge, 62.5);
 
   const paymentOrder = await fetch(`${baseUrl}/payment-order`, {
     method: "POST",
@@ -146,13 +148,13 @@ test("checkout orders and Razorpay totals use server-side tax settings", async (
     body: JSON.stringify(body),
   });
   assert.equal(paymentOrder.status, 201);
-  assert.equal(gatewayOrderInput.amount, 13800);
+  assert.equal(gatewayOrderInput.amount, 18050);
   assert.equal(gatewayOrderInput.notes.user_id, "customer-1");
   assert.match(gatewayOrderInput.notes.cart_hash, /^[a-f0-9]{64}$/);
   assert.equal(gatewayOrderInput.notes.gst_rate, "18");
   assert.equal(gatewayOrderInput.notes.tax_mode, "Tax Inclusive");
   assert.equal(gatewayOrderInput.notes.fulfillment_type, "Delivery");
-  assert.equal(gatewayOrderInput.notes.delivery_charge, "20");
+  assert.equal(gatewayOrderInput.notes.delivery_charge, "62.5");
 
   const pickupBody = {
     customer_name: "Customer",
@@ -234,4 +236,26 @@ test("checkout orders and Razorpay totals use server-side tax settings", async (
   assert.equal(verifiedAmount, 10800);
   assert.equal(createdOrders[4].coupon_code, "SAVE10");
   assert.equal(createdOrderOptions[4].couponSnapshot, true);
+
+  const deliveryPaymentOrder = await fetch(`${baseUrl}/payment-order`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+  });
+  assert.equal(deliveryPaymentOrder.status, 201);
+  const deliveryPaymentOrderData = await deliveryPaymentOrder.json();
+  const verifiedDeliveryOrder = await fetch(`${baseUrl}/verify-payment`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      ...body,
+      razorpay_order_id: deliveryPaymentOrderData.order_id,
+      razorpay_payment_id: "razorpay-delivery-payment",
+      razorpay_signature: "signature",
+    }),
+  });
+  assert.equal(verifiedDeliveryOrder.status, 201);
+  assert.equal(verifiedAmount, 18050);
+  assert.equal(createdOrders[5].delivery_charge, 62.5);
+  assert.equal(createdOrders[5].delivery_distance_km, 2.5);
 });

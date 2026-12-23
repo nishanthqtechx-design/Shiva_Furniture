@@ -18,7 +18,11 @@ const settings = {
   store_longitude: 80,
 };
 
-test("calculates base and distance charges from the saved store location", () => {
+function longitudeForDistanceKm(distanceKm) {
+  return distanceKm / 6371 * 180 / Math.PI;
+}
+
+test("uses the configured per-kilometre rate without adding the configured base fee", () => {
   const charge = calculateDeliveryCharge(settings, {
     fulfillmentType: "Delivery",
     subtotal: 500,
@@ -27,31 +31,87 @@ test("calculates base and distance charges from the saved store location", () =>
   });
 
   assert.equal(charge.delivery_distance_km, 15.52);
-  assert.equal(charge.delivery_charge, 205.2);
+  assert.equal(charge.delivery_charge, 155.2);
   assert.equal(charge.express_delivery, false);
 });
 
-test("free delivery threshold removes standard charges but retains selected express charge", () => {
-  const charge = calculateDeliveryCharge(settings, {
+test("preserves decimal distances and applies the configured rate", () => {
+  for (const [distanceKm, expectedCharge] of [
+    [2.5, 62.5],
+    [3.75, 93.75],
+    [8.25, 206.25],
+  ]) {
+    const charge = calculateDeliveryCharge(
+      { ...settings, store_latitude: 0, store_longitude: 0, per_km_charge: 25 },
+      {
+        fulfillmentType: "Delivery",
+        latitude: 0,
+        longitude: longitudeForDistanceKm(distanceKm),
+      },
+    );
+
+    assert.equal(charge.delivery_distance_km, distanceKm);
+    assert.equal(charge.delivery_charge, expectedCharge);
+  }
+
+  const updatedRate = calculateDeliveryCharge(
+    { ...settings, store_latitude: 0, store_longitude: 0, per_km_charge: 12.5 },
+    {
+      fulfillmentType: "Delivery",
+      latitude: 0,
+      longitude: longitudeForDistanceKm(2.5),
+    },
+  );
+  assert.equal(updatedRate.delivery_charge, 31.25);
+});
+
+test("waives the distance charge when the discounted subtotal reaches the threshold", () => {
+  const charge = calculateDeliveryCharge({ ...settings, store_latitude: 0, store_longitude: 0 }, {
     fulfillmentType: "Delivery",
     subtotal: 1200,
     discountAmount: 200,
     expressDelivery: true,
-    latitude: 13,
-    longitude: 80,
+    latitude: 0,
+    longitude: longitudeForDistanceKm(1),
   });
 
   assert.deepEqual(charge, {
     delivery_charge: 75,
-    delivery_distance_km: 0,
+    delivery_distance_km: 1,
     express_delivery: true,
   });
 });
 
-test("allows manual addresses without distance pricing and rejects out-of-range GPS locations", () => {
-  assert.deepEqual(
-    calculateDeliveryCharge(settings, { fulfillmentType: "Delivery", subtotal: 500 }),
-    { delivery_charge: 50, delivery_distance_km: null, express_delivery: false },
+test("applies the configured ₹50,000 free-delivery minimum at the amount boundary", () => {
+  const freeDeliverySettings = {
+    ...settings,
+    free_delivery_minimum: 50000,
+    per_km_charge: 25,
+    store_latitude: 0,
+    store_longitude: 0,
+  };
+  const coordinates = {
+    latitude: 0,
+    longitude: longitudeForDistanceKm(1),
+    fulfillmentType: "Delivery",
+  };
+
+  assert.equal(calculateDeliveryCharge(freeDeliverySettings, {
+    ...coordinates,
+    subtotal: 50100,
+    discountAmount: 100,
+  }).delivery_charge, 0);
+  assert.equal(calculateDeliveryCharge(freeDeliverySettings, {
+    ...coordinates,
+    subtotal: 50099.99,
+    discountAmount: 100,
+  }).delivery_charge, 25);
+});
+
+test("requires customer coordinates and rejects out-of-range GPS locations", () => {
+  assert.throws(
+    () => calculateDeliveryCharge(settings, { fulfillmentType: "Delivery" }),
+    { status: 400, message: "Select or enable your delivery location before checkout." },
   );
   assert.throws(
     () => calculateDeliveryCharge(settings, {

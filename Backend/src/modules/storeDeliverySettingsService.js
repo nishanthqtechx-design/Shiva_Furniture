@@ -40,7 +40,7 @@ function readCustomerCoordinate(value, field, min, max) {
 
 function calculateDeliveryCharge(settings, {
   fulfillmentType,
-  subtotal,
+  subtotal = 0,
   discountAmount = 0,
   expressDelivery = false,
   latitude: rawLatitude,
@@ -62,6 +62,11 @@ function calculateDeliveryCharge(settings, {
     error.status = 400;
     throw error;
   }
+  if (latitude == null || longitude == null) {
+    const error = new Error("Select or enable your delivery location before checkout.");
+    error.status = 400;
+    throw error;
+  }
 
   if (expressDelivery && !settings.express_delivery) {
     const error = new Error("Express delivery is not currently available.");
@@ -69,16 +74,18 @@ function calculateDeliveryCharge(settings, {
     throw error;
   }
 
-  const hasCustomerLocation = latitude != null && longitude != null;
   const hasStoreLocation = settings.store_latitude != null && settings.store_longitude != null;
-  const distance = hasCustomerLocation && hasStoreLocation
-    ? Math.round((haversineDistanceKm(
+  if (!hasStoreLocation) {
+    const error = new Error("Store coordinates are not configured for delivery.");
+    error.status = 400;
+    throw error;
+  }
+  const distance = Math.round((haversineDistanceKm(
       settings.store_latitude,
       settings.store_longitude,
       latitude,
       longitude,
-    ) + Number.EPSILON) * 100) / 100
-    : null;
+    ) + Number.EPSILON) * 100) / 100;
 
   if (distance != null && settings.max_delivery_distance > 0 &&
       distance > settings.max_delivery_distance) {
@@ -92,7 +99,7 @@ function calculateDeliveryCharge(settings, {
     discountedSubtotal >= settings.free_delivery_minimum;
   const standardCharge = qualifiesForFreeDelivery
     ? 0
-    : settings.base_delivery_charge + (distance == null ? 0 : distance * settings.per_km_charge);
+    : distance * settings.per_km_charge;
   const expressCharge = expressDelivery ? settings.express_charge : 0;
 
   return {

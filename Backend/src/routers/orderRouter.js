@@ -350,7 +350,7 @@ function createOrderRouter(
         orderId: request.body.razorpay_order_id,
         paymentId,
         signature: request.body.razorpay_signature,
-        getExpectedAmount: (gatewayOrder) => {
+        getExpectedAmount: async (gatewayOrder) => {
           if (gatewayOrder.notes?.user_id !== String(userId) ||
               gatewayOrder.notes?.cart_hash !== getCartFingerprint(cartItems)) {
             const error = new Error("The cart changed after payment was started. Please contact support.");
@@ -380,17 +380,23 @@ function createOrderRouter(
           }
           appliedTaxSettings = { gst_rate: gstRate, tax_mode: taxMode };
           fulfillmentType = paymentFulfillmentType;
-          verifiedDelivery = {
-            delivery_charge: deliveryCharge,
-            delivery_distance_km: deliveryDistance,
+          verifiedDelivery = await getDeliveryPricing({
+            ...request.body,
+            fulfillment_type: paymentFulfillmentType,
             express_delivery: expressDelivery,
-          };
+          }, cartItems, coupon);
+          if (verifiedDelivery.delivery_charge !== deliveryCharge ||
+              verifiedDelivery.delivery_distance_km !== deliveryDistance) {
+            const error = new Error("The delivery charge changed after payment started. Please start checkout again.");
+            error.status = 409;
+            throw error;
+          }
           const totals = calculateCartTotals(
             cartItems,
             gstRate,
             taxMode,
             Number(coupon?.discount_amount || 0),
-            deliveryCharge,
+            verifiedDelivery.delivery_charge,
           );
           return Math.round(totals.totalAmount * 100);
         },

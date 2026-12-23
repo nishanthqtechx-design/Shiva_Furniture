@@ -1646,8 +1646,8 @@ async function initializeDatabase(pool) {
     CREATE TABLE IF NOT EXISTS store_delivery_settings (
       id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
       base_delivery_charge DECIMAL(12,2) NOT NULL DEFAULT 0,
-      free_delivery_minimum DECIMAL(12,2) NOT NULL DEFAULT 0,
-      per_km_charge DECIMAL(12,2) NOT NULL DEFAULT 0,
+      free_delivery_minimum DECIMAL(12,2) NOT NULL DEFAULT 50000,
+      per_km_charge DECIMAL(12,2) NOT NULL DEFAULT 25,
       max_delivery_distance DECIMAL(8,2) NOT NULL DEFAULT 15,
       delivery_area VARCHAR(32) NOT NULL DEFAULT 'Local',
       express_delivery TINYINT(1) NOT NULL DEFAULT 0,
