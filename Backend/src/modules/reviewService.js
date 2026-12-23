@@ -87,8 +87,8 @@ function createReviewService(pool, codeSettingsService) {
       }
       if (search) {
         const searchTerm = `%${search}%`;
-        filters.push("(reviews.user_name LIKE ? OR reviews.user_email LIKE ? OR reviews.comment LIKE ? OR products.name LIKE ? OR combos.name LIKE ?)");
-        parameters.push(searchTerm, searchTerm, searchTerm, searchTerm, searchTerm);
+        filters.push("(reviews.review_code LIKE ? OR reviews.user_name LIKE ? OR reviews.user_email LIKE ? OR reviews.comment LIKE ? OR products.name LIKE ? OR combos.name LIKE ?)");
+        parameters.push(searchTerm, searchTerm, searchTerm, searchTerm, searchTerm, searchTerm);
       }
 
       const whereClause = filters.length ? `WHERE ${filters.join(" AND ")}` : "";

@@ -2,6 +2,7 @@ const furnitureCategories = require("./furnitureCategories");
 
 const CATEGORY_COLUMNS = "id, cat_id AS catId, name, description, subcategory, images, status, created_at, updated_at";
 const DEFAULT_CATEGORIES_SEED_KEY = "default-furniture-categories-v1";
+const CATEGORY_CODE_SETTINGS_MIGRATION_KEY = "category-codes-settings-v1";
 const CATEGORY_OWNER_MIGRATION_KEY = "category-owner-assigned-v1";
 
 function parseArray(value, fieldName) {
@@ -45,6 +46,53 @@ function createCategoryService(pool, codeSettingsService) {
 
     async generateCode(executor = pool) {
       return codeSettingsService.generateNextCode("category", executor);
+    },
+
+    async migrateCodesToSettings() {
+      const connection = await pool.getConnection();
+      try {
+        await connection.beginTransaction();
+        try {
+          await connection.execute(
+            "INSERT INTO app_seed_history (seed_key) VALUES (?)",
+            [CATEGORY_CODE_SETTINGS_MIGRATION_KEY],
+          );
+        } catch (error) {
+          if (error.code === "ER_DUP_ENTRY") {
+            await connection.rollback();
+            return;
+          }
+          throw error;
+        }
+
+        const settings = await codeSettingsService.getSettings(connection);
+        const categoryPrefix = `${settings.shopPrefix}${settings.separator}${settings.codes.category.prefix}${settings.separator}`;
+        const [categories] = await connection.execute(
+          "SELECT id, cat_id FROM categories ORDER BY id ASC",
+        );
+
+        for (const category of categories) {
+          const suffix = typeof category.cat_id === "string" && category.cat_id.startsWith(categoryPrefix)
+            ? category.cat_id.slice(categoryPrefix.length)
+            : "";
+          if (/^\d+$/.test(suffix) && suffix.length >= settings.codes.category.digits) {
+            continue;
+          }
+
+          const catId = await codeSettingsService.generateNextCode("category", connection);
+          await connection.execute(
+            "UPDATE categories SET cat_id = ? WHERE id = ?",
+            [catId, category.id],
+          );
+        }
+
+        await connection.commit();
+      } catch (error) {
+        await connection.rollback();
+        throw error;
+      } finally {
+        connection.release();
+      }
     },
 
     async create(category) {

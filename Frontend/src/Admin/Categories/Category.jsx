@@ -392,7 +392,7 @@ const Category = () => {
                                                     </div>
                                                     <div>
                                                         <h4 className="text-sm font-bold text-slate-800 mb-0.5">{cat.name}</h4>
-                                                        <p className="text-[11px] text-gray-400 font-medium">ID: {cat.catId || "N/A"}</p>
+                                                        <p className="text-[11px] text-gray-400 font-medium">Code: {cat.catId || "N/A"}</p>
                                                     </div>
                                                 </div>
                                             </td>
@@ -534,7 +534,7 @@ const Category = () => {
                                 <h2 className="text-xl font-black text-slate-800">
                                     {isEditing ? 'Edit Category' : 'Add New Category'}
                                 </h2>
-                                {isEditing && <p className="text-xs text-gray-500 mt-1 font-medium">Editing ID: <span className="font-bold text-primary-dark">{formData.catId}</span></p>}
+                                {isEditing && <p className="text-xs text-gray-500 mt-1 font-medium">Category code: <span className="font-bold text-primary-dark">{formData.catId}</span></p>}
                             </div>
                             <button
                                 onClick={() => setIsModalOpen(false)}

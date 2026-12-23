@@ -184,6 +184,7 @@ async function start() {
 
   try {
     await initializeDatabase(pool);
+    await categoryService.migrateCodesToSettings();
     await categoryService.seedDefaults();
     await categoryService.assignExistingToUser(categoryOwnerUserId);
     await productService.seedFurnitureProducts();

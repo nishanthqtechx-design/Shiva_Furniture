@@ -577,6 +577,7 @@ function Banners() {
       banner.subtitle,
       banner.description,
       banner.offer,
+      banner.banner_code,
       banner.target_section,
       String(banner.id),
     ].some((value) => String(value || "").toLowerCase().includes(query));

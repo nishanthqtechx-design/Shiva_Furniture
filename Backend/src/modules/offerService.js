@@ -71,8 +71,8 @@ function createOfferService(pool, codeSettingsService) {
         : existing.header_tag_code;
       await pool.execute(
         `UPDATE offers
-         SET title = ?, offer_percentage = ?, description = ?, icon = ?, status = ?, show_in_header = ?
-             , header_tag_code = ?
+         SET title = ?, offer_percentage = ?, description = ?, icon = ?, status = ?, show_in_header = ?,
+             header_tag_code = ?
          WHERE id = ?`,
         [
           offer.title,
