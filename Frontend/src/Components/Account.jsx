@@ -95,6 +95,19 @@ function formatShortDate(value) {
     : new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(date);
 }
 
+function formatShippingDateTime(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "Shipping time unavailable"
+    : new Intl.DateTimeFormat("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    }).format(date);
+}
+
 function statusClass(status) {
   if (status === "Delivered") return "bg-emerald-50 text-emerald-700";
   if (status === "Cancelled") return "bg-red-50 text-red-700";
@@ -1048,6 +1061,38 @@ function Account() {
                   ) : (
                     <p className="rounded-xl border border-[#eee4d8] bg-[#fffdfa] p-4 text-sm text-[#806d5d]">Tracking information is not available for this order yet.</p>
                   )}
+
+                  <section className="rounded-xl border border-[#eee4d8] p-4">
+                    <h3 className="flex items-center gap-2 font-bold">
+                      <Truck size={17} className="text-[#ab440d]" /> Shipment Details
+                    </h3>
+                    {selectedOrder.fulfillment_type === "Pickup" ? (
+                      <p className="mt-3 text-sm text-[#806d5d]">Courier tracking does not apply to pickup orders.</p>
+                    ) : (
+                      <dl className="mt-3 grid gap-3 sm:grid-cols-3">
+                        <div>
+                          <dt className="text-xs text-[#806d5d]">Courier</dt>
+                          <dd className="mt-1 break-words text-sm font-semibold">
+                            {selectedOrder.courier_name || "Not assigned yet"}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs text-[#806d5d]">Tracking ID</dt>
+                          <dd className="mt-1 break-all text-sm font-semibold">
+                            {selectedOrder.tracking_number || "Not available yet"}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs text-[#806d5d]">Shipping time</dt>
+                          <dd className="mt-1 text-sm font-semibold">
+                            {selectedOrder.shipped_at
+                              ? formatShippingDateTime(selectedOrder.shipped_at)
+                              : "Not shipped yet"}
+                          </dd>
+                        </div>
+                      </dl>
+                    )}
+                  </section>
 
                   <div className="grid gap-3 md:grid-cols-2">
                     <section className="rounded-xl border border-[#eee4d8] p-4">
