@@ -235,7 +235,7 @@ const Navbar = () => {
 
     <nav className="storefront-nav sticky top-0 z-50 py-2 backdrop-blur-md">
       <PageContainer>
-        <div className="storefront-nav-shell flex min-h-[68px] flex-wrap items-center justify-between gap-2 rounded-2xl px-3 sm:min-h-[76px] sm:gap-3 sm:px-4 xl:rounded-[28px] xl:px-4 xl:flex-nowrap">
+        <div className="storefront-nav-shell flex min-h-[68px] flex-wrap items-center justify-start gap-2 rounded-2xl px-3 sm:min-h-[76px] sm:gap-3 sm:px-4 xl:rounded-[28px] xl:px-4 xl:flex-nowrap">
           <button
             type="button"
             onClick={() => mobileMenu ? closeMobileMenu() : setMobileMenu(true)}
@@ -496,7 +496,7 @@ const Navbar = () => {
             </button>
           </form>
 
-          <div className="storefront-nav-actions flex shrink-0 items-center gap-0.5 text-[#351d0e] sm:gap-2 xl:gap-3 xl:border-l xl:border-[#dfcbb5] xl:pl-3">
+          <div className="storefront-nav-actions ml-auto flex shrink-0 items-center gap-0.5 text-[#351d0e] sm:gap-2 xl:gap-3 xl:border-l xl:border-[#dfcbb5] xl:pl-3">
             <div className="relative hidden sm:block xl:hidden">
               <button
                 type="button"

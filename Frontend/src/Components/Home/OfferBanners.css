@@ -160,12 +160,12 @@
 .offer-banner-panel {
   position: relative;
   display: flex;
-  width: 52%;
+  width: 50%;
   height: 100%;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  padding: 20px 42px 20px 28px;
+  padding: 20px 26px 20px 22px;
   background: linear-gradient(140deg, #ab440d 0%, #ab440d 72%, #492411 100%);
   clip-path: ellipse(100% 132% at 0% 50%);
 }
@@ -266,9 +266,9 @@
   }
 
   .offer-banner-panel {
-    width: 60%;
-    padding-right: 38px;
-    padding-left: 24px;
+    width: 50%;
+    padding-right: 24px;
+    padding-left: 20px;
   }
 
   .offer-banner-item:last-child:nth-child(odd) {
@@ -354,8 +354,8 @@
   }
 
   .offer-banner-panel {
-    width: 68%;
-    padding: 15px 34px 15px 18px;
+    width: 50%;
+    padding: 14px 18px;
     clip-path: ellipse(100% 145% at 0% 50%);
   }
 
