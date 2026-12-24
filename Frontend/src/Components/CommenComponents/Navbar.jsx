@@ -19,7 +19,7 @@ import { FiChevronLeft, FiChevronRight, FiTag } from "react-icons/fi";
 import CartDrawer from "./CartDrawer";
 import WishlistDrawer from "./WishlistDrawer";
 import { resolveMediaUrl } from "../../utils/media";
-import { categoryHasProducts } from "../../utils/categories";
+import { categoryIsVisible } from "../../utils/categories";
 import "./Navbar.css";
 
 const ALL_ROOM_LINKS = [
@@ -166,7 +166,7 @@ const Navbar = () => {
     const fetchCategories = async () => {
       try {
         const res = await api.get("/categories");
-        setCategories(Array.isArray(res.data) ? res.data.filter(categoryHasProducts) : []);
+        setCategories(Array.isArray(res.data) ? res.data.filter(categoryIsVisible) : []);
       } catch (error) {
         console.error(error);
       }

@@ -668,6 +668,30 @@ function ProductDetails() {
                     {product.description || "Thoughtfully designed to bring comfort and character to your home."}
                   </p>
 
+                  {variants.length > 0 && (
+                    <div className="product-option-group">
+                      <p className="product-option-heading">
+                        {variantOptionLabel} <span>{colorName}</span>
+                      </p>
+                      <div className="product-variant-list">
+                        {variants.map((item, index) => {
+                          const label = getVariantOptionLabel(item) || `Option ${index + 1}`;
+                          return (
+                            <button
+                              key={`${label}-${index}`}
+                              type="button"
+                              onClick={() => changeVariant(index)}
+                              aria-pressed={activeVariant === index}
+                              className={`product-variant-button${activeVariant === index ? " is-active" : ""}`}
+                            >
+                              {label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
                   <div className="product-price-row">
                     <span className="product-price">{formatPrice(price)}</span>
                     {mrp > price && (
@@ -750,30 +774,6 @@ function ProductDetails() {
                 </div>
 
                 <aside className="product-purchase-panel" aria-label="Purchase options">
-                  {variants.length > 0 && (
-                    <div className="product-option-group">
-                      <p className="product-option-heading">
-                        {variantOptionLabel} <span>{colorName}</span>
-                      </p>
-                      <div className="product-variant-list">
-                        {variants.map((item, index) => {
-                          const label = getVariantOptionLabel(item) || `Option ${index + 1}`;
-                          return (
-                            <button
-                              key={`${label}-${index}`}
-                              type="button"
-                              onClick={() => changeVariant(index)}
-                              aria-pressed={activeVariant === index}
-                              className={`product-variant-button${activeVariant === index ? " is-active" : ""}`}
-                            >
-                              {label}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-
                   {variantSizes.length > 1 && (
                     <div className="product-option-group">
                       <p className="product-option-heading">Size</p>

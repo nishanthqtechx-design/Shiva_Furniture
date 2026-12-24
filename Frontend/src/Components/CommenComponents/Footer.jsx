@@ -28,7 +28,7 @@ import {
 import { FaFacebook, FaInstagram, FaPinterestP, FaWhatsapp, FaYoutube } from "react-icons/fa";
 import PageContainer from "./PageContainer";
 import api from "../../api";
-import { categoryHasProducts } from "../../utils/categories";
+import { categoryIsVisible } from "../../utils/categories";
 import {
   storeAddress,
   storeEmail,
@@ -56,7 +56,7 @@ const Footer = () => {
         const response = await api.get("/categories");
         if (isMounted) {
           setCategories(
-            Array.isArray(response.data) ? response.data.filter(categoryHasProducts) : [],
+            Array.isArray(response.data) ? response.data.filter(categoryIsVisible) : [],
           );
         }
       } catch (error) {

@@ -981,6 +981,8 @@ async function initializeDatabase(pool) {
       category VARCHAR(191) NOT NULL,
       subcategory VARCHAR(191) NULL,
       mrp DECIMAL(12,2) NOT NULL,
+      teak_mrp DECIMAL(12,2) NULL,
+      normal_wood_mrp DECIMAL(12,2) NULL,
       offer DECIMAL(12,2) NOT NULL DEFAULT 0,
       offer_type VARCHAR(32) NOT NULL DEFAULT 'Percentage',
       offer_price DECIMAL(12,2) NOT NULL,
@@ -997,6 +999,49 @@ async function initializeDatabase(pool) {
       KEY products_name_idx (name)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
+  const [productColumns] = await pool.execute(
+    `SELECT COLUMN_NAME
+     FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'products'
+       AND COLUMN_NAME IN ('teak_mrp', 'normal_wood_mrp')`,
+  );
+  const existingProductColumns = new Set(productColumns.map((column) => column.COLUMN_NAME));
+  const woodPriceColumnsAdded = !existingProductColumns.has("teak_mrp") ||
+    !existingProductColumns.has("normal_wood_mrp");
+  if (!existingProductColumns.has("teak_mrp")) {
+    await pool.query("ALTER TABLE products ADD COLUMN teak_mrp DECIMAL(12,2) NULL AFTER mrp");
+  }
+  if (!existingProductColumns.has("normal_wood_mrp")) {
+    await pool.query("ALTER TABLE products ADD COLUMN normal_wood_mrp DECIMAL(12,2) NULL AFTER teak_mrp");
+  }
+  if (woodPriceColumnsAdded) {
+    const [productsWithVariants] = await pool.execute(
+      "SELECT id, product_data FROM products",
+    );
+    for (const product of productsWithVariants) {
+      const data = typeof product.product_data === "object"
+        ? product.product_data
+        : JSON.parse(product.product_data || "{}");
+      const variants = Array.isArray(data?.variants) ? data.variants : [];
+      const findVariantMrp = (materials) => {
+        const variant = variants.find((item) =>
+          materials.includes(String(item?.material || "").trim().toLowerCase()),
+        );
+        const mrp = Number(variant?.mrp);
+        return Number.isFinite(mrp) && mrp > 0 ? mrp : null;
+      };
+      const teakMrp = findVariantMrp(["teak", "teak wood"]);
+      const normalWoodMrp = findVariantMrp(["normal", "normal wood"]);
+      if (teakMrp === null && normalWoodMrp === null) continue;
+      await pool.execute(
+        `UPDATE products
+         SET teak_mrp = COALESCE(teak_mrp, ?),
+             normal_wood_mrp = COALESCE(normal_wood_mrp, ?)
+         WHERE id = ?`,
+        [teakMrp, normalWoodMrp, product.id],
+      );
+    }
+  }
   await pool.query(`
     CREATE TABLE IF NOT EXISTS combos (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,

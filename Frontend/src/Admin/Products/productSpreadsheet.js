@@ -7,6 +7,8 @@ const productColumns = [
     { header: "Model Number", key: "model_number", width: 20 },
     { header: "Description", key: "description", width: 40 },
     { header: "MRP", key: "mrp", width: 14 },
+    { header: "Teak Wood MRP", key: "teak_wood_mrp", width: 18 },
+    { header: "Normal Wood MRP", key: "normal_wood_mrp", width: 20 },
     { header: "Offer Type", key: "offer_type", width: 18 },
     { header: "Offer", key: "offer", width: 12 },
     { header: "Offer Price", key: "offer_price", width: 16 },
@@ -65,6 +67,8 @@ const columnAliases = {
     category: ["category", "productcategory"],
     subcategory: ["subcategory", "productsubcategory"],
     mrp: ["mrp", "maximumretailprice"],
+    teak_wood_mrp: ["teakmrp", "teakwoodprice"],
+    normal_wood_mrp: ["normalmrp", "normalwoodprice"],
     offer_type: ["offertype", "discounttype"],
     offer: ["offer", "discount"],
     offer_price: ["offerprice", "discountprice"],
@@ -175,11 +179,15 @@ function parseCsv(text) {
 
 function createRawRows(headers, matrixRows) {
     const fields = headers.map((header) => headerToField.get(normalizeHeader(header)) || "");
-    const requiredFields = ["name", "category", "mrp"];
+    const requiredFields = ["name", "category"];
     const missingFields = requiredFields.filter((field) => !fields.includes(field));
     if (missingFields.length) {
         const labels = { name: "Product Name", category: "Category", mrp: "MRP" };
         throw new Error(`Missing required columns: ${missingFields.map((field) => labels[field]).join(", ")}.`);
+    }
+    const hasWoodPriceColumn = fields.includes("teak_wood_mrp") || fields.includes("normal_wood_mrp");
+    if (!fields.includes("mrp") && !hasWoodPriceColumn) {
+        throw new Error("Include an MRP column or at least one wood MRP column.");
     }
 
     return matrixRows
@@ -261,7 +269,23 @@ function validateRows(rawRows) {
             return number;
         };
 
-        const mrp = readNumber("mrp", "MRP", 0, { required: true });
+        const woodPrices = [
+            { material: "Teak Wood", field: "teak_wood_mrp", label: "Teak Wood MRP" },
+            { material: "Normal Wood", field: "normal_wood_mrp", label: "Normal Wood MRP" },
+        ].map((option) => ({
+            ...option,
+            value: getText(option.field) ? readNumber(option.field, option.label, 0) : null,
+        }));
+        for (const option of woodPrices) {
+            if (option.value !== null && option.value <= 0) {
+                errors.push(`${option.label} must be greater than zero when provided.`);
+            }
+        }
+        const validWoodPrices = woodPrices.filter((option) => option.value !== null && option.value > 0);
+        const defaultMrp = validWoodPrices.length
+            ? Math.min(...validWoodPrices.map((option) => option.value))
+            : 0;
+        const mrp = readNumber("mrp", "MRP", defaultMrp, { required: validWoodPrices.length === 0 });
         if (mrp <= 0) errors.push("MRP must be greater than zero.");
 
         const offerTypeInput = getText("offer_type");
@@ -337,6 +361,35 @@ function validateRows(rawRows) {
             if (value !== undefined) payload[field.key] = value;
         }
 
+        if (validWoodPrices.length) {
+            const variants = Array.isArray(payload.variants) ? [...payload.variants] : [];
+            for (const option of validWoodPrices) {
+                const existingIndex = variants.findIndex((variant) =>
+                    String(variant?.material || "").trim().toLowerCase() === option.material.toLowerCase(),
+                );
+                const sellingPrice = Math.max(
+                    0,
+                    normalizedOfferType === "Percentage"
+                        ? option.value * (1 - offer / 100)
+                        : option.value - offer,
+                );
+                const woodVariant = {
+                    ...(existingIndex >= 0 ? variants[existingIndex] : {}),
+                    material: option.material,
+                    mrp: option.value,
+                    offer_type: normalizedOfferType,
+                    offer,
+                    selling_price: sellingPrice,
+                    stock: existingIndex >= 0
+                        ? variants[existingIndex].stock ?? stock
+                        : stock,
+                };
+                if (existingIndex >= 0) variants[existingIndex] = woodVariant;
+                else variants.push(woodVariant);
+            }
+            payload.variants = variants;
+        }
+
         if (payload.image && !payload.images) payload.images = [payload.image];
         if (Array.isArray(payload.images) && payload.images.length && !payload.image) {
             payload.image = payload.images[0];
@@ -387,6 +440,13 @@ export async function parseProductImportFile(file) {
 
 function exportValue(product, key) {
     if (key === "total_stock") return product.available_stock ?? product.total_stock ?? product.stock ?? "";
+    if (key === "teak_wood_mrp" || key === "normal_wood_mrp") {
+        const material = key === "teak_wood_mrp" ? "Teak Wood" : "Normal Wood";
+        const variant = (Array.isArray(product.variants) ? product.variants : []).find(
+            (item) => String(item?.material || "").trim().toLowerCase() === material.toLowerCase(),
+        );
+        return variant?.mrp ?? "";
+    }
     if (key === "image") {
         return product.image
             || (Array.isArray(product.images) ? product.images[0] : "")
@@ -450,7 +510,8 @@ export async function createProductTemplateBlob() {
         { header: "Instructions", key: "instructions", width: 88 },
     ];
     instructions.addRows([
-        { field: "Required columns", instructions: "Product Name, Category, and MRP are required. SKU is optional but must be unique when provided." },
+        { field: "Required columns", instructions: "Product Name and Category are required. Enter MRP, or enter at least one wood MRP. SKU is optional but must be unique when provided." },
+        { field: "Wood pricing", instructions: "Teak Wood MRP and Normal Wood MRP are optional and can be entered independently. Each entered price creates a selectable material variant. If MRP is blank, the lowest entered wood MRP is used as the default." },
         { field: "Defaults", instructions: "Offer Type: Percentage; Offer: 0; Stock: 0; Rating: 5; Status: Active; Product Type: Standard." },
         { field: "Allowed values", instructions: "Offer Type: Percentage or Fixed Amount. Status: Active, Inactive, or Draft. Combo products must be imported from Combo Management." },
         { field: "Images", instructions: "Image URL may be one existing image URL/path. For multiple images, use Images JSON, for example [\"/uploads/products/item.jpg\"]. This import does not upload image files." },

@@ -16,7 +16,7 @@ import api from "../../api";
 import { resolveMediaUrl } from "../../utils/media";
 import PageContainer from "../CommenComponents/PageContainer";
 import ProductCard, { ProductListCard } from "./ProductCard";
-import { categoryHasProducts } from "../../utils/categories";
+import { categoryIsVisible } from "../../utils/categories";
 import "./Shop.css";
 
 const MAX_PRICE = 600000;
@@ -139,7 +139,7 @@ const Shop = () => {
       .then(({ data }) => {
         if (!Array.isArray(data)) throw new Error("The categories response did not contain a category list.");
         if (active) {
-          setCategories(data.filter((item) => item?.name && categoryHasProducts(item)));
+          setCategories(data.filter(categoryIsVisible));
           setCategoryError("");
         }
       })

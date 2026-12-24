@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
 import { resolveMediaUrl } from "../../utils/media";
-import { categoryHasProducts } from "../../utils/categories";
+import { categoryIsVisible } from "../../utils/categories";
 import "./HomeCategories.css";
 
 function getCategoryImage(images) {
@@ -60,7 +60,7 @@ const HomeCategories = () => {
     if (!Array.isArray(response.data)) {
       throw new Error("The categories response did not contain a category list.");
     }
-    return getUniqueCategories(response.data.filter(categoryHasProducts));
+    return getUniqueCategories(response.data.filter(categoryIsVisible));
   }, []);
 
   useEffect(() => {

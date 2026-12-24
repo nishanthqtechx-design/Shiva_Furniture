@@ -55,6 +55,73 @@ test("product creation normalizes and stores SEO fields", async () => {
   assert.equal(savedProduct.data.search_tags, "teak chair, solid wood");
 });
 
+test("product creation persists Teak and Normal Wood MRPs separately", async () => {
+  let savedProduct;
+  const controller = createProductController({
+    async create(product) {
+      savedProduct = product;
+      return { id: 13, ...product };
+    },
+  });
+  const response = createResponse();
+
+  await controller.handler5({
+    auth: { user_id: 3 },
+    body: {
+      name: "Wood dining table",
+      product_code: "TABLE-01",
+      category: "Dining Room",
+      mrp: 30000,
+      offer: 0,
+      offer_type: "Fixed Amount",
+      offer_price: 30000,
+      selling_price: 30000,
+      total_stock: 10,
+      rating: 5,
+      status: "Active",
+      variants: [
+        { material: "Teak Wood", mrp: "30000" },
+        { material: "Normal Wood", mrp: "17500" },
+      ],
+    },
+  }, response, (error) => { throw error; });
+
+  assert.equal(response.statusCode, 201);
+  assert.equal(savedProduct.teak_mrp, 30000);
+  assert.equal(savedProduct.normal_wood_mrp, 17500);
+  assert.equal(savedProduct.data.teak_mrp, 30000);
+  assert.equal(savedProduct.data.normal_wood_mrp, 17500);
+});
+
+test("product creation allows one optional wood MRP", async () => {
+  let savedProduct;
+  const controller = createProductController({
+    async create(product) {
+      savedProduct = product;
+      return { id: 14, ...product };
+    },
+  });
+  const response = createResponse();
+
+  await controller.handler5({
+    auth: { user_id: 3 },
+    body: {
+      name: "Wood dining table",
+      product_code: "TABLE-02",
+      category: "Dining Room",
+      mrp: 30000,
+      total_stock: 10,
+      variants: [{ material: "Teak Wood", mrp: "30000" }],
+    },
+  }, response, (error) => { throw error; });
+
+  assert.equal(response.statusCode, 201);
+  assert.equal(savedProduct.teak_mrp, 30000);
+  assert.equal(savedProduct.normal_wood_mrp, null);
+  assert.equal(savedProduct.data.teak_mrp, 30000);
+  assert.equal(savedProduct.data.normal_wood_mrp, null);
+});
+
 test("public product details can be resolved by URL slug", async () => {
   let requestedSlug;
   const expectedProduct = { id: 12, url_slug: "premium-teak-chair" };

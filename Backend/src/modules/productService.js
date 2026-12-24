@@ -8,6 +8,8 @@ const PRODUCT_COLUMNS = [
   "category",
   "subcategory",
   "mrp",
+  "teak_mrp",
+  "normal_wood_mrp",
   "offer",
   "offer_type",
   "offer_price",
@@ -42,6 +44,8 @@ function toProduct(row) {
     category: row.category,
     subcategory: row.subcategory || "",
     mrp: row.mrp,
+    teak_mrp: row.teak_mrp == null ? null : Number(row.teak_mrp),
+    normal_wood_mrp: row.normal_wood_mrp == null ? null : Number(row.normal_wood_mrp),
     offer: row.offer,
     offer_type: row.offer_type,
     offer_price: row.offer_price,
@@ -225,10 +229,6 @@ function createProductService(pool, codeSettingsService) {
     return rows[0] ? toProduct(rows[0]) : null;
   }
 
-<<<<<<< Updated upstream
-  async function generateCode(executor = pool) {
-    return codeSettingsService.generateNextCode("product", executor);
-=======
   async function getBySlug(slug) {
     const [rows] = await pool.execute(
       `SELECT ${PRODUCT_COLUMNS}, ps.available_stock, ps.reserved_stock, ps.damaged_stock,
@@ -258,29 +258,8 @@ function createProductService(pool, codeSettingsService) {
     }
   }
 
-  async function generateCode() {
-    const year = new Date().getFullYear();
-    const prefix = `QF-${year}-`;
-    const [rows] = await pool.execute(
-      `SELECT COALESCE(MAX(CAST(SUBSTRING_INDEX(product_code, '-', -1) AS UNSIGNED)), 0) AS lastSequence
-       FROM products
-       WHERE product_code LIKE ?`,
-      [`${prefix}%`],
-    );
-    let nextSequence = Number(rows[0]?.lastSequence || 0) + 1;
-
-    for (let attempt = 0; attempt < 10000; attempt += 1) {
-      const productCode = `${prefix}${String(nextSequence).padStart(5, "0")}`;
-      const [matches] = await pool.execute(
-        "SELECT id FROM products WHERE product_code = ? LIMIT 1",
-        [productCode],
-      );
-      if (!matches.length) return productCode;
-      nextSequence += 1;
-    }
-
-    throw new Error("Could not generate an available product SKU.");
->>>>>>> Stashed changes
+  async function generateCode(executor = pool) {
+    return codeSettingsService.generateNextCode("product", executor);
   }
 
   async function save(product, actor) {
@@ -290,6 +269,8 @@ function createProductService(pool, codeSettingsService) {
       product.category,
       product.subcategory || null,
       product.mrp,
+      product.teak_mrp,
+      product.normal_wood_mrp,
       product.offer,
       product.offer_type,
       product.offer_price,
@@ -314,13 +295,14 @@ function createProductService(pool, codeSettingsService) {
         await connection.execute(
           `UPDATE products
            SET product_code = ?, name = ?, category = ?, subcategory = ?, mrp = ?,
-               offer = ?, offer_type = ?, offer_price = ?, selling_price = ?, total_stock = ?,
+               teak_mrp = ?, normal_wood_mrp = ?, offer = ?, offer_type = ?,
+               offer_price = ?, selling_price = ?, total_stock = ?,
                rating = ?, status = ?, product_data = ?
            WHERE id = ?`,
           [
-            ...values.slice(0, 9),
+            ...values.slice(0, 11),
             Number(existingStock.available_stock),
-            ...values.slice(10),
+            ...values.slice(12),
             product.id,
           ],
         );
@@ -333,12 +315,12 @@ function createProductService(pool, codeSettingsService) {
         });
       } else {
         const newValues = [...values];
-        newValues[9] = 0;
+        newValues[11] = 0;
         const [result] = await connection.execute(
           `INSERT INTO products
-           (product_code, name, category, subcategory, mrp, offer, offer_type, offer_price,
-            selling_price, total_stock, rating, status, product_data)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           (product_code, name, category, subcategory, mrp, teak_mrp, normal_wood_mrp,
+            offer, offer_type, offer_price, selling_price, total_stock, rating, status, product_data)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           newValues,
         );
         productId = result.insertId;

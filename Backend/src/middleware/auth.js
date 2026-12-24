@@ -32,7 +32,7 @@ function requireAuthentication(request, response, next) {
 function requireApiAuthentication(request, response, next) {
   const pathname = request.originalUrl.split("?")[0].replace(/\/+$/, "") || "/";
   const isPublicProductDetail = request.method === "GET" &&
-    /^\/api\/products\/public\/\d+$/.test(pathname);
+    /^\/api\/products\/public\/(?:\d+|[a-z0-9]+(?:-[a-z0-9]+)*)$/i.test(pathname);
   const isPublicProductReviewList = request.method === "GET" &&
     /^\/api\/reviews\/product\/\d+$/.test(pathname);
   if (

@@ -10,6 +10,27 @@ export const getProductStock = (product, variant = null, size = null) => {
 
 export const getDefaultProductVariantSelection = (product) => {
   const variants = Array.isArray(product?.variants) ? product.variants : [];
+  const teakVariantIndex = variants.findIndex((variant) =>
+    /^teak(?:\s+wood)?$/i.test(String(variant?.material || "").trim()),
+  );
+
+  if (teakVariantIndex >= 0) {
+    const variant = variants[teakVariantIndex];
+    const sizes = [
+      ...(variant.size ? [variant.size] : []),
+      ...(Array.isArray(variant.selectedSizes) ? variant.selectedSizes : []),
+      ...Object.keys(variant.sizesStock || {}),
+    ];
+    const sizeOptions = sizes.length ? [...new Set(sizes)] : ["Free Size"];
+    const availableSize = sizeOptions.find(
+      (size) => getProductStock(product, variant, size) > 0,
+    );
+    return {
+      variant,
+      variantIndex: teakVariantIndex,
+      size: availableSize ?? sizeOptions[0],
+    };
+  }
 
   for (const [variantIndex, variant] of variants.entries()) {
     const sizes = [

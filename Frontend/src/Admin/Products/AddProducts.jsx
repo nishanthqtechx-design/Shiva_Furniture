@@ -47,6 +47,8 @@ const initialVariant = () => ({
     offer: "", selling_price: "", stock: "0", image: "", images: [],
 });
 
+const WOOD_PRICE_OPTIONS = ["Teak Wood", "Normal Wood"];
+
 const initialCustomization = () => ({
     name: "", type: "Dropdown Selection", options: "", additionalPrice: "0", required: false,
 });
@@ -349,12 +351,28 @@ const AddProducts = () => {
 
     const currentCategory = categories.find((item) => item.name === form.category);
     const subcategories = currentCategory?.subcategory || currentCategory?.subcategories || [];
+    const woodPriceVariants = WOOD_PRICE_OPTIONS.map((material) => variants.find(
+        (variant) => String(variant.material || "").trim().toLowerCase() === material.toLowerCase(),
+    ));
+    const woodMrpValues = woodPriceVariants.map((variant) => {
+        const value = String(variant?.mrp ?? "").trim();
+        if (!value) return null;
+        const mrp = Number(value);
+        return Number.isFinite(mrp) && mrp > 0 ? mrp : Number.NaN;
+    });
+    const validWoodMrpValues = woodMrpValues.filter((value) => value !== null && !Number.isNaN(value));
+    const hasAnyWoodPricing = validWoodMrpValues.length > 0;
+    const effectiveMrp = Number(form.mrp) || (
+        hasAnyWoodPricing
+            ? Math.min(...validWoodMrpValues)
+            : 0
+    );
     const calculatedOfferPrice = useMemo(() => {
-        const mrp = Number(form.mrp) || 0;
+        const mrp = effectiveMrp;
         const offer = Number(form.offer) || 0;
         if (form.offer_type === "Percentage") return Math.max(0, mrp * (1 - offer / 100));
         return Math.max(0, mrp - offer);
-    }, [form.mrp, form.offer, form.offer_type]);
+    }, [effectiveMrp, form.offer, form.offer_type]);
     const finalOfferPrice = form.offer_price_mode === "manual"
         ? Number(form.offer_price) || 0
         : calculatedOfferPrice;
@@ -371,7 +389,7 @@ const AddProducts = () => {
     ];
     const completionItems = [
         { label: "Name and category", complete: Boolean(form.name.trim() && form.category) },
-        { label: "Price added", complete: Number(form.mrp) > 0 },
+        { label: "Price added", complete: effectiveMrp > 0 },
         { label: "Product photos", complete: images.length > 0 },
         { label: "Stock recorded", complete: form.total_stock !== "" },
     ];
@@ -391,8 +409,8 @@ const AddProducts = () => {
         return () => observer.disconnect();
     }, [fetching]);
 
-    const discountPercent = Number(form.mrp) > 0
-        ? Math.max(0, Math.round((1 - finalOfferPrice / Number(form.mrp)) * 100))
+    const discountPercent = effectiveMrp > 0
+        ? Math.max(0, Math.round((1 - finalOfferPrice / effectiveMrp) * 100))
         : 0;
 
     useEffect(() => {
@@ -543,6 +561,24 @@ const AddProducts = () => {
     };
 
     const addVariant = () => setVariants((previous) => [...previous, initialVariant()]);
+    const updateWoodPrice = (material, mrp) => {
+        setVariants((previous) => {
+            const matchingIndex = previous.findIndex(
+                (variant) => String(variant.material || "").trim().toLowerCase() === material.toLowerCase(),
+            );
+            if (matchingIndex < 0) {
+                return [...previous, {
+                    ...initialVariant(),
+                    material,
+                    mrp,
+                    stock: String(form.total_stock || "0"),
+                }];
+            }
+            return previous.map((variant, index) =>
+                index === matchingIndex ? { ...variant, mrp } : variant,
+            );
+        });
+    };
     const updateVariant = (index, key, value) => setVariants((previous) => previous.map((item, i) => i === index ? { ...item, [key]: value } : item));
     const removeVariant = (index) => setVariants((previous) => previous.filter((_, i) => i !== index));
 
@@ -663,7 +699,11 @@ const AddProducts = () => {
 
     const saveProduct = async (event, asDraft = false) => {
         event?.preventDefault();
-        const effectiveMrp = Number(form.mrp);
+        const invalidWoodMrpIndex = woodMrpValues.findIndex((value) => Number.isNaN(value));
+        if (invalidWoodMrpIndex >= 0) {
+            toast.error(`${WOOD_PRICE_OPTIONS[invalidWoodMrpIndex]} MRP must be greater than zero or left blank.`);
+            return;
+        }
         if (!form.name.trim() || !form.category || !effectiveMrp || effectiveMrp <= 0) {
             toast.error("Add a product name, category, and valid MRP to continue.");
             return;
@@ -696,10 +736,25 @@ const AddProducts = () => {
             total_stock: String(form.total_stock || "0"),
             rating: Number(form.rating).toFixed(1),
             material: form.material_type,
-            variants: variants.map((variant) => ({
-                ...variant,
-                selling_price: calculateVariantSellingPrice(variant).toFixed(2),
-            })),
+            variants: variants.map((variant) => {
+                const isWoodPriceOption = WOOD_PRICE_OPTIONS.some(
+                    (material) => material.toLowerCase() === String(variant.material || "").trim().toLowerCase(),
+                );
+                const rawVariantMrp = String(variant.mrp ?? "").trim();
+                const variantMrp = Number(rawVariantMrp);
+                const hasVariantMrp = rawVariantMrp !== "" && Number.isFinite(variantMrp) && variantMrp > 0;
+                const hasVariantOffer = variant.offer != null && String(variant.offer).trim() !== "";
+                const pricedVariant = isWoodPriceOption && !hasVariantOffer
+                    ? { ...variant, offer_type: form.offer_type, offer: form.offer || "0" }
+                    : variant;
+                return {
+                    ...pricedVariant,
+                    mrp: hasVariantMrp ? variantMrp : null,
+                    selling_price: hasVariantMrp
+                        ? calculateVariantSellingPrice({ ...pricedVariant, mrp: variantMrp }).toFixed(2)
+                        : null,
+                };
+            }),
             images,
             image_roles: imageRoles,
             main_image_index: mainImageIndex,
@@ -859,9 +914,27 @@ const AddProducts = () => {
 
                     <div className="grid gap-5 xl:grid-cols-2">
                         <div className="min-w-0 space-y-5">
-                            <SectionCard id="pricing" title="Pricing" description="Set your list price and offer details." icon={CircleDollarSign}>
+                            <SectionCard id="pricing" title="Pricing" description="Set the default price and separate Teak Wood and Normal Wood MRPs." icon={CircleDollarSign}>
                                 <div className="grid gap-4 sm:grid-cols-2">
-                                    <Field label="MRP" name="mrp" value={form.mrp} onChange={handleChange} type="number" min="0" step="0.01" placeholder="20000" prefix="₹" required />
+                                    <Field label="Default MRP" name="mrp" value={form.mrp} onChange={handleChange} type="number" min="0" step="0.01" placeholder={hasAnyWoodPricing ? "Auto-calculated from wood MRPs" : "20000"} prefix="₹" required={!hasAnyWoodPricing} />
+                                    {WOOD_PRICE_OPTIONS.map((material) => (
+                                        <Field
+                                            key={material}
+                                            label={`${material} MRP`}
+                                            value={variants.find(
+                                                (variant) => String(variant.material || "").trim().toLowerCase() === material.toLowerCase(),
+                                            )?.mrp || ""}
+                                            onChange={(event) => updateWoodPrice(material, event.target.value)}
+                                            type="number"
+                                            min="0"
+                                            step="0.01"
+                                            placeholder={material === "Teak Wood" ? "e.g. 40000" : "e.g. 26000"}
+                                            prefix="₹"
+                                        />
+                                    ))}
+                                    <p className="text-xs text-slate-500 sm:col-span-2">
+                                        Wood MRPs are optional. If Default MRP is blank, the lowest entered wood MRP is used.
+                                    </p>
                                     <SelectField label="Offer type" name="offer_type" value={form.offer_type} onChange={handleChange} options={["Percentage", "Fixed Amount"]} />
                                     <Field label={form.offer_type === "Percentage" ? "Offer (%)" : "Offer amount (₹)"} name="offer" value={form.offer} onChange={handleChange} type="number" min="0" max={form.offer_type === "Percentage" ? "100" : undefined} step="0.01" placeholder="10" prefix={form.offer_type === "Fixed Amount" ? "₹" : undefined} suffix={form.offer_type === "Percentage" ? "%" : undefined} />
                                     <SelectField label="Offer price calculation" name="offer_price_mode" value={form.offer_price_mode} onChange={(event) => {
@@ -872,11 +945,11 @@ const AddProducts = () => {
                                             offer_price: mode === "manual" ? calculatedOfferPrice.toFixed(2) : previous.offer_price,
                                         }));
                                     }} options={[{ value: "auto", label: "Automatic" }, { value: "manual", label: "Manual" }]} />
-                                    <Field label="Offer price" name="offer_price" value={form.offer_price_mode === "manual" ? form.offer_price : calculatedOfferPrice.toFixed(2)} onChange={handleChange} readOnly={form.offer_price_mode === "auto"} type="number" min="0" max={form.mrp || undefined} step="0.01" prefix="₹" />
+                                    <Field label="Offer price" name="offer_price" value={form.offer_price_mode === "manual" ? form.offer_price : calculatedOfferPrice.toFixed(2)} onChange={handleChange} readOnly={form.offer_price_mode === "auto"} type="number" min="0" max={effectiveMrp || undefined} step="0.01" prefix="₹" />
                                 </div>
                             </SectionCard>
 
-                            <SectionCard id="variants" title="Product variants" description="Set a separate price and stock for each colour, size, or material option." icon={Box} action={<button type="button" onClick={addVariant} className="inline-flex items-center gap-1.5 rounded-lg bg-orange-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-orange-700"><Plus size={14} /> Add variant</button>}>
+                            <SectionCard id="variants" title="Product variants" description="Set separate stock, colour, or size options. Wood prices are set above." icon={Box} action={<button type="button" onClick={addVariant} className="inline-flex items-center gap-1.5 rounded-lg bg-orange-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-orange-700"><Plus size={14} /> Add variant</button>}>
                                 {!variants.length && <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-8 text-center"><p className="text-sm font-semibold text-slate-700">No variants added</p><p className="mt-1 text-xs text-slate-500">Create colour, size, or material options customers can choose.</p></div>}
                                 <div className="space-y-4">
                                     {variants.map((variant, index) => (
@@ -1059,11 +1132,11 @@ const AddProducts = () => {
                                         <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">{form.brand || "Shiva Furniture's"}</p>
                                         <h3 className="mt-1 line-clamp-2 min-h-10 text-sm font-extrabold leading-5 text-slate-900">{form.name.trim() || "Your product name"}</h3>
                                         <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                                            {Number(form.mrp) > 0
+                                            {effectiveMrp > 0
                                                 ? <>
                                                     <span className="text-lg font-extrabold tracking-tight text-slate-900">{formatCurrency(finalOfferPrice)}</span>
-                                                    {finalOfferPrice < Number(form.mrp) && <>
-                                                        <span className="text-xs text-slate-400 line-through">{formatCurrency(form.mrp)}</span>
+                                                    {finalOfferPrice < effectiveMrp && <>
+                                                        <span className="text-xs text-slate-400 line-through">{formatCurrency(effectiveMrp)}</span>
                                                         {discountPercent > 0 && <span className="rounded-md bg-orange-50 px-1.5 py-0.5 text-[10px] font-bold text-orange-700">{discountPercent}% off</span>}
                                                     </>}
                                                 </>

@@ -780,7 +780,7 @@ const AllProducts = () => {
                         </div>
                         <div className="products-modal-body products-import-modal-body">
                             <div className="products-import-note">
-                                Required columns: <strong>Product Name, Category, MRP.</strong> Import creates new products; it does not update existing listings. Duplicate SKUs are rejected.
+                                Required columns: <strong>Product Name, Category, and either Default MRP or at least one wood MRP.</strong> Teak and Normal Wood MRPs are optional and can be entered independently. Import creates new products; it does not update existing listings. Duplicate SKUs are rejected.
                             </div>
                             <label className="products-import-file-picker">
                                 <Upload size={18} />
@@ -819,13 +819,22 @@ const AllProducts = () => {
                                     {previewProducts.length > 0 && (
                                         <div className="products-import-list">
                                             <h3>Ready rows</h3>
-                                            {previewProducts.map((row) => (
-                                                <div className="products-import-row" key={row.rowNumber}>
-                                                    <span className="products-import-row-number">Row {row.rowNumber}</span>
-                                                    <span className="products-import-row-name">{row.name}</span>
-                                                    <span className="products-import-row-detail">{row.category} · {formatCurrency(row.mrp)}</span>
-                                                </div>
-                                            ))}
+                                            {previewProducts.map((row) => {
+                                                const woodPriceSummary = (row.payload.variants || [])
+                                                    .filter((variant) => ["teak wood", "normal wood"].includes(String(variant.material || "").trim().toLowerCase()))
+                                                    .map((variant) => `${variant.material}: ${formatCurrency(variant.mrp)}`)
+                                                    .join(" · ");
+                                                return (
+                                                    <div className="products-import-row" key={row.rowNumber}>
+                                                        <span className="products-import-row-number">Row {row.rowNumber}</span>
+                                                        <span className="products-import-row-name">{row.name}</span>
+                                                        <span className="products-import-row-detail">
+                                                            {row.category} · {formatCurrency(row.mrp)}
+                                                            {woodPriceSummary && ` · ${woodPriceSummary}`}
+                                                        </span>
+                                                    </div>
+                                                );
+                                            })}
                                             {validImportCount > previewProducts.length && (
                                                 <p className="products-import-more">and {validImportCount - previewProducts.length} more ready rows</p>
                                             )}

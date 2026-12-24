@@ -92,6 +92,19 @@ function normalizeProduct(body, existing = {}) {
     throw badRequest("Product status must be Active, Inactive, or Draft.");
   }
 
+  const variants = Array.isArray(input.variants) ? input.variants : [];
+  const variantMrp = (materials, label) => {
+    const variant = variants.find((item) =>
+      materials.includes(String(item?.material || "").trim().toLowerCase()),
+    );
+    if (!variant || variant.mrp == null || String(variant.mrp).trim() === "") return null;
+    const value = parseNumber(variant.mrp, label);
+    if (value <= 0) throw badRequest(`${label} must be greater than zero.`);
+    return value;
+  };
+  const teakMrp = variantMrp(["teak", "teak wood"], "Teak Wood MRP");
+  const normalWoodMrp = variantMrp(["normal", "normal wood"], "Normal Wood MRP");
+
   const data = { ...input };
   delete data.id;
   delete data.inventory_status;
@@ -104,6 +117,8 @@ function normalizeProduct(body, existing = {}) {
     category,
     subcategory,
     mrp,
+    teak_mrp: teakMrp,
+    normal_wood_mrp: normalWoodMrp,
     offer,
     offer_type: offerType,
     offer_price: offerPrice,
@@ -120,6 +135,8 @@ function normalizeProduct(body, existing = {}) {
     category,
     subcategory,
     mrp,
+    teak_mrp: teakMrp,
+    normal_wood_mrp: normalWoodMrp,
     offer,
     offer_type: offerType,
     offer_price: offerPrice,
