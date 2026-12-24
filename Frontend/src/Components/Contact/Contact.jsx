@@ -33,6 +33,7 @@ const heroImage = resolveMediaUrl("/uploads/banners/1a4fd15f-b369-42f2-9d40-47fc
 const storeImage = resolveMediaUrl("/uploads/banners/3050044b-1e64-433a-9d86-6a9524a16c6e.png");
 const consultationImage = "/images/contact_2.png";
 const faqImage = "/images/contact_3.png";
+const getInTouchImage = "/images/contact_5.png";
 /* ─── Contact cards data ─────────────────────────────────── */
 const contactItems = [
   {
@@ -344,7 +345,7 @@ export default function Contact() {
 
             <section className="relative isolate overflow-hidden rounded-2xl border border-[#f2e6da] bg-white p-5 shadow-[0_8px_24px_rgba(53,29,14,0.07)] sm:p-6">
               <img
-                src={storeImage}
+                src={getInTouchImage}
                 alt=""
                 loading="lazy"
                 className="absolute inset-y-0 right-0 -z-10 hidden h-full w-[34%] object-cover object-right lg:block"
