@@ -589,7 +589,7 @@ export default function Contact() {
             src="/images/contact_4.png"
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 h-full w-full object-cover object-center opacity-25"
+            className="absolute inset-0 h-full w-full object-cover object-center"
           />
           {/* Gradient overlay */}
           <div
