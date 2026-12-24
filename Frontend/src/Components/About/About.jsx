@@ -17,13 +17,12 @@ import {
   Users,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { resolveMediaUrl } from "../../utils/media";
 import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
 import ShopByRoom from "../Home/ShopByRoom";
 
-const livingRoomImage = resolveMediaUrl("/images/about_us.png");
-const storyImage = resolveMediaUrl("/images/about_us.png");
+const livingRoomImage = "/images/about_us.png";
+const storyImage = "/images/about_us.png";
 
 const benefits = [
   {
