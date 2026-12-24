@@ -31,6 +31,7 @@ import PageHeader from "../CommenComponents/PageHeader";
 
 const heroImage = resolveMediaUrl("/uploads/banners/1a4fd15f-b369-42f2-9d40-47fcb5d305a2.png");
 const storeImage = resolveMediaUrl("/uploads/banners/3050044b-1e64-433a-9d86-6a9524a16c6e.png");
+const consultationImage = "/images/contact_1.png";
 /* ─── Contact cards data ─────────────────────────────────── */
 const contactItems = [
   {
@@ -226,7 +227,7 @@ export default function Contact() {
             {/* Left — full-bleed consultant photo */}
             <div className="relative h-52 w-full shrink-0 lg:h-auto lg:w-[42%]">
               <img
-                src={storeImage}
+                src={consultationImage}
                 alt="Interior design consultant"
                 className="h-full w-full object-cover object-top"
               />
