@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import PageContainer from "../CommenComponents/PageContainer";
 
 const highlights = [
-  { icon: Armchair, label: "Exclusive Designs", iconClassName: "text-[#261208]" },
-  { icon: Diamond, label: "Premium Quality", iconClassName: "text-[#261208]" },
+  { icon: Armchair, label: "Exclusive Designs" },
+  { icon: Diamond, label: "Premium Quality" },
   { icon: Truck, label: "Free Delivery" },
   { icon: ShieldCheck, label: "5 Years Warranty" },
 ];
@@ -20,16 +20,16 @@ export default function FestiveSaleBanner() {
           <div className="relative flex items-center gap-4 xl:gap-5">
             <Flower2 size={54} strokeWidth={1.5} className="shrink-0 text-[#f1d2bf]" aria-hidden="true" />
             <div>
-              <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.18em] text-[#261208] sm:text-xs">
+              <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.18em] text-[#ffead4] sm:text-xs">
                 <span className="hidden h-px w-8 bg-[#ab440d] sm:block" />
                 Celebrate in style
                 <span className="hidden h-px w-8 bg-[#ab440d] sm:block" />
               </p>
-              <h2 id="festive-sale-title" className="mt-2 text-[30px] font-black leading-[1.05] tracking-tight text-[#261208] sm:text-[38px]">
+              <h2 id="festive-sale-title" className="mt-2 text-[30px] font-black leading-[1.05] tracking-tight sm:text-[38px]">
                 Festive
-                <span className="block text-[#261208]">Furniture Sale</span>
+                <span className="block text-[#f1d2bf]">Furniture Sale</span>
               </h2>
-              <p className="mt-2 max-w-[390px] text-sm leading-5 text-[#261208]">
+              <p className="mt-2 max-w-[390px] text-sm leading-5 text-white/90">
                 Upgrade your home this festive season with exclusive deals on premium furniture.
               </p>
             </div>
@@ -57,14 +57,14 @@ export default function FestiveSaleBanner() {
 
           <div className="relative sm:col-span-2 xl:col-span-1 xl:col-start-3 xl:row-start-1">
             <ul aria-label="Furniture benefits" className="grid grid-cols-2 gap-y-4 sm:grid-cols-4 sm:gap-y-3">
-              {highlights.map(({ icon: Icon, label, iconClassName = "text-[#ffdfb7]" }, index) => (
+              {highlights.map(({ icon: Icon, label }, index) => (
                 <li
                   key={label}
                   className={`flex min-h-[72px] flex-col items-center justify-center gap-1.5 px-2 text-center text-xs font-bold leading-4 text-white sm:px-3 ${
                     index < highlights.length - 1 ? "sm:border-r sm:border-white/20" : ""
                   }`}
                 >
-                  <Icon size={30} strokeWidth={1.8} className={iconClassName} aria-hidden="true" />
+                  <Icon size={30} strokeWidth={1.8} className="text-[#ffdfb7]" aria-hidden="true" />
                   <span>{label}</span>
                 </li>
               ))}
