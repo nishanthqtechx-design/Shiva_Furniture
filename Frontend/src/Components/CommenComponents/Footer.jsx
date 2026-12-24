@@ -195,7 +195,7 @@ const Footer = () => {
               <ul className="space-y-4 text-[15px]">
                 {quickLinks.map(({ label, to, icon: Icon }) => (
                   <li key={to}>
-                    <Link to={to} className="group flex items-center gap-3 text-white/90 transition hover:text-[#ab440d]">
+                    <Link to={to} className="group flex items-center gap-3 text-white/90 transition hover:text-white focus-visible:text-white">
                       <Icon size={21} className="text-[#ab440d]" />
                       <span>{label}</span>
                     </Link>
@@ -216,7 +216,7 @@ const Footer = () => {
                       <Link
                         to={`/shop?category=${encodeURIComponent(name)}`}
                         onClick={() => window.scrollTo({ top: 0, behavior: "instant" })}
-                        className="flex items-center gap-3 text-white/90 transition hover:text-[#ab440d]"
+                        className="flex items-center gap-3 text-white/90 transition hover:text-white focus-visible:text-white"
                       >
                         <CategoryIcon size={21} className="shrink-0 text-[#ab440d]" />
                         <span>{name}</span>
