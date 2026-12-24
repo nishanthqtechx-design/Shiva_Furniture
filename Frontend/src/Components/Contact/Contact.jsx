@@ -31,6 +31,7 @@ import PageHeader from "../CommenComponents/PageHeader";
 
 const heroImage = resolveMediaUrl("/uploads/banners/1a4fd15f-b369-42f2-9d40-47fcb5d305a2.png");
 const storeImage = resolveMediaUrl("/uploads/banners/3050044b-1e64-433a-9d86-6a9524a16c6e.png");
+const storeLocationImage = "/images/custom_furniture.png";
 const consultationImage = "/images/contact_2.png";
 const faqImage = "/images/contact_3.png";
 const getInTouchImage = "/images/contact_5.png";
@@ -466,7 +467,7 @@ export default function Contact() {
           {/* ── STORE LOCATION ───────────────────────────────── */}
           <section className="grid gap-5 pb-5 lg:grid-cols-[1fr_0.78fr_1fr] lg:items-stretch">
             <img
-              src={heroImage}
+              src={storeLocationImage}
               alt="Furniture display at the Dhiva Furniture experience center"
               loading="lazy"
               className="h-44 w-full rounded-2xl object-cover object-center shadow-sm sm:h-52 lg:h-full lg:min-h-[190px]"
