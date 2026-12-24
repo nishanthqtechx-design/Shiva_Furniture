@@ -586,7 +586,7 @@ export default function Contact() {
         >
           {/* Background image */}
           <img
-            src={heroImage}
+            src="/images/contact_4.png"
             alt=""
             aria-hidden="true"
             className="absolute inset-0 h-full w-full object-cover object-center opacity-25"
