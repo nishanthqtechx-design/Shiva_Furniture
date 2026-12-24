@@ -6,7 +6,7 @@ export const storePhone = configuredPhone || "+91 9597761661";
 export const storePhoneHref = `tel:${storePhone.replace(/[^\d+]/g, "")}`;
 export const storeEmail = configuredEmail || "shivafurnituress@gmail.com";
 export const storeAddress = configuredAddress
-  || "Thiruvannamaly Main Road, Kaligapuram, Tirupattur, Tamil Nadu 635653";
+  || "Thiruvannamalai Main Road, Kaligapuram, Tirupattur, Tamil Nadu 635653";
 
 const phoneDigits = storePhone.replace(/\D/g, "");
 const configuredWhatsApp = import.meta.env.VITE_WHATSAPP_NUMBER?.trim();

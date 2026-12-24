@@ -195,8 +195,11 @@ const Footer = () => {
               <ul className="space-y-4 text-[15px]">
                 {quickLinks.map(({ label, to, icon: Icon }) => (
                   <li key={to}>
-                    <Link to={to} className="group flex items-center gap-3 text-white/90">
-                      <Icon size={21} className="text-[#ab440d]" />
+                    <Link
+                      to={to}
+                      className="group flex items-center gap-3 text-white/90 transition-transform duration-200 hover:translate-x-1 hover:text-white"
+                    >
+                      <Icon size={21} className="text-[#ffb477]" />
                       <span>{label}</span>
                     </Link>
                   </li>
@@ -216,9 +219,9 @@ const Footer = () => {
                       <Link
                         to={`/shop?category=${encodeURIComponent(name)}`}
                         onClick={() => window.scrollTo({ top: 0, behavior: "instant" })}
-                        className="flex items-center gap-3 text-white/90"
+                        className="flex items-center gap-3 text-white/90 transition-transform duration-200 hover:translate-x-1 hover:text-white"
                       >
-                        <CategoryIcon size={21} className="shrink-0 text-[#ab440d]" />
+                        <CategoryIcon size={21} className="shrink-0 text-[#ffb477]" />
                         <span>{name}</span>
                       </Link>
                     </li>
@@ -231,11 +234,11 @@ const Footer = () => {
               <h2 className="mb-6 text-xl font-black">Get in Touch</h2>
               <div className="space-y-4 text-[15px] text-white/90">
                 <a href={storePhoneHref} className="flex items-center gap-3">
-                  <Phone size={20} className="shrink-0 text-[#ab440d]" />
+                  <Phone size={20} className="shrink-0 text-[#ffb477]" />
                   {storePhone}
                 </a>
                 <a href={`mailto:${storeEmail}`} className="flex items-center gap-3">
-                  <Mail size={20} className="shrink-0 text-[#ab440d]" />
+                  <Mail size={20} className="shrink-0 text-[#ffb477]" />
                   {storeEmail}
                 </a>
                 <a
@@ -244,7 +247,7 @@ const Footer = () => {
                   rel="noreferrer"
                   className="flex items-start gap-3"
                 >
-                  <MapPin size={20} className="shrink-0 text-[#ab440d]" />
+                  <MapPin size={20} className="shrink-0 text-[#ffb477]" />
                   <span>{storeAddress}</span>
                 </a>
               </div>
@@ -254,7 +257,7 @@ const Footer = () => {
                 rel="noreferrer"
                 className="mt-7 inline-flex h-12 items-center gap-3 rounded-full border-2 border-[#ab440d] px-6 text-sm font-black text-white"
               >
-                <Navigation size={19} fill="#ab440d" className="text-[#ab440d]" />
+                <Navigation size={19} fill="#ffb477" className="text-[#ffb477]" />
                 Get Directions
                 <ChevronRight size={19} />
               </a>
@@ -273,7 +276,7 @@ const Footer = () => {
                 />
               </div>
               <div className="mt-4 flex items-start gap-3">
-                <Store size={29} className="shrink-0 text-[#ab440d]" />
+                <Store size={29} className="shrink-0 text-[#ffb477]" />
                 <div>
                   <p className="text-base font-black">Visit Our Store</p>
                   <p className="mt-1 text-sm text-white/80">Mon - Sat: 10:00 AM - 8:00 PM</p>
