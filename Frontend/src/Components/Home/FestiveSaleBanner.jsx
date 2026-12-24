@@ -13,7 +13,13 @@ export default function FestiveSaleBanner() {
   return (
     <section aria-labelledby="festive-sale-title" className="py-4 sm:py-6">
       <PageContainer>
-        <div className="relative isolate grid min-h-[196px] grid-cols-1 items-center gap-5 overflow-hidden rounded-[26px] border border-[#ab440d] bg-[url('/images/banner.png')] bg-cover bg-center px-6 py-6 text-white shadow-[0_10px_24px_rgba(83,38,16,0.16)] sm:grid-cols-[minmax(0,1fr)_154px] sm:px-8 xl:grid-cols-[minmax(0,1.12fr)_190px_minmax(0,1.7fr)] xl:gap-7 xl:px-10 xl:py-5">
+        <div
+          className="relative isolate grid min-h-[196px] grid-cols-1 items-center gap-5 overflow-hidden rounded-[26px] border border-[#ab440d] bg-cover bg-center px-6 py-6 text-white shadow-[0_10px_24px_rgba(83,38,16,0.16)] sm:grid-cols-[minmax(0,1fr)_154px] sm:px-8 xl:grid-cols-[minmax(0,1.12fr)_190px_minmax(0,1.7fr)] xl:gap-7 xl:px-10 xl:py-5"
+          style={{
+            backgroundImage:
+              "linear-gradient(90deg, rgba(171,68,13,.72) 0%, rgba(171,68,13,.34) 42%, rgba(171,68,13,.18) 72%, rgba(171,68,13,.48) 100%), url('/images/banner.png')",
+          }}
+        >
           <div aria-hidden="true" className="pointer-events-none absolute -left-36 -top-48 -z-10 h-[390px] w-[390px] rotate-[-24deg] rounded-[46%] border-[30px] border-[#ab440d]/90 shadow-[inset_0_0_0_15px_rgba(171, 68, 13,0.25)]" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-[260px] -right-36 -z-10 h-[440px] w-[560px] rotate-[-18deg] rounded-[48%] border-[34px] border-[#ab440d]/90 shadow-[inset_0_0_0_16px_rgba(171, 68, 13,0.25)]" />
 
