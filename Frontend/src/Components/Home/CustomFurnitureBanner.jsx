@@ -22,7 +22,7 @@ export default function CustomFurnitureBanner() {
         <div className="custom-furniture-card">
           <div className="custom-furniture-visual">
             <img
-              src="/images/pageheader.png"
+              src="/images/custom_furniture.png"
               alt="Warm living room with contemporary furniture"
               loading="lazy"
             />
