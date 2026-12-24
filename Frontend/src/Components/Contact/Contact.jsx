@@ -31,8 +31,8 @@ import PageHeader from "../CommenComponents/PageHeader";
 
 const heroImage = resolveMediaUrl("/uploads/banners/1a4fd15f-b369-42f2-9d40-47fcb5d305a2.png");
 const storeImage = resolveMediaUrl("/uploads/banners/3050044b-1e64-433a-9d86-6a9524a16c6e.png");
-const consultationImage = "/images/contact_1.png";
-const faqImage = "/images/contact_2.png";
+const consultationImage = "/images/contact_2.png";
+const faqImage = "/images/contact_3.png";
 /* ─── Contact cards data ─────────────────────────────────── */
 const contactItems = [
   {
@@ -344,7 +344,7 @@ export default function Contact() {
 
             <section className="relative isolate overflow-hidden rounded-2xl border border-[#f2e6da] bg-white p-5 shadow-[0_8px_24px_rgba(53,29,14,0.07)] sm:p-6">
               <img
-                src={faqImage}
+                src={storeImage}
                 alt=""
                 loading="lazy"
                 className="absolute inset-y-0 right-0 -z-10 hidden h-full w-[34%] object-cover object-right lg:block"
@@ -521,7 +521,7 @@ export default function Contact() {
             {/* Image + Accordion side-by-side, both starting from same level */}
             <div className="mt-5 grid gap-6 lg:grid-cols-[1fr_1.4fr] lg:items-start">
               <img
-                src={storeImage}
+                src={faqImage}
                 alt="Cozy furniture"
                 loading="lazy"
                 className="hidden h-56 w-full rounded-2xl object-cover object-center lg:block"
