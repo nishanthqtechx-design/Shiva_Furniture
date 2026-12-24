@@ -215,7 +215,6 @@ const About = () => (
         <PageContainer>
           <div className="relative isolate overflow-hidden rounded-[26px] bg-[#351d0e]">
             <img src={livingRoomImage} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover object-center" />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#351d0e]/85 via-[#351d0e]/70 to-[#351d0e]/10" />
             <div className="flex min-h-[190px] items-center px-6 py-8 sm:px-10 lg:px-14">
               <div className="max-w-xl text-white">
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#ab440d]">Make room for what matters</p>
