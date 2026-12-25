@@ -190,6 +190,7 @@ function createProductController(productService) {
       const minPrice = typeof request.query.minPrice === "string" ? Number(request.query.minPrice) : undefined;
       const maxPrice = typeof request.query.maxPrice === "string" ? Number(request.query.maxPrice) : undefined;
       const minRating = typeof request.query.minRating === "string" ? Number(request.query.minRating) : undefined;
+      const minOffer = typeof request.query.minOffer === "string" ? Number(request.query.minOffer) : undefined;
       const sort = typeof request.query.sort === "string" ? request.query.sort : undefined;
       return response.json(await productService.list({
         page,
@@ -201,6 +202,7 @@ function createProductController(productService) {
         minPrice: Number.isFinite(minPrice) && minPrice >= 0 ? minPrice : undefined,
         maxPrice: Number.isFinite(maxPrice) && maxPrice >= 0 ? maxPrice : undefined,
         minRating: Number.isFinite(minRating) && minRating >= 1 && minRating <= 5 ? minRating : undefined,
+        minOffer: Number.isFinite(minOffer) && minOffer >= 0 && minOffer <= 100 ? minOffer : undefined,
         sort,
       }));
     } catch (error) {

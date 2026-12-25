@@ -430,7 +430,7 @@ function createProductService(pool, codeSettingsService) {
 
     async list({
       page, limit, search, status, excludeComboProducts = false, category, material, color, minPrice, maxPrice,
-      minRating, onSale, availability, sort,
+      minRating, minOffer, onSale, availability, sort,
     }) {
       const filters = [];
       const parameters = [];
@@ -476,6 +476,14 @@ function createProductService(pool, codeSettingsService) {
       if (Number.isFinite(minRating)) {
         filters.push("p.rating >= ?");
         parameters.push(minRating);
+      }
+      if (Number.isFinite(minOffer)) {
+        filters.push(`CASE
+          WHEN p.offer_type = 'Percentage' THEN COALESCE(p.offer, 0)
+          WHEN p.offer_type = 'Fixed Amount' AND p.mrp > 0 THEN COALESCE(p.offer, 0) / p.mrp * 100
+          ELSE 0
+        END >= ?`);
+        parameters.push(minOffer);
       }
       if (onSale) {
         filters.push("p.offer > 0");

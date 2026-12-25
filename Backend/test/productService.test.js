@@ -181,3 +181,24 @@ test("product listing returns the fetched minimum and maximum product rates", as
 
   assert.deepEqual(result.priceRange, { min: 12500, max: 75000 });
 });
+
+test("product listing filters by minimum offer percentage for fixed and percentage offers", async () => {
+  const queries = [];
+  const pool = {
+    async execute(query, values = []) {
+      queries.push({ query, values });
+      if (query.includes("COUNT(*) AS total")) return [[{ total: 0 }]];
+      if (query.includes("AS minRate")) {
+        return [[{ total: 0, active: 0, outOfStock: 0, lowStock: 0, minRate: null, maxRate: null }]];
+      }
+      return [[]];
+    },
+  };
+  const service = createProductService(pool);
+
+  await service.list({ page: 1, limit: 12, status: "All", minOffer: 20 });
+
+  assert.match(queries[0].query, /p\.offer_type = 'Percentage'/);
+  assert.match(queries[0].query, /p\.offer_type = 'Fixed Amount'/);
+  assert.deepEqual(queries[0].values, [20, 12, 0]);
+});
