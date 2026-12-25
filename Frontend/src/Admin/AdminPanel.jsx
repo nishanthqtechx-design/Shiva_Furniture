@@ -66,7 +66,7 @@ const AdminLayout = () => {
 
                 {/* Page Content */}
                 <main className={`${isShopCreatePage ? "flex min-h-0 flex-1 flex-col overflow-hidden p-1" : "flex-1 overflow-y-auto p-4 sm:p-5 lg:p-7"} bg-transparent`}>
-                    <div className={`admin-content glass-container ${isShopCreatePage ? "flex min-h-0 flex-1 flex-col" : ""}`}>
+                    <div className={`admin-content ${isShopCreatePage ? "flex min-h-0 flex-1 flex-col" : ""}`}>
                         <Outlet context={{ shopProductSearch }} />
                     </div>
                 </main>

@@ -68,8 +68,10 @@ function createAuthService(pool) {
     throw new Error("Missing required environment variable: JWT_SECRET");
   }
 
-  const googleClient = process.env.GOOGLE_CLIENT_ID
-    ? new OAuth2Client(process.env.GOOGLE_CLIENT_ID)
+  const googleClientId =
+    process.env.VITE_GOOGLE_CLIENT_ID || process.env.GOOGLE_CLIENT_ID;
+  const googleClient = googleClientId
+    ? new OAuth2Client(googleClientId)
     : null;
 
   function createToken(user) {
@@ -270,7 +272,7 @@ function createAuthService(pool) {
       try {
         const ticket = await googleClient.verifyIdToken({
           idToken: credential,
-          audience: process.env.GOOGLE_CLIENT_ID,
+          audience: googleClientId,
         });
         payload = ticket.getPayload();
       } catch (cause) {
