@@ -58,7 +58,7 @@ function Login() {
     <main className="relative isolate grid min-h-dvh overflow-hidden bg-[#faf5ef] selection:bg-primary selection:text-white lg:h-dvh lg:min-h-0 lg:grid-cols-[minmax(0,1.08fr)_minmax(420px,0.62fr)] lg:overflow-hidden">
       <div className="absolute inset-0 -z-10 lg:hidden">
         <img
-          src="/images/register.png"
+          src="/images/register.webp"
           alt=""
           className="h-full w-full object-cover object-[35%_center]"
           style={{ filter: "blur(1.5px)", transform: "scale(1.015)" }}
@@ -71,7 +71,7 @@ function Login() {
         className="relative hidden min-h-dvh overflow-hidden lg:block lg:min-h-0"
       >
         <img
-          src="/images/register.png"
+          src="/images/register.webp"
           alt=""
           className="absolute inset-0 h-full w-full object-cover object-left"
           style={{ filter: "blur(1px)", transform: "scale(1.01)" }}
@@ -143,7 +143,7 @@ function Login() {
         <section className="relative z-10 w-full min-w-0 max-w-[410px] rounded-[30px] border border-white/80 bg-white/90 p-5 shadow-[0_24px_70px_rgba(53,29,14,0.12)] backdrop-blur-xl sm:p-7 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none">
           <div className="mb-4 text-center">
             <img
-              src="/images/shiva-furnitures-logo-transparent.png"
+              src="/images/shiva-furnitures-logo-transparent.webp"
               alt="Shiva Furniture's"
               className="mx-auto mb-1 block h-[clamp(6.5rem,18dvh,9rem)] w-auto max-w-[70vw] object-contain"
             />

@@ -91,7 +91,7 @@ const Footer = () => {
     <footer className={`${noTopMargin ? "" : "mt-20"} overflow-hidden bg-[#5a2612] text-white`}>
       <section
         className="relative h-auto min-h-[150px] overflow-hidden bg-[#fff7f0] bg-cover bg-center text-[#241a16] lg:h-[150px]"
-        style={{ backgroundImage: "url('/images/subscribe.png')" }}
+        style={{ backgroundImage: "url('/images/subscribe.webp')" }}
       >
         <PageContainer className="relative h-full">
           <div className="grid h-full items-center gap-5 py-5 lg:grid-cols-[250px_minmax(390px,1fr)_340px] lg:py-0">

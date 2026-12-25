@@ -125,6 +125,8 @@ const CartDrawer = ({ isOpen, onClose }) => {
                       <img
                         src={resolveMediaUrl(item.image) || "https://ui-avatars.com/api/?name=Product&background=f3f4f6&color=240046"}
                         alt={item.name || "Product"}
+                        loading="eager"
+                        decoding="async"
                         className="cart-item-image h-20 w-16 rounded-lg object-cover"
                       />
                     </button>

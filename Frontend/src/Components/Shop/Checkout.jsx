@@ -1214,7 +1214,7 @@ const Checkout = () => {
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/images/pageheader.png')" }}
+          style={{ backgroundImage: "url('/images/pageheader.webp')" }}
         />
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#fff3e3]/45 via-[#fff3e3]/30 to-[#fff3e3]/30" />
         <PageContainer className="relative z-10 py-4">
@@ -1559,7 +1559,7 @@ const Checkout = () => {
                       {checkoutItems.map((item) => (
                         <li key={item.id} className="flex items-center justify-between gap-3 border-b border-[#f0e8df] pb-3 last:border-0">
                           <div className="flex min-w-0 items-center gap-3">
-                            <img src={item.image || "/images/shiva-furnitures-logo-transparent.png"} alt="" className="h-16 w-16 shrink-0 rounded-lg bg-[#f7efe5] p-1 object-contain" />
+                            <img src={item.image || "/images/shiva-furnitures-logo-transparent.webp"} alt="" className="h-16 w-16 shrink-0 rounded-lg bg-[#f7efe5] p-1 object-contain" />
                             <div className="min-w-0">
                               <p className="line-clamp-1 text-sm font-bold text-[#351d0e]">{item.name}</p>
                               <p className="mt-1 text-[11px] text-[#8b735e]">

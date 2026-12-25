@@ -14,13 +14,13 @@ import PageContainer from "../CommenComponents/PageContainer";
 import "./ShopByRoom.css";
 
 const ALL_ROOMS = [
-  { name: "Living Room", slug: "living-room", image: "images/rooms/living_room.png", imagePosition: "object-[82%_center]", icon: Sofa },
-  { name: "Bedroom", slug: "bedroom", image: "images/rooms/bed_room.png", imagePosition: "object-[88%_center]", icon: BedDouble },
-  { name: "Dining Room", slug: "dining-room", image: "images/rooms/dining_room.png", imagePosition: "object-[60%_center]", icon: Utensils },
-  { name: "Kitchen", slug: "kitchen", image: "images/rooms/kitchen.png", imagePosition: "object-[65%_center]", icon: CookingPot },
-  { name: "Home Office", slug: "home-office", image: "images/rooms/home_office.png", imagePosition: "object-[96%_center]", icon: Monitor },
-  { name: "Kids Room", slug: "kids-room", image: "images/rooms/kids_room.png", imagePosition: "object-[76%_center]", icon: Baby },
-  { name: "Outdoor", slug: "outdoor", image: "images/rooms/outdoor.png", imagePosition: "object-[98%_center]", icon: Leaf },
+  { name: "Living Room", slug: "living-room", image: "images/rooms/living_room.webp", imagePosition: "object-[82%_center]", icon: Sofa },
+  { name: "Bedroom", slug: "bedroom", image: "images/rooms/bed_room.webp", imagePosition: "object-[88%_center]", icon: BedDouble },
+  { name: "Dining Room", slug: "dining-room", image: "images/rooms/dining_room.webp", imagePosition: "object-[60%_center]", icon: Utensils },
+  { name: "Kitchen", slug: "kitchen", image: "images/rooms/kitchen.webp", imagePosition: "object-[65%_center]", icon: CookingPot },
+  { name: "Home Office", slug: "home-office", image: "images/rooms/home_office.webp", imagePosition: "object-[96%_center]", icon: Monitor },
+  { name: "Kids Room", slug: "kids-room", image: "images/rooms/kids_room.webp", imagePosition: "object-[76%_center]", icon: Baby },
+  { name: "Outdoor", slug: "outdoor", image: "images/rooms/outdoor.webp", imagePosition: "object-[98%_center]", icon: Leaf },
 ];
 
 export default function ShopByRoom() {

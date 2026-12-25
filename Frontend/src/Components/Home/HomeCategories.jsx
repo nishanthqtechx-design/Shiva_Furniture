@@ -196,7 +196,7 @@ const HomeCategories = () => {
               : "flex snap-x snap-mandatory justify-start gap-3 overflow-x-auto scroll-smooth pb-2 sm:gap-4"}
             aria-label="Furniture categories"
           >
-            {categories.map((category) => {
+            {categories.map((category, index) => {
               const image = getCategoryImage(category.images);
 
               return (
@@ -216,7 +216,9 @@ const HomeCategories = () => {
                           <img
                             src={image}
                             alt=""
-                            loading="lazy"
+                            loading={index < 4 ? "eager" : "lazy"}
+                            fetchPriority={index < 2 ? "high" : "auto"}
+                            decoding="async"
                             className="h-full w-full object-cover"
                           />
                         ) : (

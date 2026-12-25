@@ -56,7 +56,7 @@ const tabs = [
   { id: "logout", label: "Logout", icon: LogOut },
 ];
 
-const accountHeroImage = "/images/pageheader.png";
+const accountHeroImage = "/images/pageheader.webp";
 const MAX_BIRTH_DATE = new Date().toISOString().slice(0, 10);
 const ORDER_FILTERS = [
   { label: "All", icon: LayoutGrid },

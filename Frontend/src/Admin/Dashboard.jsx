@@ -308,7 +308,7 @@ const Dashboard = () => {
                 className="dashboard-hero relative flex min-h-[250px] flex-col justify-between gap-5 overflow-hidden rounded-2xl border border-[#386b5c]/80 bg-cover bg-right px-5 py-6 shadow-[0_20px_42px_rgba(18,32,28,0.26)] sm:min-h-[268px] sm:px-8 sm:py-7 lg:min-h-[282px]"
                 style={{
                     backgroundImage:
-                        "linear-gradient(96deg, rgba(13, 21, 31, 0.92) 0%, rgba(15, 25, 36, 0.82) 48%, rgba(15, 25, 36, 0.14) 74%, rgba(15, 25, 36, 0.03) 100%), url('/images/welcome.png')",
+                        "linear-gradient(96deg, rgba(13, 21, 31, 0.92) 0%, rgba(15, 25, 36, 0.82) 48%, rgba(15, 25, 36, 0.14) 74%, rgba(15, 25, 36, 0.03) 100%), url('/images/welcome.webp')",
                 }}
             >
                 <div aria-hidden="true" className="pointer-events-none absolute -left-16 -top-20 h-60 w-60 rounded-full bg-[#d26920]/14 blur-3xl" />

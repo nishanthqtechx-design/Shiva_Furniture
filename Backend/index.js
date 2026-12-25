@@ -283,7 +283,7 @@ if (frontendDist) {
             : product.image;
           const image = typeof imageValue === "string" && imageValue
             ? (imageValue.startsWith("http") ? imageValue : `https://shivafurnitures.com${imageValue.startsWith("/") ? "" : "/"}${imageValue}`)
-            : "https://shivafurnitures.com/images/shiva-furnitures-logo-transparent.png";
+            : "https://shivafurnitures.com/images/shiva-furnitures-logo-transparent.webp";
           const price = Number(product.offer_price ?? product.selling_price ?? product.mrp) || 0;
           const availability = Number(product.total_stock) > 0
             ? "https://schema.org/InStock"

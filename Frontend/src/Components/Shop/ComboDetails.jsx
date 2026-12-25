@@ -391,7 +391,7 @@ function ComboDetails() {
     <>
       <section className="relative isolate h-[140px] overflow-hidden border-b border-[#efd8c0] bg-[#fff1e2] sm:h-[160px] md:h-[170px] lg:h-[180px]">
         <img
-          src="/images/pageheader.png"
+          src="/images/pageheader.webp"
           alt=""
           aria-hidden="true"
           className="absolute inset-0 -z-20 h-full w-full object-cover object-center"

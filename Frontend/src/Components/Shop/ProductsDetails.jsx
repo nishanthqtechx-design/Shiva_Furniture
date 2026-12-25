@@ -584,7 +584,7 @@ function ProductDetails() {
       {product && (
         <section className="product-page-hero">
           <img
-            src="/images/pageheader.png"
+            src="/images/pageheader.webp"
             alt=""
             aria-hidden="true"
             className="product-page-hero-image"
@@ -645,6 +645,9 @@ function ProductDetails() {
                       <img
                         src={resolveMediaUrl(gallery[activeImage] || gallery[0])}
                         alt={product.image_alt_text || product.name}
+                        loading="eager"
+                        fetchPriority="high"
+                        decoding="async"
                         className="product-gallery-image h-full w-full cursor-zoom-in object-contain"
                         onPointerMove={(event) => {
                           if (event.pointerType === "touch") return;

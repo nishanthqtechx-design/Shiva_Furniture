@@ -319,7 +319,7 @@ const Navbar = () => {
             aria-label="Shiva Furniture's home"
           >
             <span className="storefront-brand-mark" aria-hidden="true">
-              <img src="/images/logo_1.png" alt="" />
+              <img src="/images/logo_1.webp" alt="" />
             </span>
             <span className="storefront-brand-name" aria-hidden="true">
               <span>Shiva</span>
@@ -845,7 +845,7 @@ const Navbar = () => {
                   className="flex min-w-0 flex-1 items-center justify-center gap-2"
                 >
                   <span className="storefront-brand-mark storefront-brand-mark-mobile" aria-hidden="true">
-                    <img src="/images/logo_1.png" alt="" />
+                    <img src="/images/logo_1.webp" alt="" />
                   </span>
                   <span className="storefront-brand-name storefront-brand-name-mobile" aria-hidden="true">
                     <span>Shiva</span>

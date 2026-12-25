@@ -34,10 +34,10 @@ import PageHeader from "../CommenComponents/PageHeader";
 
 const heroImage = resolveMediaUrl("/uploads/banners/1a4fd15f-b369-42f2-9d40-47fcb5d305a2.png");
 const storeImage = resolveMediaUrl("/uploads/banners/3050044b-1e64-433a-9d86-6a9524a16c6e.png");
-const storeLocationImage = "/images/custom_furniture.png";
-const consultationImage = "/images/contact_2.png";
-const faqImage = "/images/contact_3.png";
-const getInTouchImage = "/images/contact_5.png";
+const storeLocationImage = "/images/custom_furniture.webp";
+const consultationImage = "/images/contact_2.webp";
+const faqImage = "/images/contact_3.webp";
+const getInTouchImage = "/images/contact_5.webp";
 /* ─── Contact cards data ─────────────────────────────────── */
 const contactItems = [
   {
@@ -622,7 +622,7 @@ export default function Contact() {
         >
           {/* Background image */}
           <img
-            src="/images/contact_4.png"
+            src="/images/contact_4.webp"
             alt=""
             aria-hidden="true"
             className="absolute inset-0 h-full w-full object-cover object-center"

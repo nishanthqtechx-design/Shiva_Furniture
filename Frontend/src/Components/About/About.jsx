@@ -21,8 +21,8 @@ import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
 import ShopByRoom from "../Home/ShopByRoom";
 
-const livingRoomImage = "/images/about1.png";
-const storyImage = "/images/about_us.png";
+const livingRoomImage = "/images/about1.webp";
+const storyImage = "/images/about_us.webp";
 
 const benefits = [
   {

@@ -438,7 +438,7 @@ const Header = ({ onMenuClick, onSearchQueryChange }) => {
               className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#e6d3be] bg-gradient-to-br from-[#fffdf9] to-[#f4e8d8] p-1 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:h-12 sm:w-12"
             >
               <img
-                src="/images/shiva-furnitures-emblem.png"
+                src="/images/shiva-furnitures-emblem.webp"
                 alt="Shiva Furniture's"
                 className="h-full w-full object-contain"
               />

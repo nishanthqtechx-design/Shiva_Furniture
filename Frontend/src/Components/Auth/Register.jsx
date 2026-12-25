@@ -65,7 +65,7 @@ function Register() {
     <main className="relative isolate grid min-h-dvh bg-white selection:bg-primary selection:text-white md:h-dvh md:overflow-hidden md:grid-cols-[0.9fr_0.6fr]">
       <div className="absolute inset-0 -z-10 overflow-hidden md:hidden">
         <img
-          src="/images/register.png"
+          src="/images/register.webp"
           alt=""
           className="h-full w-full object-cover object-[35%_center]"
         />
@@ -78,7 +78,7 @@ function Register() {
         style={{ width: "calc(100% + 80px)" }}
       >
         <img
-          src="/images/register.png"
+          src="/images/register.webp"
           alt=""
           className="absolute inset-0 h-full w-full object-cover object-left"
         />
@@ -139,7 +139,7 @@ function Register() {
         <section className="relative z-10 my-auto w-full min-w-0 max-w-sm rounded-[28px] border border-white/90 bg-white/95 p-4 shadow-[0_24px_70px_rgba(53,29,14,0.16)] backdrop-blur-xl sm:p-2 md:rounded-none md:border-0 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none">
           <header className="mb-5 text-center">
             <img
-              src="/images/shiva-furnitures-logo-transparent.png"
+              src="/images/shiva-furnitures-logo-transparent.webp"
               alt="Shiva Furniture's"
               className="mx-auto mb-3 block h-auto w-64 max-w-full object-contain md:h-[clamp(5rem,16dvh,8rem)] md:w-auto md:max-w-[72vw]"
             />

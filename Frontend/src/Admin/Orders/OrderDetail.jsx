@@ -21,7 +21,7 @@ import { resolveMediaUrl } from "../../utils/media";
 import { toast } from "react-hot-toast";
 import "./OrderDetail.css";
 
-const logo = "/images/shiva-furnitures-logo-transparent.png";
+const logo = "/images/shiva-furnitures-logo-transparent.webp";
 const formatOrderId = (order) => order.order_id || `ORD${String(order.id).padStart(4, "0")}`;
 const formatCurrency = (value) => Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
 const escapeHtml = (value) => String(value ?? "")

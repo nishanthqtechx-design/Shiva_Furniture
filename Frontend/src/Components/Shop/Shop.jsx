@@ -306,7 +306,7 @@ const Shop = () => {
         <div
           aria-hidden="true"
           className="shop-page-hero-photo"
-          style={{ backgroundImage: 'url("/images/pageheader.png")' }}
+          style={{ backgroundImage: 'url("/images/pageheader.webp")' }}
         />
         <PageContainer className="shop-page-hero-content">
           <nav aria-label="Breadcrumb" className="shop-breadcrumbs">

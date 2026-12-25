@@ -321,7 +321,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
           >
             <span className="admin-sidebar-crest relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl p-1 transition-transform duration-300 group-hover:scale-105">
               <img
-                src="/images/shiva-furnitures-emblem.png"
+                src="/images/shiva-furnitures-emblem.webp"
                 alt="Shiva Furniture's logo"
                 className="h-full w-full object-contain"
               />
