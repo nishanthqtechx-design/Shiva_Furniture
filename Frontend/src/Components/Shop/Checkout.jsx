@@ -389,6 +389,7 @@ const Checkout = () => {
       const numericFields = [
         data?.base_delivery_charge,
         data?.free_delivery_minimum,
+        data?.free_delivery_distance_km,
         data?.per_km_charge,
         data?.max_delivery_distance,
         data?.express_charge,
@@ -414,10 +415,11 @@ const Checkout = () => {
         setDeliverySettings({
           base_delivery_charge: numericFields[0],
           free_delivery_minimum: numericFields[1],
-          per_km_charge: numericFields[2],
-          max_delivery_distance: numericFields[3],
+          free_delivery_distance_km: numericFields[2],
+          per_km_charge: numericFields[3],
+          max_delivery_distance: numericFields[4],
           express_delivery: data.express_delivery,
-          express_charge: numericFields[4],
+          express_charge: numericFields[5],
           delivery_area: data.delivery_area,
           estimated_delivery: data.estimated_delivery,
           store_latitude: storeLatitude,
@@ -569,8 +571,13 @@ const Checkout = () => {
     deliverySettings?.max_delivery_distance > 0 &&
     deliveryDistanceKm > deliverySettings.max_delivery_distance;
   const qualifiesForFreeDelivery = form.fulfillment_type === "Delivery" &&
-    deliverySettings?.free_delivery_minimum > 0 &&
-    discountedSubtotal >= deliverySettings.free_delivery_minimum;
+    (
+      (deliverySettings?.free_delivery_minimum > 0 &&
+        discountedSubtotal >= deliverySettings.free_delivery_minimum) ||
+      (deliverySettings?.free_delivery_distance_km > 0 &&
+        deliveryDistanceKm != null &&
+        deliveryDistanceKm <= deliverySettings.free_delivery_distance_km)
+    );
   const standardDeliveryCharge = form.fulfillment_type === "Pickup" ||
     deliveryDistanceKm == null ||
     qualifiesForFreeDelivery
@@ -1536,6 +1543,18 @@ const Checkout = () => {
                           <span className="font-semibold text-[#351d0e]">
                             {formatCheckoutAmount(deliverySettings.free_delivery_minimum)}
                             {qualifiesForFreeDelivery ? " · Applied" : ""}
+                          </span>
+                        </div>
+                      )}
+                      {form.fulfillment_type === "Delivery" && deliverySettings?.free_delivery_distance_km > 0 && (
+                        <div className="flex justify-between text-[#725d4b]">
+                          <span>Free delivery within</span>
+                          <span className="font-semibold text-[#351d0e]">
+                            {deliverySettings.free_delivery_distance_km} km
+                            {deliveryDistanceKm != null &&
+                              deliveryDistanceKm <= deliverySettings.free_delivery_distance_km
+                              ? " · Applied"
+                              : ""}
                           </span>
                         </div>
                       )}

@@ -66,6 +66,7 @@ const INITIAL_SETTINGS = {
   numberFormat: "Indian (1,00,000)",
   perKmCharge: "25",
   freeDeliveryMinimum: "50000",
+  freeDeliveryDistanceKm: "0",
   maxDeliveryDistance: "15",
   deliveryArea: "Local",
   expressDelivery: false,
@@ -169,6 +170,7 @@ const SETTINGS_SECTIONS = [
       { name: "country", label: "Shop country" },
       { name: "perKmCharge", label: "Delivery rate per KM (₹)", type: "number", min: 0, step: "0.01", placeholder: "e.g. 25" },
       { name: "freeDeliveryMinimum", label: "Free delivery minimum (₹)", type: "number", min: 0, step: "0.01", placeholder: "e.g. 50000 (0 disables)" },
+      { name: "freeDeliveryDistanceKm", label: "Free delivery within (km)", type: "number", min: 0, step: "0.1", placeholder: "e.g. 10 (0 disables)" },
       { name: "maxDeliveryDistance", label: "Maximum delivery distance (km)", type: "number", min: 0, step: "0.1", placeholder: "e.g. 15 (0 disables)" },
       { name: "latitude", label: "Store location latitude", type: "number", min: -90, max: 90, step: "any", placeholder: "e.g. 13.0827" },
       { name: "longitude", label: "Store location longitude", type: "number", min: -180, max: 180, step: "any", placeholder: "e.g. 80.2707" },
@@ -188,6 +190,7 @@ const SETTINGS_SECTIONS = [
 const DELIVERY_SETTING_KEYS = [
   "perKmCharge",
   "freeDeliveryMinimum",
+  "freeDeliveryDistanceKm",
   "maxDeliveryDistance",
   "latitude",
   "longitude",
@@ -201,6 +204,7 @@ function mapDeliverySettings(data) {
   const numericValues = [
     data?.per_km_charge,
     data?.free_delivery_minimum,
+    data?.free_delivery_distance_km,
     data?.max_delivery_distance,
     data?.express_charge,
   ].map(Number);
@@ -225,12 +229,13 @@ function mapDeliverySettings(data) {
   return {
     perKmCharge: String(numericValues[0]),
     freeDeliveryMinimum: formNumber(numericValues[1]),
-    maxDeliveryDistance: String(numericValues[2]),
+    freeDeliveryDistanceKm: String(numericValues[2]),
+    maxDeliveryDistance: String(numericValues[3]),
     latitude: latitude === "" ? "" : String(latitude),
     longitude: longitude === "" ? "" : String(longitude),
     deliveryArea: data.delivery_area,
     expressDelivery: data.express_delivery,
-    expressCharge: formNumber(numericValues[3]),
+    expressCharge: formNumber(numericValues[4]),
     estimatedDelivery: data.estimated_delivery,
   };
 }
@@ -239,6 +244,7 @@ function toDeliverySettingsPayload(settings) {
   return {
     base_delivery_charge: 0,
     free_delivery_minimum: Number(settings.freeDeliveryMinimum),
+    free_delivery_distance_km: Number(settings.freeDeliveryDistanceKm),
     per_km_charge: Number(settings.perKmCharge),
     max_delivery_distance: Number(settings.maxDeliveryDistance),
     delivery_area: settings.deliveryArea,
@@ -543,6 +549,7 @@ export default function Settings() {
     const numericValues = [
       deliveryPayload.base_delivery_charge,
       deliveryPayload.free_delivery_minimum,
+      deliveryPayload.free_delivery_distance_km,
       deliveryPayload.per_km_charge,
       deliveryPayload.max_delivery_distance,
       deliveryPayload.express_charge,
@@ -555,6 +562,12 @@ export default function Settings() {
     }
     if (deliveryPayload.max_delivery_distance > 20015) {
       const message = "Maximum delivery distance cannot exceed 20,015 km.";
+      setDeliverySettingsError(message);
+      toast.error(message);
+      return;
+    }
+    if (deliveryPayload.free_delivery_distance_km > 20015) {
+      const message = "Free delivery distance cannot exceed 20,015 km.";
       setDeliverySettingsError(message);
       toast.error(message);
       return;

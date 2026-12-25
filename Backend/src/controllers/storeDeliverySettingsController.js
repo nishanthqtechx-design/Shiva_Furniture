@@ -50,6 +50,7 @@ function normalizeSettings(body) {
   return {
     baseDeliveryCharge: readAmount(body.base_delivery_charge, "Base delivery charge"),
     freeDeliveryMinimum: readAmount(body.free_delivery_minimum, "Free delivery minimum"),
+    freeDeliveryDistanceKm: readAmount(body.free_delivery_distance_km, "Free delivery distance", 20015),
     perKmCharge: readAmount(body.per_km_charge, "Charge per kilometre"),
     maxDeliveryDistance: readAmount(body.max_delivery_distance, "Maximum delivery distance", 20015),
     deliveryArea,
