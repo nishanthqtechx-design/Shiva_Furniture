@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { Armchair, Heart, Minus, Plus, ShoppingBag, ShoppingCart, Star } from "lucide-react";
+import { Armchair, Heart, Minus, Plus, ShoppingBag, ShoppingCart, Star, Zap } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../PrivateRouter/AuthContext";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
@@ -144,7 +144,7 @@ export default function ComboOfferCard({ combo, featured = false, offerPage = fa
                 offerPage ? "h-9 text-[11px] bg-gradient-to-r from-[#ab440d] to-[#ab440d] shadow-sm hover:brightness-105" : "h-10 text-xs bg-[#ab440d] hover:bg-[#ab440d]"
               }`}
             >
-              {featured || offerPage ? <ShoppingCart size={15} /> : <ShoppingBag size={16} />}
+              <Zap size={15} fill="currentColor" />
               <span>Buy Now</span>
             </button>
             {cartItem ? (

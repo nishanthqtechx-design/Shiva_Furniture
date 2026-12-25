@@ -55,7 +55,7 @@ const AdminLayout = () => {
           flex flex-col flex-1 min-w-0
           ${isShopCreatePage ? "h-screen min-h-0 overflow-hidden" : "min-h-screen"}
           transition-all duration-300 ease-in-out
-          ${isLargeScreen && isSidebarVisible ? (sidebarCollapsed ? "lg:ml-20" : "lg:ml-[19rem]") : ""}
+          ${isLargeScreen && isSidebarVisible ? (sidebarCollapsed ? "lg:ml-20" : "lg:ml-[20.5rem]") : ""}
         `}
             >
                 {/* Header */}
