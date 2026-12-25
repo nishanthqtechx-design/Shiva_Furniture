@@ -313,10 +313,23 @@ function decreaseVariantStock(variant, item) {
 }
 
 function getProductImage(productData, variant) {
-  const variantImages = Array.isArray(variant?.images) ? variant.images : [];
-  if (variant?.image || variantImages[0]) return variant.image || variantImages[0];
+  const toImageList = (value) => {
+    if (Array.isArray(value)) return value;
+    if (typeof value !== "string" || !value.trim()) return [];
+    try {
+      const parsed = JSON.parse(value);
+      if (Array.isArray(parsed)) return parsed;
+      if (typeof parsed === "string") return [parsed];
+    } catch {
+      return [value];
+    }
+    return [];
+  };
 
-  const images = Array.isArray(productData.images) ? productData.images : [];
+  const variantImages = toImageList(variant?.images);
+  if (variant?.image || variantImages[0]) return variant?.image || variantImages[0];
+
+  const images = toImageList(productData.images);
   const mainImageIndex = Number(productData.main_image_index) || 0;
   return images[mainImageIndex] || images[0] || productData.image || "";
 }
@@ -395,17 +408,22 @@ function createOrderService(pool, codeSettingsService) {
     const [items] = itemResult;
     const addressesByOrderId = new Map(addresses.map((address) => [String(address.order_id), address]));
     const mappedItems = items.map(mapOrderItem);
-    const comboComponentIds = [...new Set(mappedItems.flatMap((item) =>
+    const comboComponentIds = mappedItems.flatMap((item) =>
       item.combo_items
         .map((component) => Number(component.product_id))
         .filter((productId) => Number.isSafeInteger(productId) && productId > 0),
-    ))];
+    );
+    const missingItemProductIds = mappedItems
+      .filter((item) => !item.image && item.product_id != null)
+      .map((item) => Number(item.product_id))
+      .filter((productId) => Number.isSafeInteger(productId) && productId > 0);
+    const relatedProductIds = [...new Set([...comboComponentIds, ...missingItemProductIds])];
     const productsById = new Map();
-    if (comboComponentIds.length) {
+    if (relatedProductIds.length) {
       const [products] = await pool.execute(
         `SELECT id, name, product_data FROM products
-         WHERE id IN (${comboComponentIds.map(() => "?").join(", ")})`,
-        comboComponentIds,
+         WHERE id IN (${relatedProductIds.map(() => "?").join(", ")})`,
+        relatedProductIds,
       );
       for (const product of products) {
         productsById.set(Number(product.id), product);
@@ -414,6 +432,16 @@ function createOrderService(pool, codeSettingsService) {
 
     const itemsByOrderId = new Map();
     for (const item of mappedItems) {
+      if (!item.image && item.product_id != null) {
+        const product = productsById.get(Number(item.product_id));
+        if (product) {
+          const productData = parseProductData(product.product_data);
+          const variants = Array.isArray(productData.variants) ? productData.variants : [];
+          const variant = findProductVariant(variants, item.variant_color || "", item.variant_size || "");
+          item.image = getProductImage(productData, variant);
+        }
+      }
+
       if (item.combo_items.length) {
         item.combo_items = item.combo_items.map((component) => {
           const productId = Number(component.product_id);

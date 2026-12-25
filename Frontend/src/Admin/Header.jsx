@@ -21,8 +21,6 @@ import { useAuth } from "../PrivateRouter/AuthContext";
 import { resolveMediaUrl } from "../utils/media";
 import { formatCurrency } from "../utils/currency";
 
-const backendUrl = (import.meta.env.VITE_BACKEND_URL || "http://localhost:5000").replace(/\/$/, "");
-
 const getHeaderProductImage = (product) => {
   const getFirstImage = (value) => {
     if (!value) return "";
@@ -48,8 +46,8 @@ const getHeaderProductImage = (product) => {
   const image = getFirstImage(variants?.[0]?.images) || getFirstImage(product.images);
   const fallback = `https://ui-avatars.com/api/?name=${encodeURIComponent(product.name || "Product")}&background=EDE9FE&color=7C3AED`;
 
-  if (!image || /^(https?:|data:|blob:)/i.test(image)) return image || fallback;
-  return `${backendUrl}${image.startsWith("/") ? image : `/${image}`}`;
+  if (!image) return fallback;
+  return resolveMediaUrl(image);
 };
 
 const pageTitles = {

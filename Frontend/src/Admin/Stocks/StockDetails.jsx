@@ -19,6 +19,7 @@ import {
     FiLayers,
 } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
+import { resolveMediaUrl } from "../../utils/media";
 import "./StockDetails.css";
 
 const StockDetails = () => {
@@ -327,10 +328,7 @@ const StockDetails = () => {
         try {
             const processUrl = (url) => {
                 if (!url || typeof url !== 'string') return null;
-                if (url.startsWith('http') || url.startsWith('data:')) return url;
-                const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
-                const cleanPath = url.startsWith('/') ? url : '/' + url;
-                return backendUrl + cleanPath;
+                return resolveMediaUrl(url);
             };
 
             if (product.variants && Array.isArray(product.variants) && product.variants.length > 0) {

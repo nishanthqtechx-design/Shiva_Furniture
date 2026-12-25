@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import { resolveMediaUrl } from "../../utils/media";
 import {
   BadgeCheck,
   CircleAlert,
@@ -49,12 +50,6 @@ function parseJsonArray(value) {
   } catch {
     return [];
   }
-}
-
-function resolveMediaUrl(value) {
-  if (typeof value !== "string" || !value || /^(https?:|data:|blob:)/i.test(value)) return value;
-  const backendUrl = (import.meta.env.VITE_BACKEND_URL || "http://localhost:5000").replace(/\/$/, "");
-  return `${backendUrl}${value.startsWith("/") ? value : `/${value}`}`;
 }
 
 function getYoutubeVideoId(value) {

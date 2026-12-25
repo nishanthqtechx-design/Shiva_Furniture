@@ -2,15 +2,13 @@ import React, { useState, useEffect } from "react";
 import { FiArrowLeft, FiSearch, FiSave, FiLayers, FiBox, FiPlus, FiCheck } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import api from "../../api";
+import { resolveMediaUrl } from "../../utils/media";
 import { toast } from "react-hot-toast";
 import "./AddStock.css";
 
-const BACKEND_URL = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
-
 const getImageUrl = (imagePath) => {
   if (!imagePath) return `https://ui-avatars.com/api/?name=Product&background=random`;
-  if (imagePath.startsWith('http')) return imagePath;
-  return `${BACKEND_URL}${imagePath}`;
+  return resolveMediaUrl(imagePath);
 };
 
 const AddStock = () => {

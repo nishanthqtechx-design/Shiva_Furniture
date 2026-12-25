@@ -6,6 +6,10 @@ The frontend uses the shared Axios client in `src/api.js`. In production, its de
 
 For local development, the default API base is `http://localhost:5000/api`.
 
+## Google sign-in deployment
+
+Set `VITE_GOOGLE_CLIENT_ID` in the frontend build environment and set `GOOGLE_CLIENT_ID` in the backend runtime environment to the same OAuth client ID. In Google Cloud Console, add the deployed site origin (for example, `https://shiva.qtechx.com`) to that OAuth client's Authorized JavaScript origins. Redeploy the frontend and backend after changing these settings; local `.env` files are not automatically available to the hosting provider.
+
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
 Currently, two official plugins are available:

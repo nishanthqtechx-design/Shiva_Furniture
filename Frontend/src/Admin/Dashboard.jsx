@@ -5,6 +5,7 @@ import api from "../api";
 import { toast } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { formatCurrency } from "../utils/currency";
+import { resolveMediaUrl } from "../utils/media";
 import { Armchair } from "lucide-react";
 import {
     FiShoppingBag,
@@ -42,12 +43,9 @@ import {
   Filler
 } from 'chart.js';
 
-const backendUrl = (import.meta.env.VITE_BACKEND_URL || "http://localhost:5000").replace(/\/$/, "");
-
 const getDashboardImageUrl = (image) => {
     if (typeof image !== "string" || !image.trim()) return null;
-    if (/^(https?:|data:|blob:)/i.test(image)) return image;
-    return `${backendUrl}${image.startsWith("/") ? image : `/${image}`}`;
+    return resolveMediaUrl(image);
 };
 
 const formatOrderDate = (value) => {

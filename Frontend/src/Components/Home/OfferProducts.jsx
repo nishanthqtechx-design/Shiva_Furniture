@@ -11,6 +11,7 @@ export default function OfferProducts() {
       emptyMessage="New furniture offers will appear here soon."
       sortProducts={sortByDiscount}
       layout="offers"
+      autoSwipe
     />
   );
 }

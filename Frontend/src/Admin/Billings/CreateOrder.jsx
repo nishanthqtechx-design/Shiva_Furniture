@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { FiPlus, FiMinus, FiTrash2, FiSave, FiUser, FiPhone, FiMail, FiPackage, FiSearch, FiCheckCircle, FiMapPin, FiTruck, FiArrowRight, FiArrowLeft, FiX, FiClock, FiChevronDown, FiCreditCard } from "react-icons/fi";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import api from "../../api";
+import { resolveMediaUrl } from "../../utils/media";
 import { toast } from "react-hot-toast";
 
 import { formatCurrency } from "../../utils/currency";
@@ -29,6 +30,19 @@ function parseArray(value) {
     } catch {
         return [];
     }
+}
+
+function parseImageList(value) {
+    if (Array.isArray(value)) return value;
+    if (typeof value !== "string" || !value.trim()) return [];
+    try {
+        const parsed = JSON.parse(value);
+        if (Array.isArray(parsed)) return parsed;
+        if (typeof parsed === "string") return [parsed];
+    } catch {
+        return [value.trim()];
+    }
+    return [];
 }
 
 function calculateOrderTotals(items, discountType, discountValue, gstRate) {
@@ -300,23 +314,18 @@ const CreateOrder = () => {
         return [];
     };
 
+    const getProductImage = (product, variant = getProductVariants(product)[0]) => {
+        const variantImage = parseImageList(variant?.images)[0] || parseImageList(variant?.image)[0];
+        if (variantImage) return variantImage;
+        const productImages = parseImageList(product?.images);
+        const mainImageIndex = Number(product?.main_image_index) || 0;
+        return productImages[mainImageIndex] || productImages[0] || parseImageList(product?.image)[0] || "";
+    };
+
     const resolveImageUrl = (image) => {
-        if (!image) return "";
-        let imageUrl = image;
-        if (Array.isArray(image)) imageUrl = image[0];
-        if (typeof imageUrl !== "string") return "";
-        if (imageUrl.startsWith("[")) {
-            try {
-                const parsed = JSON.parse(imageUrl);
-                imageUrl = Array.isArray(parsed) ? parsed[0] : "";
-            } catch {
-                return "";
-            }
-        }
+        const imageUrl = parseImageList(image)[0];
         if (!imageUrl) return "";
-        if (/^(https?:|data:|blob:)/i.test(imageUrl)) return imageUrl;
-        const backendUrl = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
-        return `${backendUrl}${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`;
+        return resolveMediaUrl(imageUrl);
     };
 
     const getDefaultSize = (variant) => {
@@ -369,7 +378,7 @@ const CreateOrder = () => {
                 total: price,
                 variant_color: colorName,
                 variant_size: selectedSize,
-                image: resolveImageUrl(selectedVariant.images?.[0] || product.variants?.[0]?.images?.[0])
+                image: resolveImageUrl(getProductImage(product, selectedVariant))
             };
             updatedItems.push(newItem);
         }
@@ -727,8 +736,8 @@ const CreateOrder = () => {
                                 </div>
                                 {catalogType === "product" ? (filteredProducts.length > 0 ? (
                                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-                                        {filteredProducts.map(product => {
-                                            const productImage = getProductVariants(product)[0]?.images?.[0] || product.image;
+                                        {filteredProducts.map((product, index) => {
+                                            const productImage = getProductImage(product);
                                             const variants = getProductVariants(product);
                                             const price = getProductVariantPrice(product, variants[0] || null);
                                             const isActive = String(product.status || "").toLowerCase() === "active";
@@ -758,6 +767,9 @@ const CreateOrder = () => {
                                                                     src={resolveImageUrl(productImage)}
                                                                     alt={product.name}
                                                                     className="h-full w-full object-cover"
+                                                                    loading={index < 10 ? "eager" : "lazy"}
+                                                                    fetchPriority={index < 5 ? "high" : "auto"}
+                                                                    decoding="async"
                                                                     onError={(e) => { e.currentTarget.style.display = "none"; }}
                                                                 />
                                                             ) : (
