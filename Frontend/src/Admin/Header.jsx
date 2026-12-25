@@ -123,6 +123,7 @@ const Header = ({ onMenuClick, onSearchQueryChange }) => {
 
   const getPageTitle = () => {
     if (pageTitles[location.pathname]) return pageTitles[location.pathname];
+    if (/^\/admin\/orders\/[^/]+$/.test(location.pathname)) return "Order Details";
     for (const [path, title] of Object.entries(pageTitles)) {
       if (location.pathname.startsWith(path + "/")) return title;
     }

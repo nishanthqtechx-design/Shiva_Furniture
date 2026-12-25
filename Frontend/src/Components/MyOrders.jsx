@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, CalendarDays, CreditCard, MapPin, PackageCheck, ShoppingBag, Store } from "lucide-react";
+import { ArrowLeft, CalendarDays, CreditCard, MapPin, PackageCheck, ShoppingBag, Store, Truck } from "lucide-react";
 import api from "../api";
 import { useAuth } from "../PrivateRouter/AuthContext";
 import PageContainer from "./CommenComponents/PageContainer";
@@ -21,6 +21,19 @@ function formatDate(value) {
   return Number.isNaN(date.getTime())
     ? "Date unavailable"
     : date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+}
+
+function formatShippingDateTime(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "Shipping time unavailable"
+    : date.toLocaleString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    });
 }
 
 function getStatusClass(status) {
@@ -158,6 +171,22 @@ function MyOrders() {
                           <CreditCard size={16} className="mt-0.5 shrink-0 text-[#ab440d]" />
                           <span><span className="font-semibold text-[#351d0e]">Payment</span> · {order.payment_method || "Not specified"}{order.payment_status ? ` · ${order.payment_status}` : ""}</span>
                         </p>
+                        {(order.courier_name || order.tracking_number || order.shipped_at) && (
+                          <div className="flex items-start gap-2 text-sm text-[#725d4b]">
+                            <Truck size={16} className="mt-0.5 shrink-0 text-[#ab440d]" />
+                            <dl className="grid gap-1">
+                              {order.courier_name && (
+                                <div><dt className="sr-only">Courier name</dt><dd><span className="font-semibold text-[#351d0e]">Courier</span> · {order.courier_name}</dd></div>
+                              )}
+                              {order.tracking_number && (
+                                <div><dt className="sr-only">Tracking number</dt><dd><span className="font-semibold text-[#351d0e]">Tracking</span> · {order.tracking_number}</dd></div>
+                              )}
+                              {order.shipped_at && (
+                                <div><dt className="sr-only">Shipping time</dt><dd><span className="font-semibold text-[#351d0e]">Shipped</span> · {formatShippingDateTime(order.shipped_at)}</dd></div>
+                              )}
+                            </dl>
+                          </div>
+                        )}
                         <p className="flex items-start gap-2 text-sm text-[#725d4b]">
                           {order.fulfillment_type === "Pickup"
                             ? <Store size={16} className="mt-0.5 shrink-0 text-[#ab440d]" />

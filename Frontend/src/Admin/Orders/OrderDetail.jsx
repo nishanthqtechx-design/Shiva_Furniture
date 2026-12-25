@@ -336,16 +336,16 @@ const OrderDetail = () => {
 
     const getStatusStyle = (status) => {
         switch (status) {
-            case "Order Placed": return "bg-blue-100 text-blue-700";
-            case "Packing": return "bg-indigo-100 text-indigo-700";
-            case "Shipping": return "bg-amber-100 text-amber-700";
-            case "Out for Delivery": return "bg-cyan-100 text-cyan-700";
-            case "Delivered": return "bg-emerald-100 text-emerald-700";
-            case "Cancelled": return "bg-red-100 text-red-700";
-            case "New": return "bg-gray-100 text-gray-700 border border-gray-200";
-            case "Processing": return "bg-indigo-50 text-indigo-500 border border-indigo-100";
-            case "Shipped": return "bg-amber-50 text-amber-500 border border-amber-100";
-            default: return "bg-gray-100 text-gray-700";
+            case "Order Placed": return "is-placed";
+            case "Packing": return "is-packing";
+            case "Shipping": return "is-shipping";
+            case "Out for Delivery": return "is-delivery";
+            case "Delivered": return "is-delivered";
+            case "Cancelled": return "is-cancelled";
+            case "New": return "is-neutral";
+            case "Processing": return "is-packing";
+            case "Shipped": return "is-shipping";
+            default: return "is-neutral";
         }
     };
 
@@ -373,44 +373,92 @@ const OrderDetail = () => {
         );
     }, 0);
 
+    const createdAtLabel = order.created_at
+        ? new Date(order.created_at).toLocaleString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+        })
+        : "Date unavailable";
+    const fulfillmentLabel = order.fulfillment_type || order.order_type || "";
+
     return (
-        <div className="order-detail-page space-y-8">
+        <div className="order-detail-page space-y-6">
             {/* Header */}
-            <div className="order-detail-header flex flex-col md:flex-row md:items-center justify-between gap-4 no-print">
-                <div className="flex items-center gap-4">
-                    <Link to="/admin/orders/all" aria-label="Back to all orders" className="order-back-link p-2 bg-white border rounded-xl transition-all shadow-sm">
-                        <FiArrowLeft size={20} />
+            <header className="order-detail-header no-print">
+                <div className="order-detail-header-left">
+                    <Link
+                        to="/admin/orders/all"
+                        aria-label="Back to all orders"
+                        title="Back to all orders"
+                        className="order-back-link"
+                    >
+                        <FiArrowLeft size={19} />
                     </Link>
-                    <div>
-                        <div className="flex items-center gap-3">
-                            <h1 className="order-detail-title text-2xl font-black tracking-tight">Order {formatOrderId(order)}</h1>
-                            <span className={`order-detail-status px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${getStatusStyle(order.status)}`}>
+
+                    <div className="order-detail-heading">
+                        <span className="order-detail-eyebrow">
+                            <FiPackage size={12} />
+                            Order Management
+                        </span>
+                        <div className="order-detail-title-row">
+                            <h1 className="order-detail-title">Order {formatOrderId(order)}</h1>
+                            <span className={`order-detail-status ${getStatusStyle(order.status)}`}>
+                                <span className="order-status-dot" aria-hidden="true" />
                                 {order.status}
                             </span>
                         </div>
-                        <p className="order-created-meta text-sm font-medium mt-1 uppercase tracking-widest text-[10px]">Placed on {new Date(order.created_at).toLocaleString()}</p>
+                        <div className="order-detail-meta">
+                            <span className="order-meta-chip">
+                                <FiClock size={12} />
+                                Placed {createdAtLabel}
+                            </span>
+                            {order.payment_method && (
+                                <span className="order-meta-chip">
+                                    <FiCreditCard size={12} />
+                                    {order.payment_method}
+                                </span>
+                            )}
+                            {fulfillmentLabel && (
+                                <span className="order-meta-chip">
+                                    <FiTruck size={12} />
+                                    {fulfillmentLabel}
+                                </span>
+                            )}
+                        </div>
                     </div>
                 </div>
 
-                {/* Logistics Badges */}
-                <div className="flex flex-wrap gap-2">
-                    {order.status === 'Shipping' && order.tracking_number && (
-                        <div className="order-logistics-badge px-4 py-2 rounded-xl flex flex-col items-end">
-                            <span className="order-logistics-carrier text-[10px] font-black uppercase tracking-widest">{order.courier_name || 'Shipping'}</span>
-                            <span className="order-logistics-tracking text-xs font-bold">{order.tracking_number}</span>
+                <div className="order-detail-actions">
+                    {order.status === "Shipping" && order.tracking_number && (
+                        <div className="order-logistics-badge">
+                            <span className="order-logistics-carrier">{order.courier_name || "Shipping"}</span>
+                            <span className="order-logistics-tracking">{order.tracking_number}</span>
                         </div>
                     )}
+                    <div className="order-action-buttons">
+                        <button
+                            type="button"
+                            onClick={handlePrint}
+                            aria-label="Print order invoice"
+                            title="Print order invoice"
+                            className="order-print-button"
+                        >
+                            <FiPrinter size={18} />
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handlePrint}
+                            className="order-export-button"
+                        >
+                            <FiDownload size={15} />
+                            <span>Export Invoice</span>
+                        </button>
+                    </div>
                 </div>
-
-                <div className="flex items-center gap-3">
-                    <button onClick={handlePrint} aria-label="Print order invoice" className="order-print-button p-3 bg-white border rounded-xl transition-all shadow-sm">
-                        <FiPrinter />
-                    </button>
-                    <button onClick={handlePrint} className="order-export-button flex items-center gap-2 px-6 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition-all shadow-lg active:scale-95">
-                        <FiDownload size={14} /> Export Invoice
-                    </button>
-                </div>
-            </div>
+            </header>
 
             {/* Print Only Header (Hidden in Browser) */}
             <div className="hidden print:block border-b-4 border-slate-900 pb-8 mb-8">
@@ -430,7 +478,7 @@ const OrderDetail = () => {
                 <div className="order-detail-main lg:col-span-2 space-y-6 sm:space-y-8">
                     {/* Items */}
                     <div className="order-items-panel bg-white rounded-2xl border shadow-sm overflow-hidden">
-                        <div className="order-panel-header p-6 border-b flex items-center justify-between">
+                        <div className="order-panel-header p-5 sm:p-6 border-b flex items-center justify-between gap-3">
                             <div className="flex items-center gap-3">
                                 <span className="order-panel-icon"><FiPackage size={18} /></span>
                                 <div>
@@ -438,11 +486,11 @@ const OrderDetail = () => {
                                     <p className="order-panel-subtitle">Products included in this order</p>
                                 </div>
                             </div>
-                            <span className="order-product-count text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-lg">{includedProductCount} Products</span>
+                            <span className="order-product-count text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-lg">{includedProductCount} {includedProductCount === 1 ? "Product" : "Products"}</span>
                         </div>
                         <div className="order-items-list divide-y">
                             {order.items?.map((item) => (
-                                <div key={item.id} className="order-item-row p-8 flex flex-col sm:flex-row items-start sm:items-center gap-6 group">
+                                <div key={item.id} className="order-item-row p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5 group">
                                     <div className="order-item-image w-16 h-16 rounded-xl overflow-hidden border shrink-0 shadow-sm">
                                         <img
                                             src={getProductImage(item)}
@@ -657,7 +705,7 @@ const OrderDetail = () => {
                                 <div className="order-contact-icon w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-sm"><FiMapPin size={18} /></div>
                                 <div>
                                     <p className="order-contact-label text-[9px] font-black uppercase tracking-[0.2em] mb-1">
-                                        {order.fulfillment_type === "Pickup" ? "Pickup" : "Shipping Vault"}
+                                        {order.fulfillment_type === "Pickup" ? "Pickup" : "Delivery Address"}
                                     </p>
                                     {order.fulfillment_type === "Pickup" ? (
                                         <p className="order-contact-value text-sm font-semibold leading-relaxed">Pickup selected. Coordinate collection with the customer.</p>

@@ -59,7 +59,7 @@ const tabs = [
 const accountHeroImage = "/images/pageheader.png";
 const MAX_BIRTH_DATE = new Date().toISOString().slice(0, 10);
 const ORDER_FILTERS = [
-  { label: "All Orders", icon: LayoutGrid },
+  { label: "All", icon: LayoutGrid },
   { label: "Processing", icon: RefreshCw },
   { label: "Shipped", icon: Truck },
   { label: "Delivered", icon: CheckCircle2 },
@@ -142,7 +142,7 @@ function Account() {
   const [orders, setOrders] = useState([]);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [addresses, setAddresses] = useState([]);
-  const [selectedOrderFilter, setSelectedOrderFilter] = useState("All Orders");
+  const [selectedOrderFilter, setSelectedOrderFilter] = useState("All");
   const [profileLoading, setProfileLoading] = useState(true);
   const [ordersLoading, setOrdersLoading] = useState(true);
   const [addressesLoading, setAddressesLoading] = useState(true);
@@ -305,11 +305,11 @@ function Account() {
   }, [user?.id, reloadAddresses]);
 
   const visibleOrders = useMemo(() => orders.filter(
-    (order) => selectedOrderFilter === "All Orders" || orderFilterGroup(order.status) === selectedOrderFilter,
+    (order) => selectedOrderFilter === "All" || orderFilterGroup(order.status) === selectedOrderFilter,
   ), [orders, selectedOrderFilter]);
   const orderCounts = useMemo(() => {
     const counts = {
-      "All Orders": orders.length,
+      All: orders.length,
       Processing: 0,
       Shipped: 0,
       Delivered: 0,
@@ -736,6 +736,15 @@ function Account() {
                               <p className="text-[10px] font-extrabold text-[#ab440d]">{orderNumber}</p>
                               <h4 className="truncate text-xs font-bold text-[#351d0e]">{firstItem?.product_name || firstItem?.name || "Furniture order"}</h4>
                               <p className="mt-0.5 text-xs font-bold">{formatAmount(order.total_amount)}</p>
+                              {(order.courier_name || order.tracking_number || order.shipped_at) && (
+                                <p className="mt-1 truncate text-[10px] text-[#806d5d]">
+                                  {order.courier_name ? `Courier: ${order.courier_name}` : ""}
+                                  {order.courier_name && order.tracking_number ? " · " : ""}
+                                  {order.tracking_number ? `Tracking: ${order.tracking_number}` : ""}
+                                  {(order.courier_name || order.tracking_number) && order.shipped_at ? " · " : ""}
+                                  {order.shipped_at ? `Shipped: ${formatShippingDateTime(order.shipped_at)}` : ""}
+                                </p>
+                              )}
                             </div>
                             <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end">
                               <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${statusClass(status)}`}>{status}</span>
@@ -1214,6 +1223,15 @@ function Account() {
                               <p className="mt-0.5 inline-flex max-w-full items-center gap-1 text-[10px] font-semibold leading-tight text-[#806d5d]">
                                 <Layers size={14} className="shrink-0" />
                                 <span className="min-w-0 truncate">+ {order.items.length - 1} more item(s)</span>
+                              </p>
+                            )}
+                            {(order.courier_name || order.tracking_number || order.shipped_at) && (
+                              <p className="mt-1 max-w-xl truncate text-[10px] font-medium text-[#806d5d]">
+                                {order.courier_name ? `Courier: ${order.courier_name}` : ""}
+                                {order.courier_name && order.tracking_number ? " · " : ""}
+                                {order.tracking_number ? `Tracking: ${order.tracking_number}` : ""}
+                                {(order.courier_name || order.tracking_number) && order.shipped_at ? " · " : ""}
+                                {order.shipped_at ? `Shipped: ${formatShippingDateTime(order.shipped_at)}` : ""}
                               </p>
                             )}
                           </div>

@@ -38,6 +38,19 @@ function formatDate(value) {
     : date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }
 
+function formatShippingDateTime(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "Shipping time unavailable"
+    : date.toLocaleString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    });
+}
+
 function getStatusClass(status) {
   if (status === "Delivered") return "bg-emerald-50 text-emerald-700";
   if (status === "Cancelled") return "bg-red-50 text-red-700";
@@ -323,7 +336,7 @@ export default function OrderDetailsModal({ order, onClose }) {
 
           <div className="grid gap-4 md:grid-cols-2">
             <DetailCard icon={Truck} title="Shipment details">
-              {order.courier_name || order.tracking_number ? (
+              {order.courier_name || order.tracking_number || order.shipped_at ? (
                 <dl className="space-y-2 text-sm">
                   {order.courier_name && (
                     <div>
@@ -335,6 +348,12 @@ export default function OrderDetailsModal({ order, onClose }) {
                     <div>
                       <dt className="text-xs text-[#8b735e]">Tracking number</dt>
                       <dd className="mt-0.5 break-all font-semibold text-[#351d0e]">{order.tracking_number}</dd>
+                    </div>
+                  )}
+                  {order.shipped_at && (
+                    <div>
+                      <dt className="text-xs text-[#8b735e]">Shipping time</dt>
+                      <dd className="mt-0.5 font-semibold text-[#351d0e]">{formatShippingDateTime(order.shipped_at)}</dd>
                     </div>
                   )}
                 </dl>
