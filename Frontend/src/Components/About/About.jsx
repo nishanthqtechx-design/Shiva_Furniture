@@ -15,6 +15,7 @@ import {
   Truck,
   Users,
 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
@@ -93,6 +94,60 @@ const storyStats = [
   { value: "13+", label: "Years of Trust", icon: Store },
   { value: "25,000+", label: "Satisfied Customers", icon: HeartHandshake },
 ];
+
+const AnimatedCount = ({ value }) => {
+  const [count, setCount] = useState(0);
+  const elementRef = useRef(null);
+  const target = Number(value.replace(/[^0-9]/g, ""));
+  const suffix = value.replace(/[0-9,]/g, "");
+
+  useEffect(() => {
+    const element = elementRef.current;
+    let animationFrame;
+
+    const animateCount = () => {
+      const startTime = performance.now();
+      const duration = 1200;
+
+      const updateCount = (currentTime) => {
+        const progress = Math.min((currentTime - startTime) / duration, 1);
+        const easedProgress = 1 - (1 - progress) ** 3;
+        setCount(Math.round(target * easedProgress));
+
+        if (progress < 1) {
+          animationFrame = requestAnimationFrame(updateCount);
+        }
+      };
+
+      animationFrame = requestAnimationFrame(updateCount);
+    };
+
+    if (!("IntersectionObserver" in window)) {
+      setCount(target);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          animateCount();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(element);
+
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(animationFrame);
+    };
+  }, [target]);
+  return (
+    <span ref={elementRef} aria-label={value}>
+      {count.toLocaleString("en-US")}{suffix}
+    </span>
+  );
+};
 
 const About = () => (
   <>
@@ -191,7 +246,9 @@ const About = () => (
                   <Icon size={23} strokeWidth={1.8} />
                 </span>
                 <div>
-                  <p className="text-lg font-extrabold leading-tight text-[#351d0e] sm:text-xl">{value}</p>
+                  <p className="text-lg font-extrabold leading-tight text-[#351d0e] sm:text-xl">
+                    <AnimatedCount value={value} />
+                  </p>
                   <p className="mt-1 text-[11px] leading-4 text-[#806d5d] sm:text-xs">{label}</p>
                 </div>
               </article>
