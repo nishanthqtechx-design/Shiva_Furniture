@@ -159,7 +159,7 @@
 }
 
 .featured-product-item {
-  width: min(82vw, 300px);
+  width: 100%;
   flex: 0 0 auto;
   scroll-snap-align: start;
   scroll-snap-stop: always;
@@ -454,7 +454,7 @@
   }
 
   .featured-product-item {
-    width: min(82vw, 310px);
+    width: 100%;
   }
 
   .featured-products-section .featured-product-card {
