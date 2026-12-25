@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import api from "../../api";
-import { resolveMediaUrl } from "../../utils/media";
 import PageContainer from "../CommenComponents/PageContainer";
 import ProductCard, { ProductListCard } from "./ProductCard";
 import { categoryIsVisible } from "../../utils/categories";
