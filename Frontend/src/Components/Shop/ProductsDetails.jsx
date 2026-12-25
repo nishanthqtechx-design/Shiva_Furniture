@@ -484,7 +484,7 @@ function ProductDetails() {
       {product && (
         <section className="product-page-hero">
           <img
-            src="/images/pageheader1.png"
+            src="/images/pageheader.png"
             alt=""
             aria-hidden="true"
             className="product-page-hero-image"
