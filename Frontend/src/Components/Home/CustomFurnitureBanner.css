@@ -153,18 +153,28 @@
 }
 
 .custom-furniture-options li {
+  border-top: 1px solid #f0e2d4;
+}
+
+.custom-furniture-options li a {
   display: grid;
   min-height: 38px;
   grid-template-columns: 24px minmax(0, 1fr) 18px;
   align-items: center;
   gap: 10px;
   color: #ab440d;
-  border-top: 1px solid #f0e2d4;
   font-size: 12px;
   font-weight: 700;
+  text-decoration: none;
+  transition: color 160ms ease, background-color 160ms ease;
 }
 
-.custom-furniture-options li > svg:last-child {
+.custom-furniture-options li a:hover {
+  color: #7a2d08;
+  background: rgba(255, 245, 227, 0.75);
+}
+
+.custom-furniture-options li a > svg:last-child {
   color: #ab440d;
 }
 
