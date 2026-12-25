@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../api";
+import { resolveMediaUrl } from "../../utils/media";
 import { storeEmail, storePhoneHref, storeWhatsAppNumber } from "../../utils/storeContact";
 import "./ChatBot.css";
 
@@ -96,12 +97,7 @@ function getProductImage(product) {
   }
 
   if (!rawImg || typeof rawImg !== 'string') return null;
-  if (rawImg.startsWith('http') || rawImg.startsWith('data:')) return rawImg;
-  
-  const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
-  const cleanPath = rawImg.replace(/\\/g, '/');
-  const finalPath = cleanPath.startsWith('/') ? cleanPath : `/${cleanPath}`;
-  return `${backendUrl}${finalPath}`;
+  return resolveMediaUrl(rawImg);
 }
 
 // ─── Quick Actions ────────────────────────────────────────────────────────────

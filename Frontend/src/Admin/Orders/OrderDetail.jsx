@@ -17,6 +17,7 @@ import {
     FiXCircle
 } from "react-icons/fi";
 import api from "../../api";
+import { resolveMediaUrl } from "../../utils/media";
 import { toast } from "react-hot-toast";
 import "./OrderDetail.css";
 
@@ -273,52 +274,22 @@ const OrderDetail = () => {
     };
 
     const getProductImage = (item) => {
-        let imgUrl = null;
-        try {
-            // Helper to clean and prefix URL
-            const processUrl = (url) => {
-                if (!url || typeof url !== 'string') return null;
-                if (url.startsWith('http') || url.startsWith('data:')) return url;
-                const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
-                // Convert Windows backslashes to forward slashes
-                const cleanPath = url.replace(/\\/g, '/');
-                const finalPath = cleanPath.startsWith('/') ? cleanPath : `/${cleanPath}`;
-                return `${backendUrl}${finalPath}`;
-            };
-
-            // 1. Check direct image from order item
-            if (item.image && typeof item.image === 'string' && !item.image.startsWith('[')) {
-                imgUrl = item.image;
-            } 
-            // 2. Check if image is a JSON string
-            else if (item.image && typeof item.image === 'string' && item.image.startsWith('[')) {
-                try {
-                    const parsed = JSON.parse(item.image);
-                    if (Array.isArray(parsed) && parsed.length > 0) imgUrl = parsed[0];
-                } catch (e) {}
+        const readImage = (value, index = 0) => {
+            if (Array.isArray(value)) return value[index] || value[0] || "";
+            if (typeof value !== "string" || !value.trim()) return "";
+            try {
+                const parsed = JSON.parse(value);
+                if (Array.isArray(parsed)) return parsed[index] || parsed[0] || "";
+                if (typeof parsed === "string") return parsed;
+            } catch {
+                return value;
             }
-
-            // 3. Fallback to variants from product join
-            if (!imgUrl && item.variants && Array.isArray(item.variants) && item.variants.length > 0) {
-                const firstVariant = item.variants[0];
-                if (firstVariant.images) {
-                    const vImgs = typeof firstVariant.images === 'string' ? JSON.parse(firstVariant.images) : firstVariant.images;
-                    if (Array.isArray(vImgs) && vImgs.length > 0) imgUrl = vImgs[0];
-                }
-            }
-
-            // 4. Final attempt: item might have "images" directly
-            if (!imgUrl && item.images) {
-                const imgs = typeof item.images === 'string' ? JSON.parse(item.images) : item.images;
-                if (Array.isArray(imgs) && imgs.length > 0) imgUrl = imgs[0];
-            }
-
-            const finalUrl = processUrl(imgUrl);
-            if (finalUrl) return finalUrl;
-
-        } catch (error) {
-            console.error("Error getting product image:", error);
-        }
+            return "";
+        };
+        const image = readImage(item.image)
+            || readImage(item.variants?.[0]?.images)
+            || readImage(item.images, Number(item.main_image_index) || 0);
+        if (image) return resolveMediaUrl(image.replace(/\\/g, "/"));
 
         // Final Fallback: UI Avatars
         return `https://ui-avatars.com/api/?name=${encodeURIComponent(item.product_name || 'Product')}&background=random`;

@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { FiPlus, FiMinus, FiTrash2, FiSave, FiUser, FiPackage, FiSearch, FiCheckCircle, FiMapPin, FiTruck, FiArrowRight, FiX, FiClock, FiChevronDown } from "react-icons/fi";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import api from "../../api";
+import { resolveMediaUrl } from "../../utils/media";
 import { toast } from "react-hot-toast";
 
 import { formatCurrency } from "../../utils/currency";
@@ -314,9 +315,7 @@ const CreateOrder = () => {
             }
         }
         if (!imageUrl) return "";
-        if (/^(https?:|data:|blob:)/i.test(imageUrl)) return imageUrl;
-        const backendUrl = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
-        return `${backendUrl}${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`;
+        return resolveMediaUrl(imageUrl);
     };
 
     const getDefaultSize = (variant) => {

@@ -1,6 +1,7 @@
 import { useState, useEffect, useContext } from "react";
 import { createPortal } from "react-dom";
 import { useAdmin } from "../../PrivateRouter/AdminContext";
+import { resolveMediaUrl } from "../../utils/media";
 import {
   Star,
   Search,
@@ -29,12 +30,6 @@ import {
 import api from "../../api";
 import toast from "react-hot-toast";
 import "./Reviews.css";
-
-const resolveReviewImage = (image) => {
-  if (!image || /^(https?:|data:|blob:)/i.test(image)) return image;
-  const backendUrl = (import.meta.env.VITE_BACKEND_URL || "http://localhost:5000").replace(/\/$/, "");
-  return `${backendUrl}${image.startsWith("/") ? image : `/${image}`}`;
-};
 
 const Reviews = () => {
   const { reviewsCache, setReviewsCache } = useAdmin();
@@ -456,7 +451,7 @@ const Reviews = () => {
                 {item.review_image && (
                   <div className="relative h-32 rounded-2xl overflow-hidden border border-slate-100 group/img">
                     <img
-                      src={resolveReviewImage(item.review_image)}
+                      src={resolveMediaUrl(item.review_image)}
                       alt="Review"
                       className="w-full h-full object-cover group-hover/img:scale-110 transition-transform duration-700"
                     />
@@ -663,7 +658,7 @@ const Reviews = () => {
                   >
                     {newReview.review_image ? (
                       <img
-                        src={resolveReviewImage(newReview.review_image)}
+                        src={resolveMediaUrl(newReview.review_image)}
                         alt="Review upload preview"
                         className="h-28 w-28 rounded-xl border border-gray-200 object-cover"
                       />

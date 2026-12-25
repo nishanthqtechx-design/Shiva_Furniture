@@ -29,6 +29,7 @@ import {
 import { toast } from "react-hot-toast";
 import { useAdmin } from "../../PrivateRouter/AdminContext";
 import api from "../../api";
+import { resolveMediaUrl } from "../../utils/media";
 import {
     createProductExportBlob,
     createProductTemplateBlob,
@@ -86,8 +87,7 @@ const getProductImage = (product) => {
     if (!image || typeof image !== "string") return "";
     if (image.startsWith("http") || image.startsWith("data:")) return image;
 
-    const backendUrl = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
-    return `${backendUrl}${image.startsWith("/") ? image : `/${image}`}`;
+    return resolveMediaUrl(image);
 };
 
 const AllProducts = () => {

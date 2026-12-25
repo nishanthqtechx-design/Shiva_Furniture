@@ -12,8 +12,6 @@ import {
   FiShoppingBag,
   FiPackage,
   FiXCircle,
-  FiClock,
-  FiCalendar,
   FiMoreVertical,
   FiGrid,
   FiList,
@@ -361,11 +359,10 @@ const Orders = ({ statusFilter = "All" }) => {
         <td>${getOrderType(order)}</td>
         <td>${order.payment_method || "-"}</td>
         <td>${order.status || "-"}</td>
-        <td>${order.created_at ? new Date(order.created_at).toLocaleDateString() : "-"}</td>
       </tr>
     `).join("");
 
-    printWindow.document.write(`<!doctype html><html><head><title>Orders Report</title><style>body{font-family:Arial,sans-serif;padding:32px;color:#1e293b}h1{color:#350866;margin:0 0 6px}p{color:#64748b;margin:0 0 24px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #dbe1ea;padding:10px;text-align:left;font-size:12px}th{background:#350866;color:#f1d2bf;text-transform:uppercase;font-size:11px}tr:nth-child(even){background:#f8fafc}</style></head><body><h1>Orders Report</h1><p>${filteredOrders.length} order${filteredOrders.length === 1 ? "" : "s"}</p><table><thead><tr><th>S No</th><th>Order ID</th><th>Customer</th><th>Amount</th><th>Order Type</th><th>Payment</th><th>Status</th><th>Order Date</th></tr></thead><tbody>${rows || `<tr><td colspan="8">${isNewOrdersPage ? "No new orders placed today" : "No orders found"}</td></tr>`}</tbody></table></body></html>`);
+    printWindow.document.write(`<!doctype html><html><head><title>Orders Report</title><style>body{font-family:Arial,sans-serif;padding:32px;color:#1e293b}h1{color:#350866;margin:0 0 6px}p{color:#64748b;margin:0 0 24px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #dbe1ea;padding:10px;text-align:left;font-size:12px}th{background:#350866;color:#f1d2bf;text-transform:uppercase;font-size:11px}tr:nth-child(even){background:#f8fafc}</style></head><body><h1>Orders Report</h1><p>${filteredOrders.length} order${filteredOrders.length === 1 ? "" : "s"}</p><table><thead><tr><th>S No</th><th>Order ID</th><th>Customer</th><th>Amount</th><th>Order Type</th><th>Payment</th><th>Status</th></tr></thead><tbody>${rows || `<tr><td colspan="7">${isNewOrdersPage ? "No new orders placed today" : "No orders found"}</td></tr>`}</tbody></table></body></html>`);
     printWindow.document.close();
     printWindow.focus();
     printWindow.print();
@@ -549,14 +546,13 @@ const Orders = ({ statusFilter = "All" }) => {
           <div className="overflow-x-auto">
             <table className="orders-table w-full min-w-[1200px] table-fixed text-left border-collapse whitespace-nowrap">
               <colgroup>
-                <col style={{ width: "9%" }} />
-                <col style={{ width: "16%" }} />
+                <col style={{ width: "10%" }} />
+                <col style={{ width: "19%" }} />
+                <col style={{ width: "14%" }} />
                 <col style={{ width: "12%" }} />
-                <col style={{ width: "10%" }} />
-                <col style={{ width: "10%" }} />
+                <col style={{ width: "12%" }} />
+                <col style={{ width: "18%" }} />
                 <col style={{ width: "15%" }} />
-                <col style={{ width: "15%" }} />
-                <col style={{ width: "13%" }} />
               </colgroup>
               <thead>
                 <tr className="orders-table-heading bg-gradient-to-r from-secondary-dark to-secondary-light border-b border-secondary-dark">
@@ -566,18 +562,17 @@ const Orders = ({ statusFilter = "All" }) => {
                   <th scope="col" className="px-4 py-4 text-left text-[10px] font-bold uppercase tracking-wider text-[#f1d2bf]">Order Type</th>
                   <th scope="col" className="px-4 py-4 text-left text-[10px] font-bold uppercase tracking-wider text-[#f1d2bf]">Payment</th>
                   <th scope="col" className="px-4 py-4 text-left text-[10px] font-bold uppercase tracking-wider text-[#f1d2bf]">Status</th>
-                  <th scope="col" className="px-4 py-4 text-left text-[10px] font-bold uppercase tracking-wider text-[#f1d2bf]">Order Date</th>
                   <th scope="col" className="px-4 py-4 text-center text-[10px] font-bold uppercase tracking-wider text-[#f1d2bf]">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan="8" className="px-6 py-10 text-center text-gray-400 text-sm font-semibold">Loading orders...</td>
+                    <td colSpan="7" className="px-6 py-10 text-center text-gray-400 text-sm font-semibold">Loading orders...</td>
                   </tr>
                 ) : currentItems.length === 0 ? (
                   <tr>
-                    <td colSpan="8" className="px-6 py-10 text-center">
+                    <td colSpan="7" className="px-6 py-10 text-center">
                       <div className="orders-empty-state">
                         <span className="orders-empty-icon"><FiPackage size={22} /></span>
                         <p>{isNewOrdersPage ? "No new orders today" : "No orders found"}</p>
@@ -637,12 +632,6 @@ const Orders = ({ statusFilter = "All" }) => {
                               <br />
                               {order.updated_at ? new Date(order.updated_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Unknown"}
                             </div>
-                          </div>
-                        </td>
-                        <td className="px-4 py-4">
-                          <div className="orders-date-cell">
-                            <div className="orders-date-primary"><FiCalendar size={12} />{order.created_at ? new Date(order.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Unknown"}</div>
-                            {order.created_at && <div className="orders-date-time"><FiClock size={12} />{new Date(order.created_at).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}</div>}
                           </div>
                         </td>
                         <td className="px-4 py-4">
@@ -756,12 +745,6 @@ const Orders = ({ statusFilter = "All" }) => {
                         <span className={`mt-1 inline-flex rounded-full border px-2.5 py-1 text-[10px] font-bold ${getOrderTypeClasses(getOrderType(order))}`}>
                           {getOrderType(order)}
                         </span>
-                      </div>
-                      <div>
-                        <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Order Date</p>
-                        <p className="text-xs font-semibold text-gray-600 mt-1">
-                          {order.created_at ? new Date(order.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Unknown"}
-                        </p>
                       </div>
                     </div>
 

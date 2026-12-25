@@ -24,5 +24,6 @@ export function resolveMediaUrl(image) {
       return image;
     }
   }
-  return `${backendUrl}${image.startsWith("/") ? image : `/${image}`}`;
+  const normalizedImage = image.replace(/\\/g, "/");
+  return `${backendUrl}${normalizedImage.startsWith("/") ? normalizedImage : `/${normalizedImage}`}`;
 }
