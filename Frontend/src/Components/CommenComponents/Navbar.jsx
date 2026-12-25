@@ -50,16 +50,21 @@ function getCategoryImage(images) {
 }
 
 function getProductImage(product) {
-  if (product.image) return resolveMediaUrl(product.image);
-  if (Array.isArray(product.images)) return resolveMediaUrl(product.images[0] || "");
-  if (typeof product.images !== "string" || !product.images) return "";
-
-  try {
-    const parsedImages = JSON.parse(product.images);
-    return resolveMediaUrl(Array.isArray(parsedImages) ? parsedImages[0] : "");
-  } catch {
-    return resolveMediaUrl(product.images);
+  let images = product?.images;
+  if (typeof images === "string") {
+    try {
+      images = JSON.parse(images);
+    } catch {
+      images = [images];
+    }
   }
+
+  const imageIndex = Number(product?.main_image_index) || 0;
+  const galleryImage = Array.isArray(images) ? images[imageIndex] || images[0] : "";
+  const variantImage = product?.variants?.find((item) => item.image || item.images?.length);
+  const image = galleryImage || product?.image ||
+    variantImage?.image || variantImage?.images?.[0];
+  return resolveMediaUrl(image);
 }
 
 const Navbar = () => {
@@ -591,7 +596,7 @@ const Navbar = () => {
                       className="storefront-nav-search-result"
                     >
                       {getProductImage(product) && (
-                        <img src={getProductImage(product)} alt="" />
+                        <img src={getProductImage(product)} alt={product.name || "Product"} />
                       )}
                       <span>
                         <strong>{product.name}</strong>
