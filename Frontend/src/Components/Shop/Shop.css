@@ -467,24 +467,6 @@
     padding-bottom: 15px;
   }
 
-  @media (min-width: 640px) {
-    .shop-page-hero {
-      height: 160px;
-    }
-  }
-
-  @media (min-width: 768px) {
-    .shop-page-hero {
-      height: 170px;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .shop-page-hero {
-      height: 180px;
-    }
-  }
-
   .shop-breadcrumbs {
     font-size: 11px;
   }
@@ -612,6 +594,24 @@
     min-height: 34px;
     height: 34px;
     font-size: 11px;
+  }
+}
+
+@media (min-width: 640px) {
+  .shop-page-hero {
+    height: 160px;
+  }
+}
+
+@media (min-width: 768px) {
+  .shop-page-hero {
+    height: 170px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .shop-page-hero {
+    height: 180px;
   }
 }
 
