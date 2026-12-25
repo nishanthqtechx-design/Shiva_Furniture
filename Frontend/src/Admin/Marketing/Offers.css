@@ -20,7 +20,6 @@
   justify-content: space-between;
   gap: 24px;
   overflow: hidden;
-  border: 1px solid #dfe9e1;
   border-radius: 22px;
   background:
     radial-gradient(ellipse at 95% 0%, rgba(171, 68, 13, .2), transparent 34%),
@@ -436,4 +435,15 @@
     transition-duration: .01ms !important;
     animation-duration: .01ms !important;
   }
+}
+.admin-offers-page *,
+.offer-dialog-backdrop *,
+.offer-dialog-backdrop::before,
+.offer-dialog-backdrop::after {
+  border: 0 !important;
+  border-width: 0 !important;
+  border-style: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
 }

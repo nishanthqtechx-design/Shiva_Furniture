@@ -12,6 +12,8 @@
 
 .admin-content {
   min-width: 0;
+  border: 0;
+  outline: 0;
   animation: admin-content-enter 240ms ease-out both;
 }
 

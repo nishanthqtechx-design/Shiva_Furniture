@@ -164,105 +164,106 @@
 .movement-summary-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 13px;
+  gap: 16px;
 }
 
 .movement-summary-card {
   position: relative;
+  isolation: isolate;
   display: flex;
   min-width: 0;
-  min-height: 104px;
+  min-height: 132px;
   align-items: center;
-  gap: 13px;
+  gap: 16px;
   overflow: hidden;
-  border: 1px solid;
-  border-radius: 17px;
-  background: #fff;
-  padding: 16px 18px;
-  box-shadow: 0 7px 18px rgba(45,80,63,.065);
-  transition: transform 160ms ease, box-shadow 160ms ease;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 14px;
+  padding: 20px;
+  color: #fff;
+  box-shadow: 0 12px 26px rgba(49, 37, 25, 0.14);
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    box-shadow 220ms ease,
+    filter 220ms ease;
 }
 
-.movement-summary-card::before {
+.movement-summary-card::after {
   position: absolute;
-  inset: 18px auto 18px 0;
-  width: 3px;
-  border-radius: 0 4px 4px 0;
+  z-index: 0;
+  inset: 0;
+  background:
+    radial-gradient(circle at 100% 100%, rgba(255, 255, 255, 0.2), transparent 38%),
+    linear-gradient(110deg, transparent 40%, rgba(255, 255, 255, 0.1), transparent 72%);
+  background-size: 100% 100%, 220% 100%;
+  background-position: center, -120% 0;
+  transition: background-position 700ms ease;
   content: "";
-}
-
-.movement-summary-received::before {
-  background: linear-gradient(180deg, #22c694, #00a879);
-}
-
-.movement-summary-issued::before {
-  background: linear-gradient(180deg, #5ab9e8, #388acb);
-}
-
-.movement-summary-damaged::before {
-  background: linear-gradient(180deg, #ab440d, #ab440d);
-}
-
-.movement-summary-records::before {
-  background: linear-gradient(180deg, #f27b9b, #d94f76);
+  pointer-events: none;
 }
 
 .movement-summary-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 13px 25px rgba(45,80,63,.12);
+  transform: translateY(-4px);
+  filter: saturate(1.08);
+  box-shadow: 0 20px 34px rgba(49, 37, 25, 0.22);
+}
+
+.movement-summary-card:hover::after {
+  background-position: center, 120% 0;
+}
+
+.movement-summary-accent {
+  position: absolute;
+  top: 20px;
+  bottom: 20px;
+  left: 0;
+  z-index: 2;
+  width: 4px;
+  border-radius: 0 999px 999px 0;
+  background: rgba(255, 255, 255, 0.72);
+  pointer-events: none;
 }
 
 .movement-summary-received {
-  border-color: #cde9d9;
-  background: linear-gradient(130deg, #fff, #effaf3);
+  background: linear-gradient(128deg, #08745d, #20a879);
 }
 
 .movement-summary-issued {
-  border-color: #cde6f1;
-  background: linear-gradient(130deg, #fff, #f0f9fd);
+  background: linear-gradient(128deg, #176b97, #329bc0);
 }
 
 .movement-summary-damaged {
-  border-color: #f0dfc1;
-  background: linear-gradient(130deg, #fffdfa, #fff8eb);
+  background: linear-gradient(128deg, #9f3c0a, #cb6120);
 }
 
 .movement-summary-records {
-  border-color: #f2d2dc;
-  background: linear-gradient(130deg, #fff, #fff1f4);
+  background: linear-gradient(128deg, #9d3944, #d55d63);
 }
 
 .movement-summary-icon {
+  position: relative;
+  z-index: 1;
   display: grid;
-  width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
   place-items: center;
-  border-radius: 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.18);
   color: #fff;
-  box-shadow: 0 6px 13px rgba(31,68,51,.12);
+  box-shadow: 0 8px 18px rgba(30, 25, 18, 0.18);
+  backdrop-filter: blur(8px);
+  transition: transform 260ms cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 
-.movement-summary-received .movement-summary-icon {
-  background: linear-gradient(145deg, #22c694, #00a879);
+.movement-summary-card:hover .movement-summary-icon {
+  transform: translateY(-2px) rotate(-4deg) scale(1.04);
 }
 
-.movement-summary-issued .movement-summary-icon {
-  background: linear-gradient(145deg, #5ab9e8, #388acb);
-}
-
-.movement-summary-damaged .movement-summary-icon {
-  background: linear-gradient(145deg, #ab440d, #ab440d);
-}
-
-.movement-summary-records .movement-summary-icon {
-  background: linear-gradient(145deg, #f27b9b, #d94f76);
-}
-
-.movement-summary-card > div {
+.movement-summary-copy {
   position: relative;
   z-index: 1;
   min-width: 0;
+  flex: 1;
 }
 
 .movement-summary-card small,
@@ -275,28 +276,27 @@
 }
 
 .movement-summary-card small {
-  color: #62776a;
-  font-size: 9px;
-  font-weight: 850;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
 }
 
 .movement-summary-card strong {
   margin-top: 3px;
-  color: #2b4036;
-  font-size: 23px;
+  color: #fff;
+  font-size: 30px;
   font-weight: 900;
-  line-height: 1.05;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
   font-variant-numeric: tabular-nums;
 }
 
 .movement-summary-card p {
   margin: 4px 0 0;
-  color: #839087;
-  font-size: 8px;
-}
-
-.movement-summary-watermark {
-  display: none;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 11px;
+  font-weight: 500;
 }
 
 .movement-panel {
@@ -624,19 +624,24 @@
   }
 
   .movement-summary-card {
-    min-height: 94px;
-    gap: 8px;
-    padding: 10px;
+    min-height: 108px;
+    gap: 10px;
+    padding: 14px 12px;
+  }
+
+  .movement-summary-accent {
+    top: 16px;
+    bottom: 16px;
   }
 
   .movement-summary-icon {
-    width: 34px;
-    height: 34px;
-    flex-basis: 34px;
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
   }
 
   .movement-summary-card strong {
-    font-size: 19px;
+    font-size: 24px;
   }
 
   .movement-panel {

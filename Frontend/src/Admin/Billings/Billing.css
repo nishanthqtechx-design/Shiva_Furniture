@@ -141,81 +141,133 @@
   box-shadow: 0 7px 16px rgba(13,46,37,.25);
 }
 
-.billing-stats > div {
+.billing-stat-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
   min-width: 0;
-  min-height: 106px;
-  border-radius: 17px;
-  padding: 17px 19px;
-  box-shadow: 0 8px 22px rgba(45,80,63,.075);
-  transition: transform 160ms ease, box-shadow 160ms ease;
+  min-height: 132px;
+  align-items: center;
+  gap: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 14px;
+  padding: 20px;
+  color: #fff;
+  box-shadow: 0 12px 26px rgba(49, 37, 25, 0.14);
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    box-shadow 220ms ease,
+    filter 220ms ease;
 }
 
-.billing-stats > div:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 27px rgba(45,80,63,.12);
+.billing-stat-card:hover {
+  transform: translateY(-4px);
+  filter: saturate(1.08);
+  box-shadow: 0 20px 34px rgba(49, 37, 25, 0.22);
 }
 
-.billing-stats > div > div:nth-child(3) {
+.billing-stat-card::after {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background:
+    radial-gradient(circle at 100% 100%, rgba(255, 255, 255, 0.2), transparent 38%),
+    linear-gradient(110deg, transparent 40%, rgba(255, 255, 255, 0.1), transparent 72%);
+  background-size: 100% 100%, 220% 100%;
+  background-position: center, -120% 0;
+  transition: background-position 700ms ease;
+  content: "";
+  pointer-events: none;
+}
+
+.billing-stat-card:hover::after {
+  background-position: center, 120% 0;
+}
+
+.billing-stat-accent {
+  position: absolute;
+  top: 20px;
+  bottom: 20px;
+  left: 0;
+  z-index: 2;
+  width: 4px;
+  border-radius: 0 999px 999px 0;
+  background: rgba(255, 255, 255, 0.72);
+  pointer-events: none;
+}
+
+.billing-stat-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(30, 25, 18, 0.18);
+  backdrop-filter: blur(8px);
+  transition: transform 260ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.billing-stat-card:hover .billing-stat-icon {
+  transform: translateY(-2px) rotate(-4deg) scale(1.04);
+}
+
+.billing-stat-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
   min-width: 0;
   flex: 1;
+  flex-direction: column;
+  gap: 2px;
 }
 
-.billing-stats > div > div:nth-child(3) h2 {
+.billing-stat-copy > p {
   overflow: hidden;
-  font-size: clamp(20px, 2vw, 25px);
-  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.billing-stats > div:nth-child(1) {
-  border-color: #f0dfc1;
-  background: linear-gradient(130deg, #fffdfa, #fff6e8);
+.billing-stat-copy > h2 {
+  overflow: hidden;
+  color: #fff;
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.billing-stats > div:nth-child(1) > div:nth-child(2) {
-  background: linear-gradient(145deg, #ab440d, #ab440d);
-  box-shadow: 0 8px 16px rgba(171, 68, 13,.2);
+.billing-stat-copy > span {
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 11px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.billing-stats > div:nth-child(1) > div:first-child {
-  background: linear-gradient(180deg, #ab440d, #ab440d);
+.billing-stat-copper {
+  background: linear-gradient(128deg, #9f3c0a, #cb6120);
 }
 
-.billing-stats > div:nth-child(2) {
-  border-color: #cde9d9;
-  background: linear-gradient(130deg, #fff, #effaf3);
+.billing-stat-emerald {
+  background: linear-gradient(128deg, #08745d, #20a879);
 }
 
-.billing-stats > div:nth-child(2) > div:nth-child(2) {
-  background: linear-gradient(145deg, #24c695, #00a879);
-  box-shadow: 0 8px 16px rgba(0,168,121,.18);
-}
-
-.billing-stats > div:nth-child(2) > div:first-child {
-  background: linear-gradient(180deg, #11c995, #00a879);
-}
-
-.billing-stats > div:nth-child(3) {
-  border-color: #cde6f1;
-  background: linear-gradient(130deg, #fff, #f0f9fd);
-}
-
-.billing-stats > div:nth-child(3) > div:nth-child(2) {
-  background: linear-gradient(145deg, #5ab9e8, #388acb);
-  box-shadow: 0 8px 16px rgba(56,138,203,.18);
-}
-
-.billing-stats > div:nth-child(3) > div:first-child {
-  background: linear-gradient(180deg, #5ab9e8, #388acb);
-}
-
-.billing-stats > div:nth-child(3) > svg {
-  color: rgba(68,160,211,.2);
-}
-
-.billing-stats > div > div:nth-child(3) > p:first-child {
-  color: #536d5e;
+.billing-stat-blue {
+  background: linear-gradient(128deg, #176b97, #329bc0);
 }
 
 .billing-toolbar {
@@ -458,9 +510,21 @@
     opacity: .55;
   }
 
-  .billing-stats > div {
-    min-height: 94px;
-    padding: 15px;
+  .billing-stat-card {
+    min-height: 108px;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .billing-stat-accent {
+    top: 16px;
+    bottom: 16px;
+  }
+
+  .billing-stat-icon {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
   }
 
   .billing-toolbar {

@@ -301,7 +301,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
         aria-label="Admin navigation"
         className={`
           admin-sidebar fixed top-0 left-0 z-50 isolate flex h-full flex-col
-          border-r border-[#d79b6f]/18 font-sans
+          font-sans
           transition-[width,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]
           ${isOpen ? "translate-x-0" : "-translate-x-full"}
           ${collapsed ? "w-full lg:w-20" : "w-full max-w-[21rem] lg:w-[20.5rem]"}
@@ -518,7 +518,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                             aria-hidden={!isMenuOpen}
                           >
                             <div className="admin-sidebar-submenu-inner">
-                              <div className="relative ml-[25.5px] mt-2.5 space-y-2.5 border-l border-[#e3a776]/24 pb-2 pl-3.5">
+                              <div className="relative ml-[25.5px] mt-2.5 space-y-2.5 pb-2 pl-3.5">
                                 {item.children.map((sub) => {
                                   const SubIcon = sub.icon;
                                   const isActive = isActiveRoute(sub);
