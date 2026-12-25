@@ -16,6 +16,8 @@ import {
   Truck,
 } from "lucide-react";
 import { useState } from "react";
+import emailjs from "@emailjs/browser";
+import { toast } from "react-hot-toast";
 import { resolveMediaUrl } from "../../utils/media";
 import {
   storeAddress,
@@ -108,26 +110,6 @@ const faqs = [
   },
 ];
 
-/* ─── Form handler ───────────────────────────────────────── */
-function handleSubmit(event) {
-  event.preventDefault();
-  const formData = new FormData(event.currentTarget);
-  const subject = `Website enquiry: ${formData.get("subject")}`;
-  const body = [
-    `Name: ${formData.get("name")}`,
-    `Email: ${formData.get("email")}`,
-    `Phone: ${formData.get("phone") || "Not provided"}`,
-    `Subject: ${formData.get("subject")}`,
-    "",
-    "Message:",
-    formData.get("message"),
-  ].join("\n");
-
-  window.location.href = `mailto:${storeEmail}?subject=${encodeURIComponent(
-    subject
-  )}&body=${encodeURIComponent(body)}`;
-}
-
 /* ─── Sub-components ─────────────────────────────────────── */
 function ContactCard({ icon: Icon, title, detail, note, href }) {
   return (
@@ -214,6 +196,47 @@ function FaqAccordion() {
 
 /* ─── Main Component ─────────────────────────────────────── */
 export default function Contact() {
+  const [sendingMessage, setSendingMessage] = useState(false);
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID?.trim() || "service_0n2loa8";
+    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID?.trim() || "template_wl5rz4j";
+    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY?.trim() || "PGkFp8TEtPWxWmOMo";
+
+    if (!serviceId || !templateId || !publicKey) {
+      toast.error("Email service is not configured.");
+      return;
+    }
+
+    setSendingMessage(true);
+    try {
+      await emailjs.send(
+        serviceId,
+        templateId,
+        {
+          to_email: storeEmail,
+          name: formData.get("name"),
+          email: formData.get("email"),
+          phone: formData.get("phone") || "Not provided",
+          subject: formData.get("subject"),
+          message: formData.get("message"),
+          enquiry_subject: `Website enquiry: ${formData.get("subject")}`,
+        },
+        { publicKey },
+      );
+      form.reset();
+      toast.success("Your message has been sent successfully.");
+    } catch (error) {
+      console.error("Contact email failed:", error);
+      toast.error("Could not send your message. Please try again.");
+    } finally {
+      setSendingMessage(false);
+    }
+  };
+
   return (
     <>
       <PageHeader title="Contact Us" />
@@ -436,13 +459,14 @@ export default function Contact() {
                   </div>
                   <button
                     type="submit"
-                    className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#ab440d] to-[#ab440d] px-5 text-xs font-bold text-white shadow-md shadow-[#ab440d]/20 transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ab440d] sm:col-span-2"
+                    disabled={sendingMessage}
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#ab440d] to-[#ab440d] px-5 text-xs font-bold text-white shadow-md shadow-[#ab440d]/20 transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ab440d] disabled:cursor-not-allowed disabled:opacity-60 sm:col-span-2"
                   >
                     <Send size={15} />
-                    Send Message
+                    {sendingMessage ? "Sending..." : "Send Message"}
                   </button>
                   <p className="text-[10px] text-[#806d5d] sm:col-span-2">
-                    Sending opens your email app with your message addressed to {storeEmail}.
+                    Your message will be sent directly to {storeEmail}.
                   </p>
                 </form>
               </div>
