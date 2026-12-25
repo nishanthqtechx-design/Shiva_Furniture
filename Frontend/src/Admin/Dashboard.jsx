@@ -285,32 +285,128 @@ const Dashboard = () => {
         { label: "Reviews", description: "Review customer feedback", icon: <FiStar size={19} />, color: "from-[#ab440d] to-[#ab440d]", border: "hover:border-amber-300", path: "/admin/reviews" },
     ];
 
+    const pendingOrdersCount = Number(
+        stats.find((s) => s.label === "Pending Orders")?.value ?? orderStatusCounts["Order Placed"] ?? 0
+    );
+    const inTransitCount = Number(
+        stats.find((s) => s.label === "Orders in Transit")?.value ?? orderStatusCounts.Shipped ?? 0
+    );
+    const heroSummary = (() => {
+        if (pendingOrdersCount > 0 && stockAlertCount > 0) {
+            return `You have ${pendingOrdersCount} pending order${pendingOrdersCount === 1 ? "" : "s"} and ${stockAlertCount} low-stock item${stockAlertCount === 1 ? "" : "s"} needing attention today.`;
+        }
+        if (pendingOrdersCount > 0) {
+            return `You have ${pendingOrdersCount} pending order${pendingOrdersCount === 1 ? "" : "s"} awaiting fulfillment today.`;
+        }
+        if (stockAlertCount > 0) {
+            return `Orders are all caught up — ${stockAlertCount} item${stockAlertCount === 1 ? "" : "s"} are at or below reorder level.`;
+        }
+        return "Your showroom is running smoothly. Track live sales, inventory, and orders from one place.";
+    })();
+
     return (
         <div className="dashboard-page min-h-screen space-y-6 pb-12">
             <section
-                className="dashboard-hero relative flex min-h-36 flex-col items-start justify-center gap-3 overflow-hidden rounded-2xl border border-[#386b5c] bg-cover bg-center px-4 py-6 shadow-[0_16px_34px_rgba(25,57,47,0.2)] sm:flex-row sm:items-center sm:justify-between sm:px-7"
+                className="dashboard-hero relative flex min-h-[250px] flex-col justify-between gap-5 overflow-hidden rounded-2xl border border-[#386b5c]/80 bg-cover bg-right px-5 py-6 shadow-[0_20px_42px_rgba(18,32,28,0.26)] sm:min-h-[268px] sm:px-8 sm:py-7 lg:min-h-[282px]"
                 style={{
-                    backgroundImage: "linear-gradient(90deg, rgba(13, 24, 39, 0.38) 0%, rgba(13, 24, 39, 0.14) 52%, rgba(13, 24, 39, 0.04) 100%), url('/images/welcome.png')",
+                    backgroundImage:
+                        "linear-gradient(96deg, rgba(13, 21, 31, 0.92) 0%, rgba(15, 25, 36, 0.82) 48%, rgba(15, 25, 36, 0.14) 74%, rgba(15, 25, 36, 0.03) 100%), url('/images/welcome.png')",
                 }}
             >
-                <div className="absolute -right-8 -top-14 h-48 w-48 rounded-full border border-white/10" />
-                <div className="absolute -bottom-24 right-24 h-44 w-44 rounded-full border border-[#ab440d]/20" />
-                <div className="relative z-10 flex min-w-0 items-center gap-4">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#ab440d]/35 bg-[#ab440d] text-[#2b2118] shadow-lg shadow-black/15">
-                        <FiSun size={24} />
-                    </div>
-                    <div className="min-w-0">
-                        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#f1d2bf]">Store overview</p>
-                        <h2 className="mt-1 truncate text-xl font-black text-white sm:text-2xl">
-                            {greeting}, {displayName}!
-                        </h2>
-                        <p className="mt-1 text-xs text-white/80 sm:text-sm">Here’s what’s happening with your store today.</p>
+                <div aria-hidden="true" className="pointer-events-none absolute -left-16 -top-20 h-60 w-60 rounded-full bg-[#d26920]/14 blur-3xl" />
+                <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-14 h-52 w-52 rounded-full border border-white/10" />
+                <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-28 h-48 w-48 rounded-full border border-[#ab440d]/20" />
+
+                {/* Top row: Brand status chip + Date pill */}
+                <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#f7d8be] backdrop-blur-md">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)]" />
+                        Shiva Furniture&apos;s · Store Overview
+                    </span>
+
+                    <div className="flex shrink-0 items-center gap-2 rounded-xl border border-white/18 bg-[#0e1c22]/65 px-3 py-2 text-xs font-semibold text-white shadow-sm backdrop-blur-md sm:gap-2.5 sm:px-4 sm:text-sm">
+                        <FiClock className="shrink-0 text-[#f1d2bf]" size={15} />
+                        <span className="sm:hidden">{todayCompactLabel}</span>
+                        <span className="hidden sm:inline">{todayLabel}</span>
                     </div>
                 </div>
-                <div className="relative z-10 flex shrink-0 items-center gap-2 rounded-xl border border-white/20 bg-[#102c27]/50 px-3 py-2.5 text-xs font-semibold text-white shadow-sm backdrop-blur-sm sm:gap-2.5 sm:px-4 sm:text-sm">
-                    <FiClock className="shrink-0 text-[#f1d2bf]" size={16} />
-                    <span className="sm:hidden">{todayCompactLabel}</span>
-                    <span className="hidden sm:inline">{todayLabel}</span>
+
+                {/* Middle: Greeting + actionable summary */}
+                <div className="relative z-10 max-w-xl">
+                    <div className="flex items-start gap-4">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#f2c499]/35 bg-gradient-to-br from-[#dc7429] to-[#ab440d] text-[#fffaf0] shadow-[0_10px_24px_rgba(171,68,13,0.4)] sm:h-14 sm:w-14">
+                            <FiSun size={24} />
+                        </div>
+                        <div className="min-w-0">
+                            <h2 className="truncate text-2xl font-black leading-tight tracking-tight text-white sm:text-[2.05rem]">
+                                {greeting}, {displayName}!
+                            </h2>
+                            <p className="mt-1.5 max-w-lg text-xs leading-relaxed text-white/84 sm:text-sm">
+                                {heroSummary}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Bottom row: Action buttons (left) + live status pills (right) */}
+                <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                        <button
+                            type="button"
+                            onClick={() => navigate("/admin/orders/shop-create")}
+                            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#d46922] to-[#ab440d] px-4 py-2.5 text-xs font-bold text-white shadow-[0_8px_20px_rgba(171,68,13,0.38)] transition-all hover:brightness-110 sm:text-sm"
+                        >
+                            <FiShoppingBag size={15} />
+                            <span>New Shop Order</span>
+                            <FiArrowUpRight size={15} />
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => navigate("/admin/products/add")}
+                            className="inline-flex items-center gap-2 rounded-xl border border-white/22 bg-white/10 px-4 py-2.5 text-xs font-bold text-white backdrop-blur-md transition-all hover:border-white/35 hover:bg-white/18 sm:text-sm"
+                        >
+                            <FiBox size={15} />
+                            <span>Add Product</span>
+                        </button>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-end gap-2">
+                        <button
+                            type="button"
+                            onClick={() => navigate("/admin/orders/new")}
+                            className="inline-flex items-center gap-2 rounded-xl border border-white/18 bg-[#0f1d24]/75 px-3 py-1.5 text-xs font-semibold text-white/95 shadow-sm backdrop-blur-md transition-colors hover:border-[#f0ad75]/45 hover:bg-[#13252d]/90"
+                        >
+                            <FiClock size={13} className="text-[#f5be8b]" />
+                            <span>Pending</span>
+                            <span className="rounded-md bg-[#d46922]/45 px-1.5 py-0.5 text-[11px] font-black text-[#ffe4c4]">
+                                {pendingOrdersCount}
+                            </span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => navigate("/admin/orders/delivery")}
+                            className="inline-flex items-center gap-2 rounded-xl border border-white/18 bg-[#0f1d24]/75 px-3 py-1.5 text-xs font-semibold text-white/95 shadow-sm backdrop-blur-md transition-colors hover:border-emerald-300/45 hover:bg-[#13252d]/90"
+                        >
+                            <FaTruck size={13} className="text-emerald-300" />
+                            <span>In Transit</span>
+                            <span className="rounded-md bg-emerald-500/35 px-1.5 py-0.5 text-[11px] font-black text-emerald-100">
+                                {inTransitCount}
+                            </span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => navigate("/admin/products/stock")}
+                            className="inline-flex items-center gap-2 rounded-xl border border-white/18 bg-[#0f1d24]/75 px-3 py-1.5 text-xs font-semibold text-white/95 shadow-sm backdrop-blur-md transition-colors hover:border-amber-300/45 hover:bg-[#13252d]/90"
+                        >
+                            <FiAlertTriangle size={13} className="text-amber-300" />
+                            <span>Low Stock</span>
+                            <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-black ${
+                                stockAlertCount > 0 ? "bg-amber-500/35 text-amber-100" : "bg-white/15 text-white/90"
+                            }`}>
+                                {stockAlertCount}
+                            </span>
+                        </button>
+                    </div>
                 </div>
             </section>
 
