@@ -121,11 +121,17 @@ const About = () => (
                     className="absolute left-0 right-0 top-6 hidden h-px bg-[#ab440d]/25 md:block"
                     aria-hidden="true"
                   />
-                  <div className="col-start-1 row-start-1 flex flex-col items-center md:col-start-2">
+                  <div className="col-start-1 row-start-1 flex flex-col items-center md:relative md:col-start-2">
                     <span className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full border border-[#ab440d]/25 bg-[#ab440d] text-white shadow-[0_8px_20px_rgba(171,68,13,0.22)]">
                       <Icon size={22} strokeWidth={1.8} />
                     </span>
-                    <span className="relative z-10 mt-2 rounded-full border border-[#ab440d]/30 bg-[#fffaf4] px-3 py-1 text-center text-xs font-extrabold text-[#ab440d] shadow-sm">
+                    <span
+                      className={`relative z-10 mt-2 rounded-full border border-[#ab440d]/30 bg-[#fffaf4] px-3 py-1 text-center text-xs font-extrabold text-[#ab440d] shadow-sm md:absolute md:top-2 md:mt-0 md:whitespace-nowrap ${
+                        index % 2 === 0
+                          ? "md:left-[calc(100%+12px)]"
+                          : "md:right-[calc(100%+12px)]"
+                      }`}
+                    >
                       {year}
                     </span>
                   </div>
