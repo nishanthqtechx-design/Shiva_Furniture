@@ -913,8 +913,14 @@
 
 .products-pagination nav button:hover:not(:disabled) {
   border-color: #ab440d;
-  background: #fff9ee;
-  color: #f1d2bf;
+  background: #fff1d9;
+  color: #8a3a07;
+}
+
+.products-pagination nav button.is-current:hover:not(:disabled) {
+  border-color: #207461;
+  background: linear-gradient(145deg, #35a384, #207461);
+  color: #fff;
 }
 
 .products-pagination nav button.is-current {
