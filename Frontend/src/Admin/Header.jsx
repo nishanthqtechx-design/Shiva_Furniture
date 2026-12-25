@@ -318,15 +318,12 @@ const Header = ({ onMenuClick, onSearchQueryChange }) => {
 
   // ✅ Safe values
   const userName = profileName || "Admin";
-
-  const userRole =
-    role
-      ? role.charAt(0).toUpperCase() + role.slice(1)
-      : "Administrator";
+  const rawRole = role ? role.charAt(0).toUpperCase() + role.slice(1) : "Administrator";
+  const userRole = rawRole.toLowerCase() === userName.toLowerCase() ? "Administrator" : rawRole;
 
   const searchControl = (
     <div className={`relative flex min-w-0 items-center ${isShopCreatePage ? "flex-1" : ""}`} ref={searchWrapperRef}>
-      <div className={`flex items-center overflow-visible transition-all duration-300 ${isShopCreatePage ? "w-32 opacity-100 sm:w-48 lg:w-64" : showSearch ? "mr-2 w-56 opacity-100 sm:w-72" : "pointer-events-none w-0 opacity-0"}`}>
+      <div className={`flex items-center overflow-visible transition-all duration-300 ${isShopCreatePage ? "w-full max-w-[26rem] opacity-100" : showSearch ? "mr-2 w-56 opacity-100 sm:w-72" : "pointer-events-none w-0 opacity-0"}`}>
         <div className="relative w-full">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-teal-700" />
           <input
@@ -437,10 +434,10 @@ const Header = ({ onMenuClick, onSearchQueryChange }) => {
               to="/admin/orders/billing"
               aria-label="Go to Billing"
               title="Go to Billing"
-              className="flex h-11 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-orange-100 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:h-12 sm:w-24"
+              className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#e6d3be] bg-gradient-to-br from-[#fffdf9] to-[#f4e8d8] p-1 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:h-12 sm:w-12"
             >
               <img
-                src="/images/shiva-furnitures-logo-transparent.png"
+                src="/images/shiva-furnitures-emblem.png"
                 alt="Shiva Furniture's"
                 className="h-full w-full object-contain"
               />

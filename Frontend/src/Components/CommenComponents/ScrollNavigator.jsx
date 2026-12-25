@@ -22,26 +22,15 @@ const ScrollNavigator = () => {
   return (
     <>
       <div className="fixed right-4 bottom-5 z-30 flex flex-col items-center gap-3">
-        {showScrollTop && (
-          <button
-            type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="flex h-12 w-12 items-center justify-center rounded-full border border-[#ab440d]/25 bg-white text-[#ab440d] shadow-md transition hover:-translate-y-1 hover:border-[#ab440d] hover:bg-[#fff3e3] hover:text-[#7b310b]"
-            aria-label="Scroll to top"
-            title="Scroll to top"
-          >
-            <BiUpArrowAlt size={26} aria-hidden="true" />
-          </button>
-        )}
         <a
           href={`https://wa.me/${storeWhatsAppNumber}`}
           target="_blank"
           rel="noreferrer"
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-md transition hover:scale-105 hover:bg-[#1DA851]"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-[#25D366] text-white shadow-md transition hover:scale-105 hover:bg-[#1DA851] md:h-12 md:w-12"
           aria-label="Chat with us on WhatsApp"
           title="WhatsApp"
         >
-          <FaWhatsapp size={25} aria-hidden="true" />
+          <FaWhatsapp size={25} className="h-5 w-5 md:h-[25px] md:w-[25px]" aria-hidden="true" />
         </a>
         {/* Floating ChatBot Toggle Button */}
         <button
@@ -62,6 +51,17 @@ const ScrollNavigator = () => {
           )}
           {!chatOpen && <span className="chatbot-fab-pulse" />}
         </button>
+        {showScrollTop && (
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#ab440d]/25 bg-white text-[#ab440d] shadow-md transition hover:-translate-y-1 hover:border-[#ab440d] hover:bg-[#fff3e3] hover:text-[#7b310b] md:h-12 md:w-12"
+            aria-label="Scroll to top"
+            title="Scroll to top"
+          >
+            <BiUpArrowAlt size={26} className="h-5 w-5 md:h-[26px] md:w-[26px]" aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       <ChatBot isOpen={chatOpen} onClose={() => setChatOpen(false)} />

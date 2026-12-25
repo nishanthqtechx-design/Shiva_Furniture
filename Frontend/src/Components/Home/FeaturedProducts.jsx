@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Armchair,
+  ArrowLeft,
+  ArrowRight,
   BedDouble,
   Grid2X2,
   Leaf,
@@ -33,7 +35,6 @@ const FeaturedProducts = () => {
   const [loading, setLoading] = useState(!cachedProducts);
   const [error, setError] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
-  const [sliderPage, setSliderPage] = useState(0);
   const [sliderPageCount, setSliderPageCount] = useState(1);
   const sliderRef = useRef(null);
   const isCarouselHovered = useRef(false);
@@ -112,11 +113,7 @@ const FeaturedProducts = () => {
     const visibleItems = Math.max(1, Math.floor((slider.clientWidth + gap) / (itemWidth + gap)));
     const rawPageCount = Math.max(1, Math.ceil(slider.children.length / visibleItems));
     const pageCount = Math.min(rawPageCount, 5);
-    const maxScroll = slider.scrollWidth - slider.clientWidth;
-    const progress = maxScroll > 0 ? slider.scrollLeft / maxScroll : 0;
-    const currentPage = Math.round(progress * (pageCount - 1));
     setSliderPageCount(pageCount);
-    setSliderPage(currentPage);
   }, []);
 
   useEffect(() => {
@@ -129,17 +126,36 @@ const FeaturedProducts = () => {
   }, [activeCategory, syncSliderPages, visibleProducts.length]);
 
   const selectCategory = (category) => {
-    setSliderPage(0);
     setActiveCategory(category);
   };
 
-  const scrollToPage = useCallback((page) => {
+  const scrollToProduct = useCallback((direction) => {
     const slider = sliderRef.current;
     if (!slider) return;
+    const firstItem = slider.firstElementChild;
+    if (!firstItem) return;
+    const gap = Number.parseFloat(window.getComputedStyle(slider).columnGap) || 0;
+    const itemWidth = firstItem.getBoundingClientRect().width;
+    const step = itemWidth + gap;
+    if (!step) return;
+
     const maxScroll = slider.scrollWidth - slider.clientWidth;
-    const left = sliderPageCount > 1 ? (page / (sliderPageCount - 1)) * maxScroll : 0;
-    slider.scrollTo({ left, behavior: "smooth" });
-  }, [sliderPageCount]);
+    const currentIndex = Math.round(slider.scrollLeft / step);
+    const nextIndex = currentIndex + direction;
+    const nextScroll = nextIndex * step;
+
+    if (direction > 0 && nextScroll > maxScroll) {
+      slider.style.scrollBehavior = "auto";
+      slider.scrollTo({ left: 0, behavior: "auto" });
+      slider.style.scrollBehavior = "";
+      return;
+    }
+
+    slider.scrollTo({
+      left: direction > 0 ? nextScroll : (nextScroll >= 0 ? nextScroll : maxScroll),
+      behavior: "smooth",
+    });
+  }, []);
 
   useEffect(() => {
     if (
@@ -161,11 +177,11 @@ const FeaturedProducts = () => {
         return;
       }
 
-      scrollToPage((sliderPage + 1) % sliderPageCount);
-    }, 5000);
+      scrollToProduct(1);
+    }, 2500);
 
     return () => window.clearInterval(intervalId);
-  }, [error, loading, scrollToPage, sliderPage, sliderPageCount, visibleProducts.length]);
+  }, [error, loading, scrollToProduct, sliderPageCount, visibleProducts.length]);
 
   return (
     <section
@@ -194,32 +210,56 @@ const FeaturedProducts = () => {
               Find your next favourite piece for home with our premium collection.
             </p>
           </div>
-          {!loading && !error && categories.length > 0 && (
-            <div className="featured-category-tabs" role="group" aria-label="Filter featured furniture by category">
-              <button
-                type="button"
-                aria-pressed={activeCategory === "all"}
-                onClick={() => selectCategory("all")}
-                className={`featured-category-tab${activeCategory === "all" ? " is-active" : ""}`}
-              >
-                <Grid2X2 size={17} />
-                All Furniture
-              </button>
-              {categories.map((category) => {
-                const CategoryIcon = getCategoryIcon(category);
-                return (
+          {!loading && !error && (
+            <div className="featured-products-header-actions">
+              {visibleProducts.length > 1 && sliderPageCount > 1 && (
+                <div className="featured-products-controls" aria-label="Featured product controls">
                   <button
-                    key={category}
                     type="button"
-                    aria-pressed={activeCategory === category}
-                    onClick={() => selectCategory(category)}
-                    className={`featured-category-tab${activeCategory === category ? " is-active" : ""}`}
+                    onClick={() => scrollToProduct(-1)}
+                    aria-label="Show previous product"
+                    className="featured-products-arrow"
                   >
-                    <CategoryIcon size={18} />
-                    {getCategoryLabel(category)}
+                    <ArrowLeft size={18} />
                   </button>
-                );
-              })}
+                  <button
+                    type="button"
+                    onClick={() => scrollToProduct(1)}
+                    aria-label="Show next product"
+                    className="featured-products-arrow"
+                  >
+                    <ArrowRight size={18} />
+                  </button>
+                </div>
+              )}
+              {categories.length > 0 && (
+                <div className="featured-category-tabs" role="group" aria-label="Filter featured furniture by category">
+                  <button
+                    type="button"
+                    aria-pressed={activeCategory === "all"}
+                    onClick={() => selectCategory("all")}
+                    className={`featured-category-tab${activeCategory === "all" ? " is-active" : ""}`}
+                  >
+                    <Grid2X2 size={17} />
+                    All Furniture
+                  </button>
+                  {categories.map((category) => {
+                    const CategoryIcon = getCategoryIcon(category);
+                    return (
+                      <button
+                        key={category}
+                        type="button"
+                        aria-pressed={activeCategory === category}
+                        onClick={() => selectCategory(category)}
+                        className={`featured-category-tab${activeCategory === category ? " is-active" : ""}`}
+                      >
+                        <CategoryIcon size={18} />
+                        {getCategoryLabel(category)}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -266,20 +306,6 @@ const FeaturedProducts = () => {
                   ))}
                 </div>
               </div>
-              {sliderPageCount > 1 && (
-                <div className="featured-products-pagination" aria-label="Featured product pages">
-                  {Array.from({ length: sliderPageCount }, (_, index) => (
-                    <button
-                      key={index}
-                      type="button"
-                      aria-label={`Show product page ${index + 1}`}
-                      aria-current={sliderPage === index ? "true" : undefined}
-                      onClick={() => scrollToPage(index)}
-                      className={`featured-products-page-dot${sliderPage === index ? " is-active" : ""}`}
-                    />
-                  ))}
-                </div>
-              )}
             </>
           ) : (
             <div className="featured-products-empty-filter">

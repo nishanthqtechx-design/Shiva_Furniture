@@ -132,8 +132,8 @@ function normalizeOrder(body) {
   }
 
   const orderType = readText(body.order_type, "Order type", { fallback: "Shop" });
-  if (orderType.toLowerCase() !== "shop") {
-    throw requestError(400, "Only shop orders can be created from this page.");
+  if (!["Shop", "Online"].includes(orderType)) {
+    throw requestError(400, "Order type must be Shop or Online.");
   }
   const fulfillmentType = readText(body.fulfillment_type, "Fulfillment type", {
     fallback: "Delivery",
@@ -258,7 +258,7 @@ function normalizeOrder(body) {
     state: requiresDeliveryAddress ? readText(body.state, "State", { required: true }) : "",
     country: requiresDeliveryAddress ? readText(body.country, "Country", { fallback: "India" }) : "",
     zipCode: requiresDeliveryAddress ? readText(body.zip_code, "ZIP code", { required: true, max: 32 }) : "",
-    orderType: "Shop",
+    orderType,
     fulfillmentType,
     paymentMethod,
     discountType,
@@ -856,16 +856,28 @@ function createOrderService(pool, codeSettingsService) {
       }
     },
 
-    async list(status) {
+    async list(status, orderType) {
       const normalizedStatus = typeof status === "string" && status.toLowerCase() !== "all"
         ? status.trim()
         : "";
+      const normalizedOrderType = typeof orderType === "string" ? orderType.trim() : "";
+      const conditions = [];
+      const params = [];
+      if (["Shop", "Online"].includes(normalizedOrderType)) {
+        conditions.push("order_type = ?");
+        params.push(normalizedOrderType);
+      }
+      if (normalizedStatus) {
+        conditions.push("status = ?");
+        params.push(normalizedStatus);
+      }
+      const whereClause = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
       const [rows] = await pool.execute(
         `SELECT * FROM orders
-         ${normalizedStatus ? "WHERE status = ?" : ""}
+         ${whereClause}
          ORDER BY created_at DESC, id DESC
          LIMIT 500`,
-        normalizedStatus ? [normalizedStatus] : [],
+        params,
       );
       return hydrateOrders(rows);
     },

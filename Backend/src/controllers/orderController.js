@@ -20,7 +20,7 @@ function checkoutPayload(body, userId, cartItems, paymentMethod, taxSettings, co
   return {
     ...body,
     user_id: userId,
-    order_type: "Shop",
+    order_type: "Online",
     fulfillment_type: body.fulfillment_type == null ? "Delivery" : body.fulfillment_type,
     status: "Order Placed",
     discount_type: coupon?.discount_type || "percentage",
@@ -469,7 +469,7 @@ function createOrderController(
 
   handlers.handler5 = async (request, response, next) => {
     try {
-      return response.json(await orderService.list(request.query.status));
+      return response.json(await orderService.list(request.query.status, request.query.order_type));
     } catch (error) {
       return next(error);
     }

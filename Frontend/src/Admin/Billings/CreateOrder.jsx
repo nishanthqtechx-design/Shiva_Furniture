@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { FiPlus, FiMinus, FiTrash2, FiSave, FiUser, FiPackage, FiSearch, FiCheckCircle, FiMapPin, FiTruck, FiArrowRight, FiX, FiClock, FiChevronDown } from "react-icons/fi";
+import { FiPlus, FiMinus, FiTrash2, FiSave, FiUser, FiPhone, FiMail, FiPackage, FiSearch, FiCheckCircle, FiMapPin, FiTruck, FiArrowRight, FiArrowLeft, FiX, FiClock, FiChevronDown, FiCreditCard } from "react-icons/fi";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import api from "../../api";
 import { resolveMediaUrl } from "../../utils/media";
@@ -633,7 +633,7 @@ const CreateOrder = () => {
                     </div>
                     {step === 2 && (
                         <button type="button" onClick={() => setStep(1)} className="create-order-back">
-                            <FiArrowRight size={14} /> Edit items
+                            <FiArrowLeft size={14} /> Edit items
                         </button>
                     )}
                 </div>
@@ -1027,7 +1027,7 @@ const CreateOrder = () => {
                         </div>
                     ) : (
                         /* Step 2: Customer Details */
-                        <div className="create-order-customer-panel space-y-5 rounded-2xl border border-orange-100 bg-white p-4 shadow-sm sm:p-6 animate-in slide-in-from-right-4 duration-500">
+                        <div className="create-order-customer-panel space-y-4 rounded-2xl border border-[#e0e8e2] bg-white p-4 shadow-sm sm:p-5 animate-in slide-in-from-right-4 duration-500">
 
                             {createdOrderId && (
                                 <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
@@ -1039,11 +1039,19 @@ const CreateOrder = () => {
                                 </div>
                             )}
 
-                            {/* User Selection */}
-                            <div className="space-y-4 rounded-2xl border border-orange-100 bg-gradient-to-r from-orange-50/80 to-white p-4 sm:p-5">
+                            {/* Customer Type Selection */}
+                            <div className="create-order-form-card space-y-4 rounded-2xl border border-[#eedfce] bg-gradient-to-r from-[#fff8f1] via-[#fffcf8] to-white p-4 sm:p-5">
                                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                                    <label className="text-xs font-black uppercase tracking-wider text-slate-700">Address Details</label>
-                                    <div className="grid grid-cols-2 gap-2 sm:flex">
+                                    <div className="flex items-center gap-3">
+                                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ab440d]/10 text-[#ab440d]">
+                                            <FiUser size={17} />
+                                        </span>
+                                        <div>
+                                            <h3 className="text-sm font-bold text-[#2b2118]">Customer Type</h3>
+                                            <p className="text-xs text-[#7c6f63]">Choose a walk-in guest or pick a registered customer account.</p>
+                                        </div>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-1 rounded-xl border border-[#e6d7c7] bg-[#f7efe6] p-1 sm:inline-flex">
                                         <button
                                             type="button"
                                             onClick={() => {
@@ -1053,30 +1061,30 @@ const CreateOrder = () => {
                                                 }));
                                                 setUserSearchTerm("");
                                             }}
-                                            className={`rounded-xl border px-3 py-2 text-[10px] font-black uppercase tracking-wide transition-all ${isGuest ? "border-primary bg-primary text-white shadow-sm shadow-orange-200" : "border-slate-200 bg-white text-slate-500 hover:border-orange-200 hover:text-primary-dark"}`}
+                                            className={`rounded-lg px-3.5 py-2 text-[11px] font-bold tracking-wide transition-all ${isGuest ? "bg-gradient-to-r from-[#c45318] to-[#ab440d] text-white shadow-sm shadow-orange-900/20" : "text-[#6d5c4e] hover:bg-white/70 hover:text-[#3f2a1d]"}`}
                                         >Guest Customer</button>
                                         <button
                                             type="button"
                                             onClick={() => setIsGuest(false)}
-                                            className={`rounded-xl border px-3 py-2 text-[10px] font-black uppercase tracking-wide transition-all ${!isGuest ? "border-primary bg-primary text-white shadow-sm shadow-orange-200" : "border-slate-200 bg-white text-slate-500 hover:border-orange-200 hover:text-primary-dark"}`}
+                                            className={`rounded-lg px-3.5 py-2 text-[11px] font-bold tracking-wide transition-all ${!isGuest ? "bg-gradient-to-r from-[#c45318] to-[#ab440d] text-white shadow-sm shadow-orange-900/20" : "text-[#6d5c4e] hover:bg-white/70 hover:text-[#3f2a1d]"}`}
                                         >Registered Customer</button>
                                     </div>
                                 </div>
 
                                 {!isGuest && (
-                                    <div className="relative mt-4">
-                                        <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
-                                            <FiSearch className="text-gray-400" />
+                                    <div className="relative">
+                                        <div className="pointer-events-none absolute inset-y-0 left-4 flex items-center">
+                                            <FiSearch className="text-[#9b8c7d]" />
                                         </div>
                                         <input
                                             type="text"
                                             placeholder="Search registered users by name, email or phone..."
                                             value={userSearchTerm}
                                             onChange={(e) => setUserSearchTerm(e.target.value)}
-                                            className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-12 pr-4 text-sm font-medium text-slate-700 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-orange-400 focus:ring-4 focus:ring-orange-100/70"
+                                            className="w-full rounded-xl border border-[#d7ded7] bg-white py-2.5 pl-11 pr-4 text-sm font-medium text-[#2b2118] shadow-sm outline-none transition placeholder:text-[#9ea7a0] focus:border-[#267568] focus:ring-4 focus:ring-teal-700/10"
                                         />
                                         {userSearchTerm && filteredUsers.length > 0 && (
-                                            <div className="absolute z-10 w-full mt-2 bg-white border border-gray-100 rounded-2xl shadow-xl max-h-60 overflow-y-auto">
+                                            <div className="absolute z-20 mt-2 max-h-60 w-full overflow-y-auto rounded-2xl border border-[#e3dfd8] bg-white shadow-xl">
                                                 {filteredUsers.map(user => (
                                                     <button
                                                         key={user.id}
@@ -1097,114 +1105,159 @@ const CreateOrder = () => {
                                 )}
                             </div>
 
-                            <div className="space-y-4 rounded-2xl border border-slate-100 bg-slate-50/70 p-4 sm:p-5">
-                                <h3 className="text-xs font-black uppercase tracking-wider text-slate-700">Customer Details</h3>
+                            {/* Contact Details */}
+                            <div className="create-order-form-card space-y-4 rounded-2xl border border-[#e3e9e4] bg-[#fbfcfa] p-4 sm:p-5">
+                                <div className="flex items-center gap-3">
+                                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#267568]/10 text-[#267568]">
+                                        <FiUser size={16} />
+                                    </span>
+                                    <h3 className="text-xs font-extrabold uppercase tracking-[0.12em] text-[#2c3f36]">Customer Details</h3>
+                                </div>
                                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                                <div className="space-y-2">
-                                    <label className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-slate-500">
-                                        <FiUser className="text-primary" /> Customer Name *
-                                    </label>
-                                    <input
-                                        type="text"
-                                        placeholder="Full name"
-                                        value={formData.customer_name}
-                                        onChange={(e) => setFormData(p => ({ ...p, customer_name: e.target.value }))}
-                                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-orange-400 focus:ring-4 focus:ring-orange-100/70"
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-slate-500">
-                                        <FiUser className="text-primary" /> Phone Number *
-                                    </label>
-                                    <input
-                                        type="text"
-                                        placeholder="Contact number"
-                                        value={formData.customer_phone}
-                                        onChange={(e) => setFormData(p => ({ ...p, customer_phone: e.target.value }))}
-                                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-orange-400 focus:ring-4 focus:ring-orange-100/70"
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-slate-500">
-                                        <FiUser className="text-primary" /> Email Address
-                                    </label>
-                                    <input
-                                        type="email"
-                                        placeholder="Optional email"
-                                        value={formData.customer_email}
-                                        onChange={(e) => setFormData(p => ({ ...p, customer_email: e.target.value }))}
-                                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-orange-400 focus:ring-4 focus:ring-orange-100/70"
-                                    />
+                                    <div className="space-y-1.5">
+                                        <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#5e6e65]">
+                                            <FiUser size={13} className="text-[#ab440d]" /> Customer Name <span className="text-[#ab440d]">*</span>
+                                        </label>
+                                        <input
+                                            type="text"
+                                            placeholder="Full name"
+                                            value={formData.customer_name}
+                                            onChange={(e) => setFormData(p => ({ ...p, customer_name: e.target.value }))}
+                                            className="w-full rounded-xl border border-[#d7ded7] bg-white px-3.5 py-2.5 text-sm font-medium text-[#2b2118] shadow-sm outline-none transition placeholder:text-[#9ea7a0]"
+                                        />
+                                    </div>
+                                    <div className="space-y-1.5">
+                                        <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#5e6e65]">
+                                            <FiPhone size={13} className="text-[#ab440d]" /> Phone Number <span className="text-[#ab440d]">*</span>
+                                        </label>
+                                        <input
+                                            type="text"
+                                            placeholder="Contact number"
+                                            value={formData.customer_phone}
+                                            onChange={(e) => setFormData(p => ({ ...p, customer_phone: e.target.value }))}
+                                            className="w-full rounded-xl border border-[#d7ded7] bg-white px-3.5 py-2.5 text-sm font-medium text-[#2b2118] shadow-sm outline-none transition placeholder:text-[#9ea7a0]"
+                                        />
+                                    </div>
+                                    <div className="space-y-1.5">
+                                        <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#5e6e65]">
+                                            <FiMail size={13} className="text-[#ab440d]" /> Email Address
+                                        </label>
+                                        <input
+                                            type="email"
+                                            placeholder="Optional email"
+                                            value={formData.customer_email}
+                                            onChange={(e) => setFormData(p => ({ ...p, customer_email: e.target.value }))}
+                                            className="w-full rounded-xl border border-[#d7ded7] bg-white px-3.5 py-2.5 text-sm font-medium text-[#2b2118] shadow-sm outline-none transition placeholder:text-[#9ea7a0]"
+                                        />
+                                    </div>
                                 </div>
                             </div>
-                            </div>
-                            {/* Order Time Selection */}
 
-                            <div className="space-y-4 rounded-2xl border border-slate-100 bg-slate-50/70 p-4 sm:p-5">
-                                <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-slate-700">
-                                    <FiMapPin className="text-primary" />
-                                    Shipping Details
-                                    <span className="text-primary">*</span>
-                                </h3>
+                            {/* Shipping Details */}
+                            <div className="create-order-form-card space-y-4 rounded-2xl border border-[#e3e9e4] bg-[#fbfcfa] p-4 sm:p-5">
+                                <div className="flex items-center gap-3">
+                                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#267568]/10 text-[#267568]">
+                                        <FiMapPin size={16} />
+                                    </span>
+                                    <h3 className="text-xs font-extrabold uppercase tracking-[0.12em] text-[#2c3f36]">
+                                        Shipping Details <span className="text-[#ab440d]">*</span>
+                                    </h3>
+                                </div>
 
-                                <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                                    <div className="lg:col-span-3">
+                                <div className="space-y-4">
+                                    <div className="space-y-1.5">
+                                        <label className="text-[11px] font-bold text-[#5e6e65]">
+                                            Street Address <span className="text-[#ab440d]">*</span>
+                                        </label>
                                         <input
                                             type="text"
                                             placeholder="Street Address / Area / Landmark"
                                             value={formData.street_address}
                                             onChange={(e) => setFormData(p => ({ ...p, street_address: e.target.value }))}
-                                            className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-orange-400 focus:ring-4 focus:ring-orange-100/70"
+                                            className="w-full rounded-xl border border-[#d7ded7] bg-white px-3.5 py-2.5 text-sm font-medium text-[#2b2118] shadow-sm outline-none transition placeholder:text-[#9ea7a0]"
                                         />
                                     </div>
-                                    <input
-                                        type="text"
-                                        placeholder="City"
-                                        value={formData.city}
-                                        onChange={(e) => setFormData(p => ({ ...p, city: e.target.value }))}
-                                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-orange-400 focus:ring-4 focus:ring-orange-100/70"
-                                    />
-                                    <input
-                                        type="text"
-                                        placeholder="District"
-                                        value={formData.district}
-                                        onChange={(e) => setFormData(p => ({ ...p, district: e.target.value }))}
-                                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-orange-400 focus:ring-4 focus:ring-orange-100/70"
-                                    />
-                                    <MachDropdown
-                                        value={formData.state || "Select a state or union territory"}
-                                        onChange={(value) => setFormData((previous) => ({ ...previous, state: value }))}
-                                        ariaLabel="State"
-                                        options={INDIAN_STATE_OPTIONS}
-                                    />
-                                    <input
-                                        type="text"
-                                        placeholder="Zip Code"
-                                        value={formData.zip_code}
-                                        onChange={(e) => setFormData(p => ({ ...p, zip_code: e.target.value }))}
-                                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-orange-400 focus:ring-4 focus:ring-orange-100/70"
-                                    />
-                                    <input
-                                        type="text"
-                                        placeholder="Country"
-                                        value={formData.country}
-                                        onChange={(e) => setFormData(p => ({ ...p, country: e.target.value }))}
-                                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-orange-400 focus:ring-4 focus:ring-orange-100/70"
-                                    />
+
+                                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+                                        <div className="space-y-1.5">
+                                            <label className="text-[11px] font-bold text-[#5e6e65]">
+                                                City <span className="text-[#ab440d]">*</span>
+                                            </label>
+                                            <input
+                                                type="text"
+                                                placeholder="City"
+                                                value={formData.city}
+                                                onChange={(e) => setFormData(p => ({ ...p, city: e.target.value }))}
+                                                className="w-full rounded-xl border border-[#d7ded7] bg-white px-3.5 py-2.5 text-sm font-medium text-[#2b2118] shadow-sm outline-none transition placeholder:text-[#9ea7a0]"
+                                            />
+                                        </div>
+                                        <div className="space-y-1.5">
+                                            <label className="text-[11px] font-bold text-[#5e6e65]">District</label>
+                                            <input
+                                                type="text"
+                                                placeholder="District"
+                                                value={formData.district}
+                                                onChange={(e) => setFormData(p => ({ ...p, district: e.target.value }))}
+                                                className="w-full rounded-xl border border-[#d7ded7] bg-white px-3.5 py-2.5 text-sm font-medium text-[#2b2118] shadow-sm outline-none transition placeholder:text-[#9ea7a0]"
+                                            />
+                                        </div>
+                                        <div className="space-y-1.5">
+                                            <label className="text-[11px] font-bold text-[#5e6e65]">
+                                                State / UT <span className="text-[#ab440d]">*</span>
+                                            </label>
+                                            <MachDropdown
+                                                value={formData.state || "Select a state or union territory"}
+                                                onChange={(value) => setFormData((previous) => ({ ...previous, state: value }))}
+                                                ariaLabel="State"
+                                                options={INDIAN_STATE_OPTIONS}
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                        <div className="space-y-1.5">
+                                            <label className="text-[11px] font-bold text-[#5e6e65]">
+                                                Zip Code <span className="text-[#ab440d]">*</span>
+                                            </label>
+                                            <input
+                                                type="text"
+                                                placeholder="Postal / PIN code"
+                                                value={formData.zip_code}
+                                                onChange={(e) => setFormData(p => ({ ...p, zip_code: e.target.value }))}
+                                                className="w-full rounded-xl border border-[#d7ded7] bg-white px-3.5 py-2.5 text-sm font-medium text-[#2b2118] shadow-sm outline-none transition placeholder:text-[#9ea7a0]"
+                                            />
+                                        </div>
+                                        <div className="space-y-1.5">
+                                            <label className="text-[11px] font-bold text-[#5e6e65]">Country</label>
+                                            <input
+                                                type="text"
+                                                placeholder="Country"
+                                                value={formData.country}
+                                                onChange={(e) => setFormData(p => ({ ...p, country: e.target.value }))}
+                                                className="w-full rounded-xl border border-[#d7ded7] bg-white px-3.5 py-2.5 text-sm font-medium text-[#2b2118] shadow-sm outline-none transition placeholder:text-[#9ea7a0]"
+                                            />
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div className="space-y-4 rounded-2xl border border-orange-100 bg-gradient-to-r from-orange-50/70 to-white p-4 sm:p-5">
-                                <label className="text-xs font-black uppercase tracking-wider text-slate-700">Payment & Order Type</label>
+                            {/* Payment & Order Type */}
+                            <div className="create-order-form-card space-y-4 rounded-2xl border border-[#eedfce] bg-gradient-to-r from-[#fff8f1] via-[#fffcf8] to-white p-4 sm:p-5">
+                                <div className="flex items-center gap-3">
+                                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#ab440d]/10 text-[#ab440d]">
+                                        <FiCreditCard size={16} />
+                                    </span>
+                                    <h3 className="text-xs font-extrabold uppercase tracking-[0.12em] text-[#2c3f36]">Payment &amp; Order Type</h3>
+                                </div>
                                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                                    <div className="space-y-2">
-                                        <label className="text-[11px] font-black uppercase tracking-wider text-slate-500">Order Type</label>
-                                        <div className="w-full rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm font-bold text-primary-dark">
-                                            {orderComposition === "Select items" ? "Select items to set order type" : `${orderComposition} Order`}
+                                    <div className="space-y-1.5">
+                                        <label className="text-[11px] font-bold text-[#5e6e65]">Order Type</label>
+                                        <div className="flex h-[46px] w-full items-center rounded-xl border border-[#ecc9aa] bg-[#fff4e8] px-3.5 text-sm font-bold text-[#8a3609]">
+                                            {orderComposition === "Select items" ? "Select items to set type" : `${orderComposition} Order`}
                                         </div>
                                     </div>
-                                    <div className="space-y-2">
-                                        <label className="text-[11px] font-black uppercase tracking-wider text-slate-500">Payment Type</label>
+                                    <div className="space-y-1.5">
+                                        <label className="text-[11px] font-bold text-[#5e6e65]">Payment Type</label>
                                         <MachDropdown
                                             value={formData.payment_method}
                                             onChange={(value) => setFormData(p => ({ ...p, payment_method: value }))}
@@ -1216,8 +1269,8 @@ const CreateOrder = () => {
                                             ]}
                                         />
                                     </div>
-                                    <div className="space-y-2">
-                                        <label className="text-[11px] font-black uppercase tracking-wider text-slate-500">Order Status</label>
+                                    <div className="space-y-1.5">
+                                        <label className="text-[11px] font-bold text-[#5e6e65]">Order Status</label>
                                         <MachDropdown
                                             value={formData.status}
                                             onChange={(value) => setFormData(p => ({ ...p, status: value }))}
@@ -1240,26 +1293,32 @@ const CreateOrder = () => {
 
                 {/* Sidebar Summary */}
                 <div className="create-order-summary-column min-h-0 overflow-y-auto lg:col-start-3 lg:row-start-1 lg:overflow-y-auto">
-                    <div className="create-order-summary sticky top-0 flex h-full min-h-0 flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-secondary-dark to-secondary-light p-5 text-white shadow-xl shadow-stone-900/15 sm:p-6">
-                        <div className="min-h-0 flex-1 overflow-y-auto">
-                            <div className="mb-6 flex items-center justify-between gap-3">
-                                <h3 className="text-xl font-bold">Order Summary</h3>
-                                <div className="flex gap-2 text-sm font-bold opacity-60">
-                                    <span>Total Items</span>
-                                    <span>{formData.items.length}</span>
+                    <div className="create-order-summary sticky top-0 flex h-full min-h-0 flex-col overflow-hidden rounded-2xl p-5 text-white shadow-xl sm:p-5">
+                        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto">
+                            {/* Summary Header */}
+                            <div className="create-order-summary-head flex items-center justify-between gap-3 border-b border-white/12 pb-4">
+                                <div>
+                                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#e8be98]">Checkout</p>
+                                    <h3 className="mt-0.5 text-lg font-extrabold tracking-tight text-[#fffaf0]">Order Summary</h3>
+                                </div>
+                                <div className="create-order-summary-count inline-flex items-center gap-1.5 rounded-full border border-[#f0c79e]/28 bg-white/[0.08] px-3 py-1 text-[11px] font-bold text-[#ffe2c4]">
+                                    <span>Items</span>
+                                    <span className="rounded-full bg-[#d46922]/55 px-1.5 py-0.5 text-[10px] font-black leading-none text-white">
+                                        {formData.items.length}
+                                    </span>
                                 </div>
                             </div>
 
-                            <div className="space-y-4 border-b border-white/10 pb-6 mb-6">
-
+                            {/* Items List */}
+                            <div className="space-y-3">
                                 {formData.items.length > 0 ? (
-                                    <div className="max-h-64 space-y-3 overflow-y-auto pr-1">
+                                    <div className="max-h-60 space-y-2.5 overflow-y-auto pr-0.5">
                                         {formData.items.map((item, index) => (
                                             <div
                                                 key={`${item.product_id}-${item.variant_color}-${item.variant_size}-${index}`}
-                                                className="flex items-center gap-3 border-b border-white/10 pb-3 last:border-0"
+                                                className="flex items-center gap-3 rounded-xl border border-white/[0.09] bg-white/[0.05] p-2.5"
                                             >
-                                                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-white/10">
+                                                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-white/12 bg-white/[0.08]">
                                                     {item.image ? (
                                                         <img
                                                             src={resolveImageUrl(item.image)}
@@ -1268,108 +1327,124 @@ const CreateOrder = () => {
                                                             onError={(event) => { event.currentTarget.style.display = "none"; }}
                                                         />
                                                     ) : (
-                                                        <div className="flex h-full items-center justify-center text-white/50">
+                                                        <div className="flex h-full items-center justify-center text-[#d8c4b0]">
                                                             <FiPackage size={18} />
                                                         </div>
                                                     )}
                                                 </div>
                                                 <div className="min-w-0 flex-1">
-                                                    <p className="truncate text-sm font-bold text-white">{item.name}</p>
-                                                    <p className="mt-1 truncate text-xs text-white/60">
-                                                        {item.variant_color} · {item.variant_size}
+                                                    <p className="truncate text-[13px] font-bold text-[#fffaf0]">{item.name}</p>
+                                                    <p className="mt-0.5 truncate text-[11px] text-white/60">
+                                                        {item.variant_color || "Standard"}{item.variant_size ? ` · ${item.variant_size}` : ""}
                                                     </p>
                                                     <div className="mt-2 flex items-center justify-between gap-2">
-                                                        <div className="flex items-center gap-2">
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => handleQuantityChange(index, item.quantity - 1)}
-                                                                disabled={item.quantity <= 1}
-                                                                aria-label={`Decrease ${item.name} quantity`}
-                                                                className="rounded-md border border-white/15 p-1 text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
-                                                            >
-                                                                <FiMinus size={12} />
-                                                            </button>
-                                                            <span className="min-w-4 text-center text-xs font-bold">{item.quantity}</span>
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => handleQuantityChange(index, item.quantity + 1)}
-                                                                aria-label={`Increase ${item.name} quantity`}
-                                                                className="rounded-md border border-white/15 p-1 text-white transition hover:bg-white/10"
-                                                            >
-                                                                <FiPlus size={12} />
-                                                            </button>
+                                                        <div className="flex items-center gap-1.5">
+                                                            <div className="inline-flex items-center gap-1 rounded-lg border border-white/14 bg-black/20 p-0.5">
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => handleQuantityChange(index, item.quantity - 1)}
+                                                                    disabled={item.quantity <= 1}
+                                                                    aria-label={`Decrease ${item.name} quantity`}
+                                                                    className="flex h-6 w-6 items-center justify-center rounded-md text-white transition hover:bg-white/12 disabled:cursor-not-allowed disabled:opacity-35"
+                                                                >
+                                                                    <FiMinus size={11} />
+                                                                </button>
+                                                                <span className="min-w-[18px] text-center text-xs font-bold tabular-nums">{item.quantity}</span>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => handleQuantityChange(index, item.quantity + 1)}
+                                                                    aria-label={`Increase ${item.name} quantity`}
+                                                                    className="flex h-6 w-6 items-center justify-center rounded-md text-white transition hover:bg-white/12"
+                                                                >
+                                                                    <FiPlus size={11} />
+                                                                </button>
+                                                            </div>
                                                             <button
                                                                 type="button"
                                                                 onClick={() => handleRemoveItem(index)}
                                                                 aria-label={`Remove ${item.name} from order`}
-                                                                className="rounded-md p-1 text-red-200 transition hover:bg-red-400/20 hover:text-white"
+                                                                className="rounded-md p-1.5 text-rose-200/80 transition hover:bg-rose-500/20 hover:text-rose-100"
                                                             >
-                                                                <FiTrash2 size={14} />
+                                                                <FiTrash2 size={13} />
                                                             </button>
                                                         </div>
-                                                        <span className="shrink-0 text-xs font-bold">{formatCurrency(item.total, { compact: false })}</span>
+                                                        <span className="shrink-0 text-[13px] font-extrabold tabular-nums text-[#ffe3c2]">
+                                                            {formatCurrency(item.total, { compact: false })}
+                                                        </span>
                                                     </div>
                                                 </div>
                                             </div>
                                         ))}
                                     </div>
                                 ) : (
-                                    <p className="text-xs font-semibold text-white/50">No products added yet.</p>
-                                )}
-                                {gstSettingsError ? (
-                                    <div className="flex items-start justify-between gap-3 rounded-lg border border-red-300/30 bg-red-500/10 p-3 text-xs text-red-100">
-                                        <p role="alert">GST settings could not be loaded: {gstSettingsError}</p>
-                                        <button type="button" onClick={() => {
-                                            setGstSettingsError("");
-                                            setGstSettingsReloadKey((key) => key + 1);
-                                        }} className="shrink-0 font-bold underline">
-                                            Retry
-                                        </button>
+                                    <div className="rounded-xl border border-dashed border-white/15 bg-white/[0.03] px-4 py-6 text-center">
+                                        <FiPackage size={22} className="mx-auto mb-2 text-white/35" />
+                                        <p className="text-xs font-semibold text-white/55">No products added yet.</p>
                                     </div>
-                                ) : !gstSettings ? (
-                                    <p className="text-xs font-semibold text-white/60">Loading GST settings...</p>
-                                ) : null}
-                                <div className="flex justify-between text-sm opacity-60 font-bold">
-                                    <span>Subtotal</span>
-                                    <span>{formatCurrency(orderTotals.subtotal, { compact: false })}</span>
+                                )}
+                            </div>
+
+                            {gstSettingsError ? (
+                                <div className="flex items-start justify-between gap-3 rounded-xl border border-red-300/30 bg-red-500/12 p-3 text-xs text-red-100">
+                                    <p role="alert">GST settings could not be loaded: {gstSettingsError}</p>
+                                    <button type="button" onClick={() => {
+                                        setGstSettingsError("");
+                                        setGstSettingsReloadKey((key) => key + 1);
+                                    }} className="shrink-0 font-bold underline">
+                                        Retry
+                                    </button>
                                 </div>
+                            ) : !gstSettings ? (
+                                <p className="text-xs font-semibold text-white/60">Loading GST settings...</p>
+                            ) : null}
+
+                            {/* Pricing Breakdown Card */}
+                            <div className="create-order-totals-box space-y-4 rounded-2xl border border-white/10 bg-black/22 p-4">
+                                <div className="flex items-center justify-between text-sm">
+                                    <span className="font-semibold text-white/70">Subtotal</span>
+                                    <span className="font-bold tabular-nums text-[#fffaf0]">
+                                        {formatCurrency(orderTotals.subtotal, { compact: false })}
+                                    </span>
+                                </div>
+
                                 {gstAvailable && (
-                                    <fieldset className="space-y-2">
-                                        <legend className="text-sm font-bold text-white/75">GST for this order</legend>
+                                    <fieldset className="space-y-2 border-t border-white/10 pt-3">
+                                        <legend className="text-xs font-bold uppercase tracking-wider text-white/65">GST for this order</legend>
                                         <div className="grid grid-cols-2 gap-2">
-                                            <label className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold transition ${includeGst ? "border-orange-300 bg-orange-400/15 text-white" : "border-white/15 bg-white/5 text-white/65"}`}>
+                                            <label className={`flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-2 text-xs font-bold transition ${includeGst ? "border-[#ebb482]/60 bg-[#d46922]/22 text-white" : "border-white/12 bg-white/[0.04] text-white/65"}`}>
                                                 <input
                                                     type="radio"
                                                     name="order-gst-inclusion"
                                                     value="include"
                                                     checked={includeGst}
                                                     onChange={() => setOrderGstIncluded(true)}
-                                                    className="accent-orange-400"
+                                                    className="accent-[#e07d34]"
                                                 />
                                                 Include GST
                                             </label>
-                                            <label className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold transition ${!includeGst ? "border-orange-300 bg-orange-400/15 text-white" : "border-white/15 bg-white/5 text-white/65"}`}>
+                                            <label className={`flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-2 text-xs font-bold transition ${!includeGst ? "border-[#ebb482]/60 bg-[#d46922]/22 text-white" : "border-white/12 bg-white/[0.04] text-white/65"}`}>
                                                 <input
                                                     type="radio"
                                                     name="order-gst-inclusion"
                                                     value="exclude"
                                                     checked={!includeGst}
                                                     onChange={() => setOrderGstIncluded(false)}
-                                                    className="accent-orange-400"
+                                                    className="accent-[#e07d34]"
                                                 />
                                                 Exclude GST
                                             </label>
                                         </div>
                                         {!includeGst && (
-                                            <p className="text-xs font-semibold text-white/60">GST will not be charged or counted in GST report totals.</p>
+                                            <p className="text-[11px] font-medium text-white/55">GST will not be charged or counted in GST report totals.</p>
                                         )}
                                     </fieldset>
                                 )}
+
                                 {gstEnabled && (
-                                    <div className="space-y-2">
+                                    <div className="space-y-2 border-t border-white/10 pt-3">
                                         <div className="flex items-center justify-between gap-3 text-sm font-bold">
                                             <label htmlFor="order-gst-rate" className="text-white/75">GST rate</label>
-                                            <div className="flex items-center gap-1">
+                                            <div className="create-order-unit-input">
                                                 <input
                                                     id="order-gst-rate"
                                                     type="number"
@@ -1378,32 +1453,32 @@ const CreateOrder = () => {
                                                     step="0.01"
                                                     value={formData.gst_rate}
                                                     onChange={(event) => updatePricing({ gst_rate: event.target.value })}
-                                                    className="w-20 rounded-lg border border-white/15 bg-white/10 px-2 py-1.5 text-right text-sm font-bold text-white outline-none focus:border-orange-300 focus:ring-2 focus:ring-orange-100/20"
                                                     aria-label="GST rate percentage"
                                                 />
-                                                <span className="text-white/75">%</span>
+                                                <span>%</span>
                                             </div>
                                         </div>
-                                        <div className="flex justify-between text-xs font-semibold text-white/60">
+                                        <div className="flex justify-between text-xs font-medium text-white/60">
                                             <span>GST on subtotal (before discount)</span>
-                                            <span>{formatCurrency(orderTotals.gst_amount, { compact: false })}</span>
+                                            <span className="tabular-nums">{formatCurrency(orderTotals.gst_amount, { compact: false })}</span>
                                         </div>
                                     </div>
                                 )}
-                                <div className="space-y-2">
-                                    <div className="flex items-center justify-between gap-3 text-sm font-bold">
+
+                                <div className="space-y-2.5 border-t border-white/10 pt-3">
+                                    <div className="flex items-center justify-between gap-2 text-sm font-bold">
                                         <label htmlFor="order-discount-value" className="text-white/75">Discount</label>
                                         <div className="flex items-center gap-2">
                                             <select
                                                 value={formData.discount_type}
                                                 onChange={(event) => updatePricing({ discount_type: event.target.value })}
-                                                className="rounded-lg border border-white/15 bg-white/10 px-2 py-1.5 text-xs font-bold text-white outline-none focus:border-orange-300 focus:ring-2 focus:ring-orange-100/20"
+                                                className="create-order-discount-select appearance-none"
                                                 aria-label="Discount type"
                                             >
-                                                <option className="text-slate-800" value="percentage">Percent</option>
-                                                <option className="text-slate-800" value="fixed">Fixed ₹</option>
+                                                <option value="percentage">Percent</option>
+                                                <option value="fixed">Fixed ₹</option>
                                             </select>
-                                            <div className="flex items-center rounded-lg border border-white/15 bg-white/10">
+                                            <div className="create-order-unit-input">
                                                 <input
                                                     id="order-discount-value"
                                                     type="number"
@@ -1412,66 +1487,75 @@ const CreateOrder = () => {
                                                     step="0.01"
                                                     value={formData.discount_value}
                                                     onChange={(event) => updatePricing({ discount_value: event.target.value })}
-                                                    className="w-16 bg-transparent px-2 py-1.5 text-right text-sm font-bold text-white outline-none"
                                                     aria-label={formData.discount_type === "percentage" ? "Discount percentage" : "Discount amount"}
                                                 />
-                                                <span className="pr-2 text-xs font-bold text-white/70">
-                                                    {formData.discount_type === "percentage" ? "%" : "₹"}
-                                                </span>
+                                                <span>{formData.discount_type === "percentage" ? "%" : "₹"}</span>
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="flex justify-between text-xs font-semibold text-white/60">
+                                    <div className="flex justify-between text-xs font-medium text-white/60">
                                         <span>Discount applied</span>
-                                        <span>-{formatCurrency(orderTotals.discount_amount, { compact: false })}</span>
+                                        <span className="tabular-nums text-emerald-300">-{formatCurrency(orderTotals.discount_amount, { compact: false })}</span>
                                     </div>
                                 </div>
-                                {pricingError && (
-                                    <p role="alert" className="text-xs font-semibold text-amber-200">{pricingError}</p>
-                                )}
-                            </div>
 
-                            <div className="mb-6 flex items-center justify-between gap-3">
-                                <p className="text-[10px] font-black uppercase tracking-widest text-orange-200">Grand Total</p>
-                                <h2 className="text-xl font-black italic sm:text-2xl">{formatCurrency(orderTotals.total_amount, { compact: false })}</h2>
+                                {pricingError && (
+                                    <p role="alert" className="rounded-lg border border-amber-300/30 bg-amber-500/15 px-3 py-2 text-xs font-semibold text-amber-200">{pricingError}</p>
+                                )}
+
+                                <div className="flex items-center justify-between gap-3 border-t border-white/14 pt-3.5">
+                                    <div>
+                                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#ebb990]">Grand Total</p>
+                                        <p className="mt-0.5 text-[11px] text-white/50">Payable amount</p>
+                                    </div>
+                                    <h2 className="text-2xl font-black tabular-nums tracking-tight text-[#fffaf0]">
+                                        {formatCurrency(orderTotals.total_amount, { compact: false })}
+                                    </h2>
+                                </div>
                             </div>
                         </div>
 
-                        {step === 1 ? (
-                            <button
-                                onClick={() => {
-                                    if (!gstSettings) return toast.error(gstSettingsError || "GST settings are still loading.");
-                                    if (formData.items.length === 0) return toast.error("Please add products first");
-                                    if (pricingError) return toast.error(pricingError);
-                                    setStep(2);
-                                }}
-                                className="w-full flex items-center justify-center gap-3 bg-gradient-to-r from-primary to-primary-dark hover:from-secondary-light hover:to-secondary-dark text-white py-4 rounded-xl text-md font-black transition-all active:scale-95 shadow-md shadow-orange-900/20 group"
-                            >
-                                <span>Next Details</span>
-                                <FiArrowRight className="group-hover:translate-x-1 transition-transform" />
-                            </button>
-                        ) : (
-                            <div className="space-y-3">
+                        <div className="mt-4 shrink-0 space-y-2.5 border-t border-white/10 pt-4">
+                            {step === 1 ? (
                                 <button
-                                    onClick={handleSubmit}
-                                    disabled={loading || Boolean(createdOrderId) || !gstSettings}
-                                    className="w-full flex items-center justify-center gap-3 bg-gradient-to-r from-primary to-primary-dark hover:from-secondary-light hover:to-secondary-dark text-white py-4 rounded-xl text-lg font-black transition-all active:scale-95 shadow-md shadow-orange-900/20 disabled:cursor-not-allowed disabled:opacity-60"
+                                    type="button"
+                                    onClick={() => {
+                                        if (!gstSettings) return toast.error(gstSettingsError || "GST settings are still loading.");
+                                        if (formData.items.length === 0) return toast.error("Please add products first");
+                                        if (pricingError) return toast.error(pricingError);
+                                        setStep(2);
+                                    }}
+                                    className="create-order-btn-primary group flex w-full items-center justify-center gap-2.5 rounded-xl py-3.5 text-sm font-extrabold text-white transition-all active:scale-[0.99]"
                                 >
-                                    {loading ? <div className="w-6 h-6 border-2 border-t-white rounded-full animate-spin"></div> : (
-                                        <>
-                                            <FiCheckCircle />
-                                            <span>Create Shop Order</span>
-                                        </>
-                                    )}
+                                    <span>Next Details</span>
+                                    <FiArrowRight className="transition-transform group-hover:translate-x-1" />
                                 </button>
-                                <button
-                                    onClick={() => setStep(1)}
-                                    className="w-full text-center py-2 text-xs font-black text-white/30 hover:text-white transition-colors"
-                                >
-                                    Go Back to Edit Items
-                                </button>
-                            </div>
-                        )}
+                            ) : (
+                                <>
+                                    <button
+                                        type="button"
+                                        onClick={handleSubmit}
+                                        disabled={loading || Boolean(createdOrderId) || !gstSettings}
+                                        className="create-order-btn-primary flex w-full items-center justify-center gap-2.5 rounded-xl py-3.5 text-sm font-extrabold text-white transition-all active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                                    >
+                                        {loading ? <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" /> : (
+                                            <>
+                                                <FiCheckCircle size={17} />
+                                                <span>Create Shop Order</span>
+                                            </>
+                                        )}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setStep(1)}
+                                        className="create-order-btn-secondary flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold text-white/85 transition-all"
+                                    >
+                                        <FiArrowLeft size={14} />
+                                        <span>Go Back to Edit Items</span>
+                                    </button>
+                                </>
+                            )}
+                        </div>
                     </div>
 
 
