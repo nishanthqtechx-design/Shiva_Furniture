@@ -16,6 +16,7 @@ import {
   Truck,
 } from "lucide-react";
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { resolveMediaUrl } from "../../utils/media";
 import {
   storeAddress,
@@ -214,6 +215,9 @@ function FaqAccordion() {
 
 /* ─── Main Component ─────────────────────────────────────── */
 export default function Contact() {
+  const [searchParams] = useSearchParams();
+  const subscribedEmail = searchParams.get("email") || "";
+
   return (
     <>
       <PageHeader title="Contact Us" />
@@ -380,10 +384,12 @@ export default function Contact() {
                       Email Address <span className="text-red-600">*</span>
                     </label>
                     <input
+                      key={subscribedEmail}
                       id="contact-email"
                       name="email"
                       type="email"
                       autoComplete="email"
+                      defaultValue={subscribedEmail}
                       placeholder="Enter your email"
                       required
                       className="h-10 w-full rounded-lg border border-[#e7d8c8] bg-white px-3 text-xs outline-none transition placeholder:text-[#9a8979] focus:border-[#ab440d] focus:ring-2 focus:ring-[#ab440d]/15"
