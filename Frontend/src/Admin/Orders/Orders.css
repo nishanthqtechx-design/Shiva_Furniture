@@ -170,7 +170,7 @@
 
 .orders-table-shell {
   animation: orders-rise-in 560ms 240ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
-  border-color: #e7e2d8;
+  border: 0;
   box-shadow: 0 12px 28px rgba(49, 37, 25, 0.08);
 }
 
@@ -242,7 +242,8 @@
 }
 
 .orders-table tbody tr:not(:last-child) {
-  border-color: #f0ede7;
+  border: 0;
+  border-bottom: 0;
 }
 
 .orders-table tbody tr:nth-child(even) {

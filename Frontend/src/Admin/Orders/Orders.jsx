@@ -559,7 +559,7 @@ const Orders = ({ statusFilter = "All" }) => {
                 <col style={{ width: "13%" }} />
               </colgroup>
               <thead>
-                <tr className="orders-table-heading bg-gradient-to-r from-secondary-dark to-secondary-light border-b border-secondary-dark">
+                <tr className="orders-table-heading bg-gradient-to-r from-secondary-dark to-secondary-light">
                   <th scope="col" className="px-4 py-4 text-left text-[10px] font-bold uppercase tracking-wider text-[#f1d2bf]">Order ID</th>
                   <th scope="col" className="px-4 py-4 text-left text-[10px] font-bold uppercase tracking-wider text-[#f1d2bf]">Customer</th>
                   <th scope="col" className="px-4 py-4 text-left text-[10px] font-bold uppercase tracking-wider text-[#f1d2bf]">Amount</th>
@@ -593,7 +593,7 @@ const Orders = ({ statusFilter = "All" }) => {
                     const customerPhone = order.customer_phone || "+91 98765 43210";
 
                     return (
-                      <tr key={order.id} className="orders-table-row border-b transition-colors group">
+                      <tr key={order.id} className="orders-table-row transition-colors group">
                         <td className="px-4 py-4 text-[13px] font-black text-[#4318FF]">
                           <span className="orders-id-chip">{formatOrderId(order)}</span>
                         </td>
@@ -669,7 +669,7 @@ const Orders = ({ statusFilter = "All" }) => {
             </table>
           </div>
 
-          <div className="orders-pagination px-6 py-4 border-t flex flex-wrap items-center justify-between gap-4">
+          <div className="orders-pagination px-6 py-4 flex flex-wrap items-center justify-between gap-4">
             <p className="orders-pagination-summary text-[13px] font-bold">
               Showing {filteredOrders.length === 0 ? 0 : indexOfFirstItem + 1} to {Math.min(indexOfLastItem, filteredOrders.length)} of {filteredOrders.length} orders
             </p>

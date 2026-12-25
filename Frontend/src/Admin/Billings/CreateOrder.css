@@ -11,15 +11,15 @@
 
 .create-order-stepper {
   display: flex;
-  min-height: 76px;
+  min-height: 74px;
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  border: 1px solid #dce8e1;
-  border-radius: 17px;
-  background: linear-gradient(110deg, #fff, #f8fcf8 66%, #fff8eb);
-  padding: 12px 17px;
-  box-shadow: 0 7px 18px rgba(38,86,71,.06);
+  border: 1px solid #dce6e0;
+  border-radius: 16px;
+  background: linear-gradient(110deg, #fff, #f9fcf9 64%, #fff8ee);
+  padding: 12px 20px;
+  box-shadow: 0 6px 18px rgba(38, 86, 71, 0.055);
 }
 
 .create-order-stepper-copy {
@@ -30,51 +30,52 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #388267;
-  font-size: 8px;
-  font-weight: 900;
-  letter-spacing: .13em;
+  color: #267568;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
 }
 
 .create-order-stepper-copy h1 {
-  margin: 2px 0 0;
-  color: #293f34;
-  font-size: 17px;
+  margin: 3px 0 0;
+  color: #24362d;
+  font-size: 19px;
   font-weight: 900;
-  letter-spacing: -.03em;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
 }
 
 .create-order-stepper-copy p {
   margin: 2px 0 0;
-  color: #7d8b82;
-  font-size: 8px;
+  color: #6b7870;
+  font-size: 12px;
 }
 
 .create-order-steps {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 9px;
+  gap: 12px;
 }
 
 .create-order-steps > div {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 9px;
   color: #98a49d;
 }
 
 .create-order-steps > div > span {
   display: grid;
-  width: 29px;
-  height: 29px;
-  flex: 0 0 29px;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
   place-items: center;
   border: 1px solid #dce7df;
-  border-radius: 9px;
+  border-radius: 10px;
   background: #f5f8f6;
-  color: #809188;
-  font-size: 8px;
+  color: #7c8d84;
+  font-size: 11px;
   font-weight: 900;
 }
 
@@ -85,61 +86,59 @@
 }
 
 .create-order-steps > div > div small {
-  color: #99a59d;
-  font-size: 7px;
-  font-weight: 850;
-  letter-spacing: .08em;
+  color: #8c9891;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
 }
 
 .create-order-steps > div > div strong {
-  margin-top: 2px;
-  color: #74847a;
-  font-size: 9px;
-  font-weight: 800;
+  margin-top: 1px;
+  color: #6a7a71;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .create-order-steps > div.is-current > span,
 .create-order-steps > div.is-complete > span {
-  border-color: #b7ddc6;
-  background: linear-gradient(145deg, #2bb483, #13815e);
+  border-color: #a4d4bc;
+  background: linear-gradient(145deg, #259e78, #147156);
   color: #fff;
-  box-shadow: 0 4px 10px rgba(27,136,94,.17);
+  box-shadow: 0 4px 12px rgba(20, 113, 86, 0.22);
 }
 
 .create-order-steps > div.is-current > div strong,
 .create-order-steps > div.is-complete > div strong {
-  color: #287954;
+  color: #1c624b;
 }
 
 .create-order-steps > i {
-  width: 34px;
-  height: 1px;
-  background: linear-gradient(90deg, #a9d8bd, #e1e9e3);
+  width: 32px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #98cfb5, #dfe8e2);
 }
 
 .create-order-back {
   display: inline-flex;
-  min-height: 31px;
+  min-height: 36px;
   align-items: center;
-  gap: 5px;
-  border: 1px solid #dce8e1;
-  border-radius: 9px;
+  gap: 6px;
+  margin-left: 6px;
+  border: 1px solid #cfe0d6;
+  border-radius: 10px;
   background: #fff;
-  padding: 0 9px;
-  color: #567365;
-  font-size: 8px;
-  font-weight: 850;
+  padding: 0 13px;
+  color: #266b56;
+  font-size: 12px;
+  font-weight: 700;
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
-.create-order-back svg {
-  transform: rotate(180deg);
-}
-
 .create-order-back:hover {
-  border-color: #a7d2ba;
-  background: #eff8f2;
-  color: #28775e;
+  border-color: #82be9f;
+  background: #eff8f3;
+  color: #18513f;
 }
 
 .create-order-layout {
@@ -216,8 +215,21 @@
 
 .create-order-catalog {
   padding-right: 1px;
-  scrollbar-color: #bfd9c9 transparent;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.create-order-catalog::-webkit-scrollbar,
+.create-order-layout::-webkit-scrollbar,
+.create-order-summary-column::-webkit-scrollbar,
+.create-order-summary::-webkit-scrollbar,
+.create-order-summary > div:first-child::-webkit-scrollbar,
+.create-order-summary > div:first-child > div:first-child::-webkit-scrollbar,
+.create-order-categories::-webkit-scrollbar,
+.create-order-categories nav::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .create-order-product-panel,
@@ -343,80 +355,129 @@
 }
 
 .create-order-summary-column {
-  scrollbar-color: #a5876c transparent;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .create-order-summary {
-  border: 1px solid rgba(255,255,255,.14);
-  border-radius: 19px;
+  border: 1px solid rgba(240, 199, 160, 0.16);
+  border-radius: 18px;
   background:
-    radial-gradient(ellipse at 92% 0%, rgba(171, 68, 13,.2), transparent 32%),
-    linear-gradient(155deg, #2d1d14 0%, #492b19 57%, #57351f 100%);
-  box-shadow: 0 15px 32px rgba(51,34,21,.19);
+    radial-gradient(ellipse 85% 36% at 92% 4%, rgba(210, 105, 32, 0.24), transparent 58%),
+    radial-gradient(ellipse 75% 40% at 8% 92%, rgba(25, 117, 103, 0.22), transparent 62%),
+    linear-gradient(168deg, #251912 0%, #2f1f15 44%, #182723 100%);
+  box-shadow: 0 18px 36px rgba(24, 18, 13, 0.22);
 }
 
-.create-order-summary > div:first-child {
-  scrollbar-color: rgba(171, 68, 13,.5) transparent;
-  scrollbar-width: thin;
+.create-order-summary-head {
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
-.create-order-summary > div:first-child > div:first-child {
-  border-bottom: 1px solid rgba(255,255,255,.13);
-  padding-bottom: 14px;
-}
-
-.create-order-summary > div:first-child > div:first-child h3 {
-  color: #fffaf0;
-  font-size: 17px;
-  font-weight: 900;
-  letter-spacing: -.02em;
-}
-
-.create-order-summary > div:first-child > div:first-child > div {
-  border: 1px solid rgba(255,255,255,.14);
-  border-radius: 999px;
-  background: rgba(255,255,255,.09);
-  padding: 5px 9px;
-  color: #f3d9b3;
-  font-size: 8px;
-  opacity: 1;
-}
-
-.create-order-summary fieldset label {
+/* Override AdminPanel.css global white input/select styling (specificity 0,4,1 / focus 0,5,1) inside dark summary panel */
+.admin-content .create-order-page .create-order-summary .create-order-totals-box select.create-order-discount-select:not([multiple]) {
+  min-height: 36px;
+  min-width: 96px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 10px;
-}
-
-.create-order-summary input:not([type="radio"]),
-.create-order-summary select {
-  border-color: #e3c9a6;
-  background: #fffaf0;
-  color: #49351f;
-}
-
-.create-order-summary input:not([type="radio"]):focus,
-.create-order-summary select:focus {
-  outline: 0;
-  box-shadow: 0 0 0 3px rgba(171, 68, 13,.23);
-}
-
-.create-order-summary > div:first-child > div:last-child {
-  border-top: 1px solid rgba(255,255,255,.14);
-  padding-top: 16px;
-}
-
-.create-order-summary > div:last-child button {
-  min-height: 48px;
-  border: 1px solid #ab440d;
-  border-radius: 12px;
-  background: linear-gradient(115deg, #ab440d, #ab440d);
-  box-shadow: 0 7px 16px rgba(15,9,4,.22);
+  background-color: rgba(255, 255, 255, 0.1);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='m5 7.5 5 5 5-5' stroke='%23f5c89e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.65rem center;
+  background-size: 0.9rem;
+  padding: 0 2rem 0 0.75rem;
+  color: #fffaf0;
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
+  box-shadow: none;
+  cursor: pointer;
 }
 
-.create-order-summary > div:last-child button:hover:not(:disabled) {
-  filter: brightness(1.06);
+.admin-content .create-order-page .create-order-summary .create-order-totals-box select.create-order-discount-select:not([multiple]):hover {
+  border-color: rgba(242, 196, 153, 0.45);
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+.admin-content .create-order-page .create-order-summary .create-order-totals-box select.create-order-discount-select:not([multiple]):focus {
+  border-color: #f0ad75;
+  box-shadow: 0 0 0 3px rgba(240, 173, 117, 0.22);
+}
+
+.admin-content .create-order-page .create-order-summary .create-order-totals-box select.create-order-discount-select option {
+  background-color: #1f2825;
+  color: #fffaf0;
+}
+
+.create-order-unit-input {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.create-order-unit-input:focus-within {
+  border-color: #f0ad75;
+  box-shadow: 0 0 0 3px rgba(240, 173, 117, 0.22);
+}
+
+.admin-content .create-order-page .create-order-summary .create-order-totals-box .create-order-unit-input input:not([type="checkbox"]) {
+  width: 66px;
+  height: 34px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0 6px 0 10px;
+  color: #fffaf0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  text-align: right;
+  box-shadow: none;
+  outline: 0;
+}
+
+.admin-content .create-order-page .create-order-summary .create-order-totals-box .create-order-unit-input input:not([type="checkbox"]):focus {
+  border: 0;
+  box-shadow: none;
+}
+
+.create-order-unit-input > span {
+  display: inline-flex;
+  height: 34px;
+  min-width: 28px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f3c89f;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.create-order-btn-primary {
+  border: 1px solid rgba(255, 210, 168, 0.28);
+  background: linear-gradient(125deg, #d46922 0%, #ab440d 100%);
+  box-shadow: 0 10px 22px rgba(171, 68, 13, 0.36);
+}
+
+.create-order-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 12px 26px rgba(171, 68, 13, 0.46);
+}
+
+.create-order-btn-secondary {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.create-order-btn-secondary:hover {
+  border-color: rgba(242, 196, 153, 0.45);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fffaf0;
 }
 
 .create-order-page :is(button, input, select):focus-visible {
@@ -516,7 +577,7 @@
   }
 
   .create-order-steps > div > div strong {
-    font-size: 8px;
+    font-size: 11px;
   }
 
   .create-order-back {
