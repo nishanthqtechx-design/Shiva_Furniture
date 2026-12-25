@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   Check,
   ChevronDown,
@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import api from "../../api";
-import { resolveMediaUrl } from "../../utils/media";
 import PageContainer from "../CommenComponents/PageContainer";
 import ProductCard, { ProductListCard } from "./ProductCard";
 import { categoryIsVisible } from "../../utils/categories";
@@ -35,21 +34,6 @@ const COLORS = [
   ["Grey", "#929292"],
   ["Beige", "#e9d8bd"],
 ];
-
-function getProductImage(product) {
-  let images = product?.images;
-  if (typeof images === "string") {
-    try {
-      images = JSON.parse(images);
-    } catch {
-      images = [images];
-    }
-  }
-  const imageIndex = Number(product?.main_image_index) || 0;
-  return resolveMediaUrl(
-    (Array.isArray(images) ? images[imageIndex] || images[0] : "") || product?.image || "",
-  );
-}
 
 function FilterSection({ title, children }) {
   const [isOpen, setIsOpen] = useState(true);
@@ -197,8 +181,6 @@ const Shop = () => {
     };
   }, [availability, category, color, currentPage, maxPrice, material, minRating, onSale, productsPerPage, reloadKey, searchTerm, sort]);
 
-  const heroImage = useMemo(() => getProductImage(products[0]), [products]);
-
   const updateParams = (updates, resetPage = true) => {
     const nextParams = new URLSearchParams(searchParams);
     Object.entries(updates).forEach(([key, value]) => {
@@ -293,7 +275,7 @@ const Shop = () => {
         <div
           aria-hidden="true"
           className="shop-page-hero-photo"
-          style={{ backgroundImage: `url("${heroImage || "/images/pageheader1.png"}")` }}
+          style={{ backgroundImage: 'url("/images/pageheader.png")' }}
         />
         <PageContainer className="shop-page-hero-content">
           <nav aria-label="Breadcrumb" className="shop-breadcrumbs">
