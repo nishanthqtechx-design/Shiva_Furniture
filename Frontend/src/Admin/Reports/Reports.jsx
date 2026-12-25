@@ -764,12 +764,12 @@ function Reports() {
                             <button type="button" onClick={() => setSourceModal("")} className="rounded-lg p-2 text-gray-400 transition-colors hover:bg-orange-50 hover:text-primary-dark"><FiX /></button>
                         </div>
                         {sourceModal === "supplier" && <div className="grid gap-3 sm:grid-cols-2">
-                            <FormField label="Supplier name" required value={form.name} onChange={(value) => setForm({ ...form, name: value })} />
-                            <FormField label="Phone" required value={form.phone} onChange={(value) => setForm({ ...form, phone: value })} />
-                            <FormField label="Email" type="email" value={form.email} onChange={(value) => setForm({ ...form, email: value })} />
-                            <FormField label="GSTIN" value={form.gstin} onChange={(value) => setForm({ ...form, gstin: value })} />
-                            <FormField label="Contact person" value={form.contact_person} onChange={(value) => setForm({ ...form, contact_person: value })} />
-                            <FormField label="Address" value={form.address} onChange={(value) => setForm({ ...form, address: value })} />
+                            <FormField label="Supplier name" required value={form.name} onChange={(value) => setForm({ ...form, name: value })} placeholder="e.g., ABC Furniture Supplies" />
+                            <FormField label="Phone" required value={form.phone} onChange={(value) => setForm({ ...form, phone: value })} placeholder="e.g., 9876543210" />
+                            <FormField label="Email" type="email" value={form.email} onChange={(value) => setForm({ ...form, email: value })} placeholder="e.g., supplier@example.com" />
+                            <FormField label="GSTIN" value={form.gstin} onChange={(value) => setForm({ ...form, gstin: value })} placeholder="e.g., 29ABCDE1234F1Z5" />
+                            <FormField label="Contact person" value={form.contact_person} onChange={(value) => setForm({ ...form, contact_person: value })} placeholder="e.g., Ravi Kumar" />
+                            <FormField label="Address" value={form.address} onChange={(value) => setForm({ ...form, address: value })} placeholder="Enter supplier address" />
                         </div>}
                         {(sourceModal === "purchase" || sourceModal === "opening") && <div className="space-y-4">
                             <div className="grid gap-3 sm:grid-cols-2">
@@ -778,7 +778,7 @@ function Reports() {
                                     <option value="">Select supplier</option>
                                     {(options.suppliers || []).map((supplier) => <option key={supplier.id} value={supplier.id}>{supplier.name}</option>)}
                                 </SelectField>}
-                                <FormField label={sourceModal === "opening" ? "Opening stock note" : "Supplier bill number"} value={form.supplier_bill_number} onChange={(value) => setForm({ ...form, supplier_bill_number: value })} />
+                                <FormField label={sourceModal === "opening" ? "Opening stock note" : "Supplier bill number"} value={form.supplier_bill_number} onChange={(value) => setForm({ ...form, supplier_bill_number: value })} placeholder={sourceModal === "opening" ? "e.g., Opening stock as of 1 Apr 2025" : "e.g., INV-2025-001"} />
                                 {sourceModal === "purchase" && <SelectField label="Payment method" value={form.payment_method || "Credit"} onChange={(value) => setForm({ ...form, payment_method: value })}>
                                     {PAYMENT_METHODS.map((method) => <option key={method}>{method}</option>)}
                                 </SelectField>}
@@ -786,7 +786,7 @@ function Reports() {
                                     ...form,
                                     amount_paid: value,
                                     payment_method: Number(value) > 0 && form.payment_method === "Credit" ? "Cash" : form.payment_method,
-                                })} />}
+                                })} placeholder="e.g., 5000" />}
                             </div>
                             {sourceModal === "opening" && <p className="rounded-xl border border-amber-100 bg-amber-50 p-3 text-xs text-amber-900">This records opening-stock quantity and FIFO unit cost for valuation. It does not increase current stock again.</p>}
                             <div className="space-y-3">
@@ -795,22 +795,22 @@ function Reports() {
                                         <option value="">Select product</option>
                                         {(options.products || []).map((product) => <option key={product.id} value={product.id}>{product.name}</option>)}
                                     </SelectField>
-                                    <FormField label="Quantity" type="number" min="1" step="1" required value={line.quantity} onChange={(value) => setPurchaseLines((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, quantity: value } : item))} />
-                                    <FormField label="Unit cost" type="number" min="0" step="0.01" required value={line.unit_cost} onChange={(value) => setPurchaseLines((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, unit_cost: value } : item))} />
-                                    <FormField label="GST rate %" type="number" min="0" max="100" step="0.01" value={line.gst_rate} onChange={(value) => setPurchaseLines((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, gst_rate: value } : item))} />
+                                    <FormField label="Quantity" type="number" min="1" step="1" required value={line.quantity} onChange={(value) => setPurchaseLines((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, quantity: value } : item))} placeholder="e.g., 1" />
+                                    <FormField label="Unit cost" type="number" min="0" step="0.01" required value={line.unit_cost} onChange={(value) => setPurchaseLines((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, unit_cost: value } : item))} placeholder="e.g., 2500" />
+                                    <FormField label="GST rate %" type="number" min="0" max="100" step="0.01" value={line.gst_rate} onChange={(value) => setPurchaseLines((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, gst_rate: value } : item))} placeholder="e.g., 18" />
                                 </div>)}
                                 <button type="button" onClick={() => setPurchaseLines((current) => [...current, { product_id: "", quantity: "1", unit_cost: "", gst_rate: "0" }])} className="text-sm font-bold text-primary-dark transition-colors hover:text-secondary-dark"><FiPlus className="mr-1 inline" /> Add item</button>
                             </div>
                         </div>}
                         {sourceModal === "expense" && <div className="grid gap-3 sm:grid-cols-2">
                             <FormField label="Date" type="date" required value={form.expense_date} onChange={(value) => setForm({ ...form, expense_date: value })} />
-                            <FormField label="Category" required value={form.category} onChange={(value) => setForm({ ...form, category: value })} />
-                            <FormField label="Description" required value={form.description} onChange={(value) => setForm({ ...form, description: value })} />
-                            <FormField label="Amount" type="number" min="0.01" step="0.01" required value={form.amount} onChange={(value) => setForm({ ...form, amount: value })} />
+                            <FormField label="Category" required value={form.category} onChange={(value) => setForm({ ...form, category: value })} placeholder="e.g., Rent" />
+                            <FormField label="Description" required value={form.description} onChange={(value) => setForm({ ...form, description: value })} placeholder="e.g., Monthly showroom rent" />
+                            <FormField label="Amount" type="number" min="0.01" step="0.01" required value={form.amount} onChange={(value) => setForm({ ...form, amount: value })} placeholder="e.g., 15000" />
                             <SelectField label="Payment method" value={form.payment_method || "Cash"} onChange={(value) => setForm({ ...form, payment_method: value })}>
                                 {PAYMENT_METHODS.map((method) => <option key={method}>{method}</option>)}
                             </SelectField>
-                            <FormField label="Reference number" value={form.reference_number} onChange={(value) => setForm({ ...form, reference_number: value })} />
+                            <FormField label="Reference number" value={form.reference_number} onChange={(value) => setForm({ ...form, reference_number: value })} placeholder="e.g., TXN-12345" />
                         </div>}
                         {sourceModal === "payment" && <div className="grid gap-3 sm:grid-cols-2">
                             <SelectField label="Purchase" required value={form.purchase_id || ""} onChange={(value) => setForm({ ...form, purchase_id: value })}>
@@ -820,11 +820,11 @@ function Reports() {
                                 </option>)}
                             </SelectField>
                             <FormField label="Payment date" type="date" required value={form.paid_at} onChange={(value) => setForm({ ...form, paid_at: value })} />
-                            <FormField label="Amount" type="number" min="0.01" step="0.01" required value={form.amount} onChange={(value) => setForm({ ...form, amount: value })} />
+                            <FormField label="Amount" type="number" min="0.01" step="0.01" required value={form.amount} onChange={(value) => setForm({ ...form, amount: value })} placeholder="e.g., 5000" />
                             <SelectField label="Payment method" value={form.payment_method || "Cash"} onChange={(value) => setForm({ ...form, payment_method: value })}>
                                 {PAYMENT_METHODS.filter((method) => method !== "Credit").map((method) => <option key={method}>{method}</option>)}
                             </SelectField>
-                            <FormField label="Reference number" value={form.reference_number} onChange={(value) => setForm({ ...form, reference_number: value })} />
+                            <FormField label="Reference number" value={form.reference_number} onChange={(value) => setForm({ ...form, reference_number: value })} placeholder="e.g., TXN-12345" />
                         </div>}
                         {sourceModal === "return" && <div className="grid gap-3 sm:grid-cols-2">
                             <SelectField label="Purchase item" required value={form.purchase_item_id || ""} onChange={(value) => setForm({ ...form, purchase_item_id: value })}>
@@ -833,9 +833,9 @@ function Reports() {
                                     {item.purchase_number} · {item.product_name} · remaining {item.remaining_quantity}
                                 </option>)}
                             </SelectField>
-                            <FormField label="Quantity" type="number" required min="1" step="1" value={form.quantity || "1"} onChange={(value) => setForm({ ...form, quantity: value })} />
+                            <FormField label="Quantity" type="number" required min="1" step="1" value={form.quantity || "1"} onChange={(value) => setForm({ ...form, quantity: value })} placeholder="e.g., 1" />
                             <FormField label="Return date" type="date" required value={form.return_date} onChange={(value) => setForm({ ...form, return_date: value })} />
-                            <FormField label="Reason" required value={form.reason} onChange={(value) => setForm({ ...form, reason: value })} />
+                            <FormField label="Reason" required value={form.reason} onChange={(value) => setForm({ ...form, reason: value })} placeholder="e.g., Damaged item" />
                         </div>}
                         <div className="mt-6 flex justify-end gap-2 border-t border-gray-100 pt-4">
                             <button type="button" onClick={() => setSourceModal("")} className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-bold text-slate-600 transition-all hover:border-gray-300 hover:bg-gray-50">Cancel</button>
