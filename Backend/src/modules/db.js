@@ -1715,6 +1715,7 @@ async function initializeDatabase(pool) {
       id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
       base_delivery_charge DECIMAL(12,2) NOT NULL DEFAULT 0,
       free_delivery_minimum DECIMAL(12,2) NOT NULL DEFAULT 50000,
+      free_delivery_distance_km DECIMAL(8,2) NOT NULL DEFAULT 0,
       per_km_charge DECIMAL(12,2) NOT NULL DEFAULT 25,
       max_delivery_distance DECIMAL(8,2) NOT NULL DEFAULT 15,
       delivery_area VARCHAR(32) NOT NULL DEFAULT 'Local',
@@ -1726,6 +1727,16 @@ async function initializeDatabase(pool) {
       updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
+  const [storeDeliverySettingColumns] = await pool.execute(
+    `SELECT COLUMN_NAME
+     FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'store_delivery_settings'`,
+  );
+  if (!storeDeliverySettingColumns.some((column) => column.COLUMN_NAME === "free_delivery_distance_km")) {
+    await pool.query(
+      "ALTER TABLE store_delivery_settings ADD COLUMN free_delivery_distance_km DECIMAL(8,2) NOT NULL DEFAULT 0 AFTER free_delivery_minimum",
+    );
+  }
   await pool.query(`
     CREATE TABLE IF NOT EXISTS code_settings (
       id TINYINT UNSIGNED NOT NULL PRIMARY KEY,

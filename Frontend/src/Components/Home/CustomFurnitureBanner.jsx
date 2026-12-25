@@ -1,18 +1,18 @@
-import { ArrowRight, BadgeCheck, ChevronRight, Gem, House, Layers, Palette, Pencil, Ruler } from "lucide-react";
+import { Armchair, ArrowRight, BadgeCheck, ChevronRight, House, PackageCheck, Phone, ShoppingBag } from "lucide-react";
 import { Link } from "react-router-dom";
 import PageContainer from "../CommenComponents/PageContainer";
 import "./CustomFurnitureBanner.css";
 
-const customizationOptions = [
-  { label: "Choose Size", Icon: Ruler },
-  { label: "Select Material", Icon: Layers },
-  { label: "Pick a Color", Icon: Palette },
+const furnitureLinks = [
+  { label: "Browse Furniture", Icon: Armchair, to: "/shop" },
+  { label: "Shop by Room", Icon: House, to: "/shop?room=living-room" },
+  { label: "Contact Us", Icon: Phone, to: "/contactus" },
 ];
 
 const benefits = [
-  { label: "Custom Design", Icon: Gem },
-  { label: "Premium Quality", Icon: BadgeCheck },
-  { label: "Perfect Fit", Icon: House },
+  { label: "Quality Craftsmanship", Icon: BadgeCheck },
+  { label: "Comfort & Style", Icon: Armchair },
+  { label: "Reliable Delivery", Icon: PackageCheck },
 ];
 
 export default function CustomFurnitureBanner() {
@@ -32,31 +32,33 @@ export default function CustomFurnitureBanner() {
           <div className="custom-furniture-copy">
             <p className="custom-furniture-eyebrow">
               <span aria-hidden="true" />
-              Your Idea, Our Craft
+              Comfort, Style & Quality
               <span aria-hidden="true" />
             </p>
             <h2 id="custom-furniture-title">
-              Custom <span>Furniture</span>
+              Furniture for <span>Every Home</span>
             </h2>
             <p className="custom-furniture-description">
-              Design. Personalize. Make it yours.
+              Thoughtfully selected furniture for every room.
             </p>
             <Link to="/contactus" className="custom-furniture-cta">
-              <Pencil size={20} aria-hidden="true" />
-              Explore Customization
+              <ShoppingBag size={20} aria-hidden="true" />
+              Explore Furniture
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
           </div>
 
           <div className="custom-furniture-details">
             <div className="custom-furniture-options">
-              <h3>Personalize Your Furniture</h3>
+              <h3>Explore Our Furniture</h3>
               <ul>
-                {customizationOptions.map(({ label, Icon }) => (
+                {furnitureLinks.map(({ label, Icon, to }) => (
                   <li key={label}>
-                    <Icon size={20} aria-hidden="true" />
-                    <span>{label}</span>
-                    <ChevronRight size={17} aria-hidden="true" />
+                    <Link to={to}>
+                      <Icon size={20} aria-hidden="true" />
+                      <span>{label}</span>
+                      <ChevronRight size={17} aria-hidden="true" />
+                    </Link>
                   </li>
                 ))}
               </ul>

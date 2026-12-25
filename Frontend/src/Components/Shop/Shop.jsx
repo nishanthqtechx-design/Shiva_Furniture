@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   Check,
   ChevronDown,
@@ -14,7 +14,6 @@ import {
 import { Link, useSearchParams } from "react-router-dom";
 import api from "../../api";
 import { resolveMediaUrl } from "../../utils/media";
-import { createRequestCacheKey, getCachedRequest, peekCachedRequest } from "../../utils/requestCache";
 import PageContainer from "../CommenComponents/PageContainer";
 import ProductCard, { ProductListCard } from "./ProductCard";
 import { categoryIsVisible } from "../../utils/categories";
@@ -37,21 +36,6 @@ const COLORS = [
   ["Grey", "#929292"],
   ["Beige", "#e9d8bd"],
 ];
-
-function getProductImage(product) {
-  let images = product?.images;
-  if (typeof images === "string") {
-    try {
-      images = JSON.parse(images);
-    } catch {
-      images = [images];
-    }
-  }
-  const imageIndex = Number(product?.main_image_index) || 0;
-  return resolveMediaUrl(
-    (Array.isArray(images) ? images[imageIndex] || images[0] : "") || product?.image || "",
-  );
-}
 
 function FilterSection({ title, children }) {
   const [isOpen, setIsOpen] = useState(true);
@@ -221,7 +205,7 @@ const Shop = () => {
     return () => {
       active = false;
     };
-  }, [productCacheKey, productParams, reloadKey]);
+  }, [availability, category, color, currentPage, maxPrice, material, minRating, onSale, productsPerPage, reloadKey, searchTerm, sort]);
 
   const heroImage = useMemo(() => getProductImage(products[0]), [products]);
 
@@ -240,16 +224,23 @@ const Shop = () => {
     updateParams({});
   };
 
-  const handleSearch = (event) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const nextSearch = String(formData.get("search") || "").trim();
+  const updateSearchParams = (nextSearch) => {
     const nextParams = new URLSearchParams(searchParams);
     nextParams.delete("room");
     nextParams.delete("page");
     if (nextSearch) nextParams.set("search", nextSearch);
     else nextParams.delete("search");
     setSearchParams(nextParams);
+  };
+
+  const handleSearch = (event) => {
+    event.preventDefault();
+    const nextSearch = searchTerm.trim();
+    updateSearchParams(nextSearch);
+  };
+
+  const handleSearchChange = (event) => {
+    updateSearchParams(event.target.value);
   };
 
   const goToPage = (page) => {
@@ -308,15 +299,8 @@ const Shop = () => {
         <div
           aria-hidden="true"
           className="shop-page-hero-photo"
-        >
-          <img
-            src={heroImage || "/images/pageheader1.png"}
-            alt=""
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-          />
-        </div>
+          style={{ backgroundImage: `url("${heroImage || "/images/pageheader1.png"}")` }}
+        />
         <PageContainer className="shop-page-hero-content">
           <nav aria-label="Breadcrumb" className="shop-breadcrumbs">
             <Link to="/">Home</Link>
@@ -496,10 +480,10 @@ const Shop = () => {
               <form onSubmit={handleSearch} className="shop-search-form flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-[#dccfc1] bg-white p-1.5 shadow-sm sm:max-w-[560px]">
                 <Search size={18} className="ml-2 shrink-0 text-[#4c392a]" />
                 <input
-                  key={searchTerm}
                   type="search"
                   name="search"
-                  defaultValue={searchTerm}
+                  value={searchTerm}
+                  onChange={handleSearchChange}
                   placeholder="Search furniture, e.g., sofa, bed, dining..."
                   aria-label="Search furniture"
                   className="min-w-0 flex-1 bg-transparent px-1 py-2 text-xs text-[#351d0e] outline-none placeholder:text-[#998b7e] sm:text-sm"

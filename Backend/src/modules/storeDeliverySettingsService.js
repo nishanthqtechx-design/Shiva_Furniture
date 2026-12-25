@@ -2,6 +2,7 @@ function normalizeSettings(row) {
   return {
     base_delivery_charge: Number(row.base_delivery_charge),
     free_delivery_minimum: Number(row.free_delivery_minimum),
+    free_delivery_distance_km: Number(row.free_delivery_distance_km ?? 0),
     per_km_charge: Number(row.per_km_charge),
     max_delivery_distance: Number(row.max_delivery_distance),
     delivery_area: row.delivery_area,
@@ -95,8 +96,11 @@ function calculateDeliveryCharge(settings, {
   }
 
   const discountedSubtotal = Math.max(0, roundCurrency(subtotal - discountAmount));
-  const qualifiesForFreeDelivery = settings.free_delivery_minimum > 0 &&
-    discountedSubtotal >= settings.free_delivery_minimum;
+  const qualifiesForFreeDelivery =
+    (settings.free_delivery_minimum > 0 &&
+      discountedSubtotal >= settings.free_delivery_minimum) ||
+    (settings.free_delivery_distance_km > 0 &&
+      distance <= settings.free_delivery_distance_km);
   const standardCharge = qualifiesForFreeDelivery
     ? 0
     : distance * settings.per_km_charge;
@@ -114,7 +118,7 @@ function createStoreDeliverySettingsService(pool) {
     async getSettings() {
       const [rows] = await pool.execute(
         `SELECT base_delivery_charge, free_delivery_minimum, per_km_charge,
-                max_delivery_distance, delivery_area, express_delivery, express_charge,
+                free_delivery_distance_km, max_delivery_distance, delivery_area, express_delivery, express_charge,
                 estimated_delivery, store_latitude, store_longitude
          FROM store_delivery_settings WHERE id = 1`,
       );
@@ -125,13 +129,14 @@ function createStoreDeliverySettingsService(pool) {
     async updateSettings(settings) {
       await pool.execute(
         `INSERT INTO store_delivery_settings
-           (id, base_delivery_charge, free_delivery_minimum, per_km_charge,
-            max_delivery_distance, delivery_area, express_delivery, express_charge,
+           (id, base_delivery_charge, free_delivery_minimum, free_delivery_distance_km,
+            per_km_charge, max_delivery_distance, delivery_area, express_delivery, express_charge,
             estimated_delivery, store_latitude, store_longitude)
-         VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON DUPLICATE KEY UPDATE
            base_delivery_charge = VALUES(base_delivery_charge),
            free_delivery_minimum = VALUES(free_delivery_minimum),
+           free_delivery_distance_km = VALUES(free_delivery_distance_km),
            per_km_charge = VALUES(per_km_charge),
            max_delivery_distance = VALUES(max_delivery_distance),
            delivery_area = VALUES(delivery_area),
@@ -143,6 +148,7 @@ function createStoreDeliverySettingsService(pool) {
         [
           settings.baseDeliveryCharge,
           settings.freeDeliveryMinimum,
+          settings.freeDeliveryDistanceKm,
           settings.perKmCharge,
           settings.maxDeliveryDistance,
           settings.deliveryArea,
@@ -156,6 +162,7 @@ function createStoreDeliverySettingsService(pool) {
       return {
         base_delivery_charge: settings.baseDeliveryCharge,
         free_delivery_minimum: settings.freeDeliveryMinimum,
+        free_delivery_distance_km: settings.freeDeliveryDistanceKm,
         per_km_charge: settings.perKmCharge,
         max_delivery_distance: settings.maxDeliveryDistance,
         delivery_area: settings.deliveryArea,
