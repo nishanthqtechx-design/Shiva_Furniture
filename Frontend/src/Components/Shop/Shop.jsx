@@ -75,7 +75,11 @@ const Shop = () => {
   const availability = searchParams.get("availability") || "";
   const minRating = searchParams.get("minRating") || "";
   const onSale = searchParams.get("onSale") === "true";
-  const maxPrice = Math.min(MAX_PRICE, Math.max(0, Number(searchParams.get("maxPrice")) || MAX_PRICE));
+  const maxPriceParam = searchParams.get("maxPrice");
+  const requestedMaxPrice = maxPriceParam === null ? Number.NaN : Number(maxPriceParam);
+  const maxPrice = Number.isFinite(requestedMaxPrice) && requestedMaxPrice >= 0
+    ? requestedMaxPrice
+    : null;
   const sort = searchParams.get("sort") || "featured";
   const requestedPage = Number(searchParams.get("page"));
   const currentPage = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
@@ -95,7 +99,7 @@ const Shop = () => {
     if (availability) params.availability = availability;
     if (minRating) params.minRating = minRating;
     if (onSale) params.onSale = "true";
-    if (maxPrice < MAX_PRICE) params.maxPrice = maxPrice;
+    if (maxPrice !== null) params.maxPrice = maxPrice;
     return params;
   }, [availability, category, color, currentPage, maxPrice, material, minRating, onSale, productsPerPage, searchTerm, sort]);
   const productCacheKey = createRequestCacheKey("/products", productParams);
@@ -114,8 +118,8 @@ const Shop = () => {
     (productLoadState.key === productCacheKey ? productLoadState.data : undefined);
   const products = productResponse?.products || EMPTY_PRODUCTS;
   const pagination = productResponse?.pagination || { total: 0, totalPages: 1 };
-  const availableMinPrice = Number(productResponse?.priceRange?.min) || 0;
-  const availableMaxPrice = Number(productResponse?.priceRange?.max) || MAX_PRICE;
+  const availableMinPrice = Number(productResponse?.priceRange?.min ?? 0);
+  const availableMaxPrice = Number(productResponse?.priceRange?.max ?? MAX_PRICE);
   const error = productLoadState.key === productCacheKey ? productLoadState.error : "";
   const [categories, setCategories] = useState(cachedCategories || []);
   const [categoryError, setCategoryError] = useState("");
@@ -127,7 +131,9 @@ const Shop = () => {
   const sortDropdownRef = useRef(null);
   const sortMenuRef = useRef(null);
   const sortButtonRef = useRef(null);
-  const priceDraft = priceEdit?.query === searchParams.toString() ? priceEdit.value : maxPrice;
+  const priceDraft = priceEdit?.query === searchParams.toString()
+    ? priceEdit.value
+    : maxPrice ?? availableMaxPrice;
   const selectedSortLabel = SORT_OPTIONS.find((option) => option.value === sort)?.label || "Featured";
 
   useEffect(() => {
@@ -277,7 +283,7 @@ const Shop = () => {
     availability && { label: availability === "in-stock" ? "In stock" : "Out of stock", key: "availability" },
     minRating && { label: `${minRating} stars & up`, key: "minRating" },
     onSale && { label: "On sale", key: "onSale" },
-    maxPrice < MAX_PRICE && { label: `Up to ₹${maxPrice.toLocaleString("en-IN")}`, key: "maxPrice" },
+    maxPrice !== null && { label: `Up to ₹${maxPrice.toLocaleString("en-IN")}`, key: "maxPrice" },
   ].filter(Boolean);
 
   const pageStart = pagination.total ? (currentPage - 1) * productsPerPage + 1 : 0;
@@ -369,10 +375,11 @@ const Shop = () => {
                 <input
                   type="range"
                   min={availableMinPrice}
-                  max={availableMaxPrice}
+                  max={Math.max(availableMinPrice, availableMaxPrice)}
                   step="5000"
                   value={Math.min(availableMaxPrice, Math.max(availableMinPrice, priceDraft))}
                   aria-label="Maximum price"
+                  disabled={!pagination.total || availableMaxPrice <= availableMinPrice}
                   onChange={(event) => setPriceEdit({
                     query: searchParams.toString(),
                     value: Number(event.target.value),

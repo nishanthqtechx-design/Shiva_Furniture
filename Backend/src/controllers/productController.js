@@ -187,7 +187,18 @@ function createProductController(productService) {
       const status = typeof request.query.status === "string" ? request.query.status : "All";
       const category = typeof request.query.category === "string" ? request.query.category.trim() : "";
       const excludeComboProducts = request.query.exclude_combo_products === "true";
-      return response.json(await productService.list({ page, limit, search, status, category, excludeComboProducts }));
+      const minPrice = typeof request.query.minPrice === "string" ? Number(request.query.minPrice) : undefined;
+      const maxPrice = typeof request.query.maxPrice === "string" ? Number(request.query.maxPrice) : undefined;
+      return response.json(await productService.list({
+        page,
+        limit,
+        search,
+        status,
+        category,
+        excludeComboProducts,
+        minPrice: Number.isFinite(minPrice) && minPrice >= 0 ? minPrice : undefined,
+        maxPrice: Number.isFinite(maxPrice) && maxPrice >= 0 ? maxPrice : undefined,
+      }));
     } catch (error) {
       return next(error);
     }
