@@ -177,10 +177,10 @@ const About = () => (
                 Our <span className="text-[#ab440d]">Story</span>
               </h2>
               <span className="mt-3 block h-1 w-12 rounded-full bg-[#ab440d]" />
-              <p className="mt-5 text-sm leading-7 text-[#58483a] sm:text-base">
+              <p className="mt-5 text-justify text-sm leading-7 text-[#58483a] sm:text-base">
                 At Shiva Furniture, we believe great furniture makes every space feel like home. Since 2012, we have been bringing comfort, style, and quality to homes through thoughtfully designed furniture.
               </p>
-              <p className="mt-3 text-sm leading-7 text-[#58483a] sm:text-base">
+              <p className="mt-3 text-justify text-sm leading-7 text-[#58483a] sm:text-base">
                 Since 2012, we have been bringing comfort, style, and quality to homes through thoughtfully designed furniture. lasting durability to create furniture that fits every lifestyle.
               </p>
               <Link to="/shop" className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#ab440d] transition hover:gap-3">
@@ -246,7 +246,7 @@ const About = () => (
                       }`}
                   >
                     <h3 className="text-base font-extrabold text-[#351d0e] sm:text-lg">{title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-[#806d5d]">{description}</p>
+                    <p className="mt-2 text-justify text-sm leading-6 text-[#806d5d]">{description}</p>
                   </div>
                 </article>
               ))}
@@ -269,7 +269,7 @@ const About = () => (
                 Why Choose <span className="text-[#ab440d]">Shiva Furniture's?</span>
               </h2>
               <span className="mt-3 block h-1 w-12 rounded-full bg-[#ab440d]" />
-              <p className="mt-4 max-w-sm text-sm leading-7 text-[#725d4b]">
+              <p className="mt-4 max-w-sm text-justify text-sm leading-7 text-[#725d4b]">
                 A thoughtful mix of comfort, practical design, and helpful service for the spaces you live in.
               </p>
             </div>
@@ -281,7 +281,7 @@ const About = () => (
                     <Icon size={22} />
                   </span>
                   <h3 className="mt-4 text-sm font-bold text-[#351d0e]">{title}</h3>
-                  <p className="mt-1.5 text-xs leading-5 text-[#806d5d]">{description}</p>
+                  <p className="mt-1.5 text-justify text-xs leading-5 text-[#806d5d]">{description}</p>
                 </article>
               ))}
             </div>
@@ -299,7 +299,7 @@ const About = () => (
                 <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">
                   Let’s create your <span className="text-[#ab440d]">dream space.</span>
                 </h2>
-                <p className="mt-2 max-w-md text-sm leading-6 text-white/80">
+                <p className="mt-2 max-w-md text-justify text-sm leading-6 text-white/80">
                   Explore furniture for the moments and people that make a house feel like home.
                 </p>
                 <Link to="/shop" className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#ab440d] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#ab440d]">
