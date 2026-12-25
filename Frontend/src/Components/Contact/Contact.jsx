@@ -15,8 +15,8 @@ import {
   Shield,
   Truck,
 } from "lucide-react";
-import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { resolveMediaUrl } from "../../utils/media";
 import {
   storeAddress,
@@ -216,7 +216,14 @@ function FaqAccordion() {
 /* ─── Main Component ─────────────────────────────────────── */
 export default function Contact() {
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const subscribedEmail = searchParams.get("email") || "";
+
+  useEffect(() => {
+    if (location.hash !== "#contact-form") return;
+    const form = document.getElementById("contact-form");
+    form?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [location.hash]);
 
   return (
     <>
@@ -364,7 +371,7 @@ export default function Contact() {
                 <p className="mt-1 max-w-lg text-xs leading-4 text-[#594333]">
                   Have a question, suggestion or need help? Fill out the form below and our team will get back to you soon.
                 </p>
-                <form onSubmit={handleSubmit} className="mt-4 grid gap-x-4 gap-y-3 sm:grid-cols-2">
+                <form id="contact-form" onSubmit={handleSubmit} className="mt-4 grid gap-x-4 gap-y-3 sm:grid-cols-2">
                   <div>
                     <label htmlFor="contact-name" className="mb-1 block text-xs font-bold">
                       Your Name <span className="text-red-600">*</span>

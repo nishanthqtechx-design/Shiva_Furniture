@@ -84,7 +84,7 @@ const Footer = () => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const email = String(formData.get("email") || "").trim();
-    navigate(`/contactus?email=${encodeURIComponent(email)}`);
+    navigate(`/contactus?email=${encodeURIComponent(email)}#contact-form`);
   };
 
   return (
