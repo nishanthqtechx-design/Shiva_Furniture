@@ -26,7 +26,7 @@ const ScrollNavigator = () => {
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-primary shadow-md transition hover:-translate-y-1 hover:bg-primary hover:text-white"
+            className="flex h-12 w-12 items-center justify-center rounded-full border border-[#ab440d]/25 bg-white text-[#ab440d] shadow-md transition hover:-translate-y-1 hover:border-[#ab440d] hover:bg-[#fff3e3] hover:text-[#7b310b]"
             aria-label="Scroll to top"
             title="Scroll to top"
           >
