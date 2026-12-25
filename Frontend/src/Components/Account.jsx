@@ -673,11 +673,11 @@ function Account() {
                     aria-hidden="true"
                     className="absolute inset-0 h-full w-full object-cover object-center opacity-80"
                   />
-                  <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#35180b]/90 via-[#48220e]/65 to-transparent" />
+                  <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#fff3e3]/45 via-[#fff3e3]/30 to-[#fff3e3]/30" />
                   <div className="relative z-10 max-w-md">
-                    <p className="text-sm font-semibold text-[#ffe2bf]">Welcome Back,</p>
-                    <h2 className="mt-1 text-2xl font-extrabold sm:text-3xl">{displayName} <span aria-hidden="true">👋</span></h2>
-                    <p className="mt-2 text-xs leading-5 text-white/90 sm:text-sm">
+                    <p className="text-sm font-semibold text-[#ab440d]">Welcome Back,</p>
+                    <h2 className="mt-1 text-2xl font-extrabold text-[#351d0e] sm:text-3xl">{displayName} <span aria-hidden="true">👋</span></h2>
+                    <p className="mt-2 text-xs leading-5 text-[#5f4b3b] sm:text-sm">
                       Manage your orders, addresses, and account settings all in one place.
                     </p>
                   </div>
