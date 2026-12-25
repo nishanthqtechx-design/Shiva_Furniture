@@ -3,8 +3,6 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Check,
   CreditCard,
-  Banknote,
-  ChevronDown,
   Headphones,
   Info,
   LoaderCircle,
@@ -19,6 +17,7 @@ import {
   Store,
   Truck,
   UserRound,
+  X,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import api from "../../api";
@@ -40,174 +39,33 @@ const STATE_OPTIONS = [
 ];
 
 function StateCombobox({ value, onChange, disabled, required, labelId }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const [activeIndex, setActiveIndex] = useState(-1);
-  const rootRef = useRef(null);
-  const triggerRef = useRef(null);
-  const searchRef = useRef(null);
-  const optionRefs = useRef([]);
-  const listboxId = "checkout-state-options";
-  const filteredOptions = STATE_OPTIONS.filter((option) =>
-    option.label.toLowerCase().includes(query.trim().toLowerCase()),
-  );
-
-  useEffect(() => {
-    if (!isOpen) return undefined;
-
-    const closeOnOutsideClick = (event) => {
-      if (!rootRef.current?.contains(event.target)) {
-        setIsOpen(false);
-        setQuery("");
-      }
-    };
-    const closeOnEscape = (event) => {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-        setQuery("");
-      }
-    };
-
-    document.addEventListener("mousedown", closeOnOutsideClick);
-    document.addEventListener("keydown", closeOnEscape);
-    searchRef.current?.focus();
-    return () => {
-      document.removeEventListener("mousedown", closeOnOutsideClick);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (isOpen && activeIndex >= 0) {
-      optionRefs.current[activeIndex]?.scrollIntoView({ block: "nearest" });
-    }
-  }, [activeIndex, isOpen]);
-
-  const closeMenu = () => {
-    setIsOpen(false);
-    setQuery("");
-    setActiveIndex(-1);
-  };
-
-  const chooseOption = (option) => {
-    onChange(option.value);
-    closeMenu();
-    triggerRef.current?.focus();
-  };
-
-  const handleSearchKeyDown = (event) => {
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      if (!filteredOptions.length) return;
-      const direction = event.key === "ArrowDown" ? 1 : -1;
-      setActiveIndex((current) => {
-        if (current < 0) return direction > 0 ? 0 : filteredOptions.length - 1;
-        return (current + direction + filteredOptions.length) % filteredOptions.length;
-      });
-    } else if (event.key === "Enter" && filteredOptions.length) {
-      event.preventDefault();
-      chooseOption(filteredOptions[Math.max(activeIndex, 0)]);
-    }
-  };
-
   return (
-    <div ref={rootRef} className="relative mt-1.5">
+    <div className="relative mt-1.5">
       <input type="hidden" name="state" value={value} />
-      <button
-        ref={triggerRef}
-        type="button"
-        role="combobox"
+      <select
+        name="state-select"
         aria-labelledby={labelId}
-        aria-haspopup="listbox"
-        aria-controls={listboxId}
-        aria-expanded={isOpen}
         aria-required={required || undefined}
         aria-invalid={required && !value ? "true" : undefined}
-        aria-disabled={disabled || undefined}
         disabled={disabled}
-        onClick={() => {
-          if (isOpen) {
-            closeMenu();
-          } else {
-            setActiveIndex(Math.max(0, STATE_OPTIONS.findIndex((option) => option.value === value)));
-            setIsOpen(true);
-          }
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            setActiveIndex(Math.max(0, STATE_OPTIONS.findIndex((option) => option.value === value)));
-            setIsOpen(true);
-          }
-        }}
-        className={`${"flex w-full items-center justify-between rounded-lg border bg-white px-3 py-2.5 text-left text-sm font-medium outline-none transition focus:ring-2 focus:ring-[#ab440d]/10"} ${
-          isOpen ? "border-[#ab440d] ring-2 ring-[#ab440d]/10" : "border-[#e5d8ca] hover:border-[#ab440d]/60"
-        } ${disabled ? "cursor-not-allowed opacity-60" : ""}`}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className={`w-full rounded-lg border bg-white px-3 py-2.5 text-sm font-medium outline-none transition focus:ring-2 focus:ring-[#ab440d]/10 ${
+          value ? "text-[#351d0e]" : "text-[#8b735e]"
+        } ${disabled ? "cursor-not-allowed opacity-60" : ""} border-[#e5d8ca] hover:border-[#ab440d]/60 focus:border-[#ab440d]`}
       >
-        <span className={value ? "text-[#351d0e]" : "text-[#8b735e]"}>{value || "Select state / UT"}</span>
-        <ChevronDown size={16} className={`shrink-0 text-[#8b735e] transition-transform ${isOpen ? "rotate-180" : ""}`} />
-      </button>
-      {isOpen && (
-        <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 overflow-hidden rounded-xl border border-[#f0dfd0] bg-white shadow-[0_12px_30px_rgba(62,38,20,0.18)]">
-          <div className="border-b border-[#f1e7de] p-2">
-            <div className="relative">
-              <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#9b806c]" />
-              <input
-                ref={searchRef}
-                type="search"
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  setActiveIndex(0);
-                }}
-                onKeyDown={handleSearchKeyDown}
-                placeholder="Search states and UTs..."
-                aria-label="Search states and union territories"
-                className="w-full rounded-lg border border-[#eadccd] bg-[#fffaf6] py-2 pl-9 pr-3 text-sm text-[#351d0e] outline-none focus:border-[#ab440d]"
-              />
-            </div>
-          </div>
-          <div id={listboxId} role="listbox" aria-labelledby={labelId} className="max-h-56 overflow-y-auto p-1.5">
-            {filteredOptions.length ? ["States", "Union territories"].map((group) => {
-              const optionsInGroup = filteredOptions.filter((option) => option.group === group);
-              if (!optionsInGroup.length) return null;
-              return (
-                <div key={group} role="group" aria-label={group}>
-                  <p aria-hidden="true" className="px-3 pb-1 pt-2 text-[10px] font-black uppercase tracking-wider text-[#a08773]">
-                    {group}
-                  </p>
-                  {optionsInGroup.map((option) => {
-                    const index = filteredOptions.indexOf(option);
-                    const isSelected = option.value === value;
-                    return (
-                      <button
-                        key={option.value}
-                        ref={(element) => { optionRefs.current[index] = element; }}
-                        type="button"
-                        role="option"
-                        aria-selected={isSelected}
-                        onMouseEnter={() => setActiveIndex(index)}
-                        onMouseDown={(event) => event.preventDefault()}
-                        onClick={() => chooseOption(option)}
-                        className={`flex min-h-9 w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition ${
-                          activeIndex === index
-                            ? "bg-[#fff2e8] text-[#ab440d]"
-                            : "text-[#4c3525] hover:bg-[#fff7ef]"
-                        } ${isSelected ? "font-bold" : "font-medium"}`}
-                      >
-                        {option.label}
-                        {isSelected && <Check size={15} className="text-[#ab440d]" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              );
-            }) : (
-              <p className="px-3 py-5 text-center text-xs text-[#8b735e]">No matching state or union territory.</p>
-            )}
-          </div>
-        </div>
-      )}
+        <option value="">Select state / UT</option>
+        <optgroup label="States">
+          {STATE_OPTIONS.filter((option) => option.group === "States").map((option) => (
+            <option key={option.value} value={option.value}>{option.label}</option>
+          ))}
+        </optgroup>
+        <optgroup label="Union territories">
+          {STATE_OPTIONS.filter((option) => option.group === "Union territories").map((option) => (
+            <option key={option.value} value={option.value}>{option.label}</option>
+          ))}
+        </optgroup>
+      </select>
     </div>
   );
 }
@@ -296,6 +154,23 @@ const Checkout = () => {
   const [addressSearch, setAddressSearch] = useState("");
   const [selectedAddressId, setSelectedAddressId] = useState(null);
   const [isAddingAddress, setIsAddingAddress] = useState(false);
+  const [addressModalOpen, setAddressModalOpen] = useState(false);
+  const [addressSaving, setAddressSaving] = useState(false);
+  const [addressLocating, setAddressLocating] = useState(false);
+  const [addressFormError, setAddressFormError] = useState("");
+  const addressModalRef = useRef(null);
+  const [addressDraft, setAddressDraft] = useState({
+    label: "Home",
+    customer_name: user?.name || user?.username || "",
+    customer_phone: user?.phone || "",
+    street_address: "",
+    city: "",
+    district: "",
+    state: "",
+    country: "India",
+    zip_code: "",
+    is_default: false,
+  });
   const [taxSettings, setTaxSettings] = useState(null);
   const [taxSettingsLoading, setTaxSettingsLoading] = useState(true);
   const [taxSettingsError, setTaxSettingsError] = useState("");
@@ -332,6 +207,29 @@ const Checkout = () => {
       sessionStorage.removeItem(BUY_NOW_STORAGE_KEY);
     }
   }, [buyNowItem]);
+
+  useEffect(() => {
+    if (!addressModalOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    addressModalRef.current?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [addressModalOpen]);
+
+  useEffect(() => {
+    if (!addressModalOpen || addressSaving) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") {
+        setAddressModalOpen(false);
+        setIsAddingAddress(false);
+        setAddressFormError("");
+      }
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [addressModalOpen, addressSaving]);
 
   useEffect(() => {
     if (location.state?.buyNowItem) {
@@ -640,6 +538,107 @@ const Checkout = () => {
       zip_code: address.zip_code,
     }));
     toast.success("Saved delivery address selected.");
+  };
+
+  const startNewAddress = () => {
+    setSelectedAddressId(null);
+    setIsAddingAddress(true);
+    setAddressModalOpen(true);
+    setDeliveryCoordinates(null);
+    setDeliveryLocationError("");
+    setAddressFormError("");
+    setAddressDraft({
+      label: "Home",
+      customer_name: form.customer_name || user?.name || user?.username || "",
+      customer_phone: form.customer_phone || user?.phone || "",
+      street_address: "",
+      city: "",
+      district: "",
+      state: "",
+      country: "India",
+      zip_code: "",
+      is_default: savedAddresses.length === 0,
+    });
+  };
+
+  const useModalAddressLocation = async () => {
+    if (!navigator.geolocation) {
+      toast.error("Location is not supported by this browser.");
+      return;
+    }
+    setAddressLocating(true);
+    try {
+      const position = await new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 60000,
+        });
+      });
+      const { latitude, longitude } = position.coords;
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}`,
+        { headers: { "Accept-Language": "en" } },
+      );
+      if (!response.ok) throw new Error("Address lookup failed. Please enter your address manually.");
+      const result = await response.json();
+      const address = result.address;
+      if (!address) throw new Error("Could not find an address for your current location.");
+      const city = address.city || address.town || address.village || address.municipality || address.suburb || "";
+      const matchedState = [...INDIAN_STATES, ...INDIAN_UNION_TERRITORIES]
+        .find((state) => state.toLowerCase() === address.state?.toLowerCase()) || "";
+      setAddressDraft((current) => ({
+        ...current,
+        street_address: [
+          address.house_number,
+          address.road || address.pedestrian || address.footway,
+          address.neighbourhood || address.suburb,
+        ].filter(Boolean).join(", ").slice(0, 255) || current.street_address,
+        city: city || current.city,
+        district: address.state_district || address.county || current.district,
+        state: matchedState || current.state,
+        country: address.country || current.country,
+        zip_code: address.postcode || current.zip_code,
+      }));
+      toast.success("Address details filled from your current location.");
+    } catch (error) {
+      if (error && typeof error.code === "number") {
+        const messages = {
+          1: "Location permission was denied. Allow location access or enter your address manually.",
+          2: "Your current location is unavailable. Please try again or enter your address manually.",
+          3: "Location request timed out. Please try again.",
+        };
+        toast.error(messages[error.code] || "Unable to get your current location.");
+      } else {
+        toast.error(error.message || "Unable to look up your current address.");
+      }
+    } finally {
+      setAddressLocating(false);
+    }
+  };
+
+  const saveNewAddress = async (event) => {
+    event.preventDefault();
+    setAddressSaving(true);
+    setAddressFormError("");
+    try {
+      const { data } = await api.post("/users/me/addresses", addressDraft);
+      if (!data?.id) throw new Error("The server returned an invalid saved address.");
+      setSavedAddresses((current) => {
+        const next = current.filter((address) => Number(address.id) !== Number(data.id));
+        return [data, ...next];
+      });
+      selectSavedAddress(data);
+      setAddressModalOpen(false);
+      setIsAddingAddress(false);
+      toast.success("Address saved.");
+    } catch (error) {
+      const message = error.response?.data?.message || error.message || "Could not save your address.";
+      setAddressFormError(message);
+      toast.error(message);
+    } finally {
+      setAddressSaving(false);
+    }
   };
 
   const useCurrentLocation = async () => {
@@ -1002,6 +1001,215 @@ const Checkout = () => {
 
   return (
     <>
+      {addressModalOpen && (
+        <div
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-[#21140d]/55 p-3 backdrop-blur-sm sm:p-6"
+          onClick={(event) => {
+            if (event.target === event.currentTarget && !addressSaving) {
+              setAddressModalOpen(false);
+              setIsAddingAddress(false);
+              setAddressFormError("");
+            }
+          }}
+        >
+          <section
+            ref={addressModalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="address-dialog-title"
+            tabIndex={-1}
+            className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/60 bg-white shadow-2xl outline-none"
+          >
+            <div className="flex items-center justify-between gap-4 border-b border-[#f1e7dd] bg-gradient-to-r from-[#fff5eb] to-white px-5 py-4 sm:px-6">
+              <div className="flex items-center gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#fff0df] text-[#ab440d]">
+                  <MapPin size={21} />
+                </span>
+                <div>
+                  <h3 id="address-dialog-title" className="text-lg font-extrabold text-[#351d0e]">Add New Address</h3>
+                  <p className="mt-0.5 text-xs text-[#806d5d]">Enter the delivery details for this address.</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setAddressModalOpen(false);
+                  setIsAddingAddress(false);
+                  setAddressFormError("");
+                }}
+                disabled={addressSaving}
+                aria-label="Close address form"
+                className="rounded-lg p-2 text-[#806d5d] transition hover:bg-[#f5e9dd] hover:text-[#351d0e] disabled:opacity-50"
+              >
+                <X size={19} />
+              </button>
+            </div>
+
+            <form onSubmit={saveNewAddress} className="flex min-h-0 flex-1 flex-col">
+              <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-6">
+                <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
+                  <label className="block text-xs font-bold">
+                    Address label
+                    <input
+                      className={fieldClass}
+                      value={addressDraft.label}
+                      maxLength={40}
+                      onChange={(event) => setAddressDraft((current) => ({ ...current, label: event.target.value }))}
+                      placeholder="Home, Office..."
+                      required
+                    />
+                  </label>
+                  <label className="block text-xs font-bold">
+                    Full name
+                    <input
+                      className={fieldClass}
+                      value={addressDraft.customer_name}
+                      maxLength={120}
+                      onChange={(event) => setAddressDraft((current) => ({ ...current, customer_name: event.target.value }))}
+                      placeholder="Enter your full name"
+                      autoComplete="name"
+                      required
+                    />
+                  </label>
+                  <label className="block text-xs font-bold">
+                    Phone number
+                    <input
+                      className={fieldClass}
+                      type="tel"
+                      value={addressDraft.customer_phone}
+                      maxLength={32}
+                      onChange={(event) => setAddressDraft((current) => ({ ...current, customer_phone: event.target.value }))}
+                      placeholder="e.g. 9876543210"
+                      autoComplete="tel"
+                      required
+                    />
+                  </label>
+                  <div className="sm:col-span-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label htmlFor="address-street" className="text-xs font-bold">Street address</label>
+                      <button
+                        type="button"
+                        onClick={useModalAddressLocation}
+                        disabled={addressLocating || addressSaving}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#ab440d]/50 px-3 py-1.5 text-xs font-bold text-[#ab440d] transition hover:bg-[#fff7ef] disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        {addressLocating ? <LoaderCircle className="animate-spin" size={14} /> : <LocateFixed size={14} />}
+                        {addressLocating ? "Finding..." : "Use current location"}
+                      </button>
+                    </div>
+                    <input
+                      id="address-street"
+                      className={fieldClass}
+                      value={addressDraft.street_address}
+                      maxLength={255}
+                      onChange={(event) => setAddressDraft((current) => ({ ...current, street_address: event.target.value }))}
+                      placeholder="House number, street, area, landmark"
+                      autoComplete="street-address"
+                      required
+                    />
+                  </div>
+                  <label className="block text-xs font-bold">
+                    City
+                    <input
+                      className={fieldClass}
+                      value={addressDraft.city}
+                      maxLength={191}
+                      onChange={(event) => setAddressDraft((current) => ({ ...current, city: event.target.value }))}
+                      placeholder="e.g. Chennai"
+                      autoComplete="address-level2"
+                      required
+                    />
+                  </label>
+                  <label className="block text-xs font-bold">
+                    District <span className="font-normal text-[#8b735e]">(optional)</span>
+                    <input
+                      className={fieldClass}
+                      value={addressDraft.district}
+                      maxLength={191}
+                      onChange={(event) => setAddressDraft((current) => ({ ...current, district: event.target.value }))}
+                      placeholder="e.g. Chennai"
+                    />
+                  </label>
+                  <label className="block text-xs font-bold">
+                    State
+                    <select
+                      className={fieldClass}
+                      value={addressDraft.state}
+                      onChange={(event) => setAddressDraft((current) => ({ ...current, state: event.target.value }))}
+                      autoComplete="address-level1"
+                      required
+                    >
+                      <option value="" disabled>Select a state or union territory</option>
+                      <optgroup label="States">
+                        {INDIAN_STATES.map((state) => <option key={state} value={state}>{state}</option>)}
+                      </optgroup>
+                      <optgroup label="Union territories">
+                        {INDIAN_UNION_TERRITORIES.map((state) => <option key={state} value={state}>{state}</option>)}
+                      </optgroup>
+                    </select>
+                  </label>
+                  <label className="block text-xs font-bold">
+                    Country
+                    <input
+                      className={fieldClass}
+                      value={addressDraft.country}
+                      maxLength={191}
+                      onChange={(event) => setAddressDraft((current) => ({ ...current, country: event.target.value }))}
+                      placeholder="e.g. India"
+                      autoComplete="country-name"
+                      required
+                    />
+                  </label>
+                  <label className="block text-xs font-bold">
+                    PIN code
+                    <input
+                      className={fieldClass}
+                      value={addressDraft.zip_code}
+                      maxLength={32}
+                      onChange={(event) => setAddressDraft((current) => ({ ...current, zip_code: event.target.value }))}
+                      placeholder="e.g. 600001"
+                      autoComplete="postal-code"
+                      required
+                    />
+                  </label>
+                  <label className="flex items-center gap-2 self-end pb-2 text-xs font-semibold text-[#5b4839]">
+                    <input
+                      type="checkbox"
+                      checked={addressDraft.is_default}
+                      onChange={(event) => setAddressDraft((current) => ({ ...current, is_default: event.target.checked }))}
+                      className="h-4 w-4 accent-[#ab440d]"
+                    />
+                    Set as default address
+                  </label>
+                </div>
+                {addressFormError && <p role="alert" className="mt-3 text-sm text-red-700">{addressFormError}</p>}
+              </div>
+              <div className="flex flex-wrap justify-end gap-2 border-t border-[#f1e7dd] bg-[#fffdfa] px-5 py-4 sm:px-6">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAddressModalOpen(false);
+                    setIsAddingAddress(false);
+                    setAddressFormError("");
+                  }}
+                  disabled={addressSaving}
+                  className="rounded-lg border border-[#edc9a9] px-4 py-2.5 text-xs font-bold text-[#5b3821] transition hover:bg-white disabled:opacity-60"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={addressSaving}
+                  className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-xs font-bold text-white transition hover:bg-primary-dark disabled:opacity-60"
+                >
+                  {addressSaving ? <LoaderCircle size={15} className="animate-spin" /> : <Check size={15} />}
+                  {addressSaving ? "Saving..." : "Save Address"}
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
       <section aria-labelledby="checkout-page-title" className="relative flex min-h-[126px] items-center overflow-hidden bg-[#fff3e6] text-[#351d0e] sm:min-h-[142px]">
         <div
           aria-hidden="true"
@@ -1130,10 +1338,7 @@ const Checkout = () => {
                       </h3>
                       <button
                         type="button"
-                        onClick={() => {
-                          setSelectedAddressId(null);
-                          setIsAddingAddress(true);
-                        }}
+                        onClick={startNewAddress}
                         className="inline-flex items-center gap-1 rounded-full border border-[#ab440d]/50 px-3 py-1.5 text-[11px] font-bold text-[#ab440d] transition hover:bg-[#fff7ef]"
                       >
                         <Plus size={14} />
@@ -1299,7 +1504,7 @@ const Checkout = () => {
                     <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-[#351d0e]">
                       <CreditCard size={17} className="text-[#ab440d]" /> Payment Method
                     </h3>
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="grid gap-3">
                       <label className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition ${
                         form.payment_method === "Razorpay" ? "border-[#ab440d] bg-[#fff7ef]" : "border-[#e5d8ca] hover:border-[#ab440d]/60"
                       } ${submitting ? "cursor-not-allowed opacity-60" : ""}`}>
@@ -1310,17 +1515,6 @@ const Checkout = () => {
                           <span className="mt-0.5 block text-xs text-[#8b735e]">UPI, cards and netbanking</span>
                         </span>
                         {form.payment_method === "Razorpay" && <Check size={17} className="ml-auto shrink-0 text-[#ab440d]" />}
-                      </label>
-                      <label className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition ${
-                        form.payment_method === "Cash" ? "border-[#ab440d] bg-[#fff7ef]" : "border-[#e5d8ca] hover:border-[#ab440d]/60"
-                      } ${submitting ? "cursor-not-allowed opacity-60" : ""}`}>
-                        <input type="radio" name="payment_method" value="Cash" checked={form.payment_method === "Cash"} onChange={updateForm} disabled={submitting} className="sr-only" />
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#fff0df] text-[#ab440d]"><Banknote size={20} /></span>
-                        <span>
-                          <span className="block text-sm font-bold text-[#351d0e]">Cash on Delivery</span>
-                          <span className="mt-0.5 block text-xs text-[#8b735e]">Pay when your order arrives</span>
-                        </span>
-                        {form.payment_method === "Cash" && <Check size={17} className="ml-auto shrink-0 text-[#ab440d]" />}
                       </label>
                     </div>
                     <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#f0e5db] pt-3">
