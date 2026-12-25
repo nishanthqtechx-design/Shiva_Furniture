@@ -28,14 +28,6 @@ const SORT_OPTIONS = [
   { value: "rating", label: "Top Rated" },
 ];
 const MATERIALS = ["Solid Wood", "Engineered Wood", "Upholstered", "Plywood", "Metal"];
-const COLORS = [
-  ["Natural Teak", "#e7c090"],
-  ["Brown", "#ab440d"],
-  ["Black", "#30241e"],
-  ["White", "#ffffff"],
-  ["Grey", "#929292"],
-  ["Beige", "#e9d8bd"],
-];
 
 function FilterSection({ title, children }) {
   const [isOpen, setIsOpen] = useState(true);
@@ -71,7 +63,6 @@ const Shop = () => {
     || "";
   const category = searchParams.get("category") || "";
   const material = searchParams.get("material") || "";
-  const color = searchParams.get("color") || "";
   const availability = searchParams.get("availability") || "";
   const minRating = searchParams.get("minRating") || "";
   const onSale = searchParams.get("onSale") === "true";
@@ -95,13 +86,12 @@ const Shop = () => {
     };
     if (category) params.category = category;
     if (material) params.material = material;
-    if (color) params.color = color;
     if (availability) params.availability = availability;
     if (minRating) params.minRating = minRating;
     if (onSale) params.onSale = "true";
     if (maxPrice !== null) params.maxPrice = maxPrice;
     return params;
-  }, [availability, category, color, currentPage, maxPrice, material, minRating, onSale, productsPerPage, searchTerm, sort]);
+  }, [availability, category, currentPage, maxPrice, material, minRating, onSale, productsPerPage, searchTerm, sort]);
   const productCacheKey = createRequestCacheKey("/products", productParams);
   const cachedProductsResponse = peekCachedRequest(productCacheKey);
   const categoriesCacheKey = createRequestCacheKey("/categories");
@@ -213,7 +203,7 @@ const Shop = () => {
     return () => {
       active = false;
     };
-  }, [availability, category, color, currentPage, maxPrice, material, minRating, onSale, productsPerPage, reloadKey, searchTerm, sort]);
+  }, [availability, category, currentPage, maxPrice, material, minRating, onSale, productsPerPage, reloadKey, searchTerm, sort]);
 
   const updateParams = (updates, resetPage = true) => {
     const nextParams = new URLSearchParams(searchParams);
@@ -257,7 +247,6 @@ const Shop = () => {
   const clearFilters = () => updateParams({
     category: "",
     material: "",
-    color: "",
     availability: "",
     minRating: "",
     onSale: "",
@@ -279,7 +268,6 @@ const Shop = () => {
   const filterChips = [
     category && { label: category, key: "category" },
     material && { label: material, key: "material" },
-    color && { label: color, key: "color" },
     availability && { label: availability === "in-stock" ? "In stock" : "Out of stock", key: "availability" },
     minRating && { label: `${minRating} stars & up`, key: "minRating" },
     onSale && { label: "On sale", key: "onSale" },
@@ -409,24 +397,6 @@ const Shop = () => {
                   </label>
                 ))}
               </div>
-            </FilterSection>
-
-            <FilterSection title="Color">
-              <div className="flex flex-wrap gap-2.5">
-                {COLORS.map(([name, swatch]) => (
-                  <button
-                    key={name}
-                    type="button"
-                    title={name}
-                    aria-label={`Filter by ${name}`}
-                    aria-pressed={color === name}
-                    onClick={() => updateParams({ color: color === name ? "" : name })}
-                    className={`h-6 w-6 rounded-full border-2 border-white shadow-sm transition hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ab440d] ${color === name ? "ring-2 ring-[#ab440d]" : "ring-1 ring-[#e2d4c6]"}`}
-                    style={{ backgroundColor: swatch }}
-                  />
-                ))}
-              </div>
-              <p className="mt-2 text-[10px] font-medium text-[#8b735e]">{color || "Choose a color"}</p>
             </FilterSection>
 
             <FilterSection title="Customer rating">
