@@ -1,6 +1,6 @@
 // src/components/ScrollNavigator.jsx
 import React, { useEffect, useState } from "react";
-import { ChevronUp } from "lucide-react";
+import { BiUpArrowAlt } from "react-icons/bi";
 import { FaWhatsapp } from "react-icons/fa";
 import { storeWhatsAppNumber } from "../../utils/storeContact";
 import ChatBot from "./ChatBot";
@@ -30,7 +30,7 @@ const ScrollNavigator = () => {
             aria-label="Scroll to top"
             title="Scroll to top"
           >
-            <ChevronUp size={24} aria-hidden="true" />
+            <BiUpArrowAlt size={26} aria-hidden="true" />
           </button>
         )}
         <a
