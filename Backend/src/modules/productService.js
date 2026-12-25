@@ -76,6 +76,7 @@ const PUBLIC_PRODUCT_FIELDS = [
   "product_type",
   "description",
   "meta_title",
+  "meta_description",
   "url_slug",
   "image_alt_text",
   "search_tags",
@@ -562,6 +563,7 @@ function createProductService(pool, codeSettingsService) {
              FROM products p
              LEFT JOIN product_stock ps ON ps.product_id = p.id
              WHERE p.status = 'Active'
+               AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(p.product_data, '$.product_type')), '') <> 'Combo Product'
                AND COALESCE(ps.available_stock, p.total_stock) > 0
                AND (p.name LIKE ? OR p.product_code LIKE ? OR p.category LIKE ?)`,
             [term, term, term],
@@ -586,6 +588,22 @@ function createProductService(pool, codeSettingsService) {
       const product = await getBySlug(slug);
       if (!product || product.status !== "Active") return null;
       return toPublicProduct(product);
+    },
+
+    async getSeoEntries() {
+      const [rows] = await pool.execute(
+        `SELECT p.id, p.updated_at,
+                COALESCE(JSON_UNQUOTE(JSON_EXTRACT(p.product_data, '$.url_slug')), '') AS url_slug
+         FROM products p
+         WHERE p.status = 'Active'
+           AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(p.product_data, '$.product_type')), '') <> 'Combo Product'
+         ORDER BY p.updated_at DESC`,
+      );
+      return rows.map((row) => ({
+        id: Number(row.id),
+        slug: String(row.url_slug || "").trim(),
+        updatedAt: row.updated_at,
+      }));
     },
 
     async create(product, actor) {

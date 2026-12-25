@@ -1,4 +1,5 @@
 const path = require("node:path");
+const fs = require("node:fs");
 require("dotenv").config({ path: path.join(__dirname, ".env") });
 const cors = require("cors");
 const express = require("express");
@@ -151,6 +152,45 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads"), {
   maxAge: "1y",
   immutable: true,
 }));
+app.get("/robots.txt", (request, response) => {
+  response.type("text/plain").send(
+    "User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /account\nDisallow: /checkout\nDisallow: /login\nDisallow: /register\n\nSitemap: https://shivafurnitures.com/sitemap.xml\n",
+  );
+});
+
+app.get("/sitemap.xml", async (request, response, next) => {
+  try {
+    const entries = await productService.getSeoEntries();
+    const escapeXml = (value) => String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+    const staticUrls = [
+      ["https://shivafurnitures.com/", "weekly", "1.0"],
+      ["https://shivafurnitures.com/shop", "daily", "0.9"],
+      ["https://shivafurnitures.com/about", "monthly", "0.6"],
+      ["https://shivafurnitures.com/contactus", "monthly", "0.6"],
+      ["https://shivafurnitures.com/privacy-policy", "yearly", "0.3"],
+    ];
+    const urls = [
+      ...staticUrls.map(([loc, changefreq, priority]) =>
+        `  <url><loc>${escapeXml(loc)}</loc><changefreq>${changefreq}</changefreq><priority>${priority}</priority></url>`),
+      ...entries.map((entry) => {
+        const slug = entry.slug || String(entry.id);
+        const lastmod = entry.updatedAt
+          ? new Date(entry.updatedAt).toISOString().split("T")[0]
+          : "";
+        return `  <url><loc>${escapeXml(`https://shivafurnitures.com/products/${encodeURIComponent(slug)}`)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}<changefreq>weekly</changefreq><priority>0.8</priority></url>`;
+      }),
+    ];
+    response.type("application/xml").send(
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`,
+    );
+  } catch (error) {
+    return next(error);
+  }
+});
+
 app.use(createSystemRouter(systemController));
 app.use("/api/auth", createAuthRouter(authController));
 app.use("/api", requireApiAuthentication);
@@ -179,6 +219,129 @@ app.use("/api/invoice-products", createInvoiceProductRouter(invoiceProductContro
 app.use("/api/users", createUserRouter(userController));
 app.use("/api/auth/users", createUserRouter(userController));
 app.use("/api", createUploadRouter(uploadController));
+
+const frontendDist = [
+  path.resolve(__dirname, "../Frontend/dist"),
+  path.resolve(__dirname, "public"),
+].find((directory) => fs.existsSync(path.join(directory, "index.html")));
+
+if (frontendDist) {
+  app.use(express.static(frontendDist, {
+    dotfiles: "deny",
+    index: false,
+  }));
+
+  app.use(async (request, response, next) => {
+    if (request.method !== "GET" ||
+        request.path.startsWith("/api") ||
+        request.path.startsWith("/uploads")) {
+      return next();
+    }
+
+    const accept = request.get("accept") || "";
+    if (!accept.includes("text/html")) return next();
+
+    try {
+      const indexPath = path.join(frontendDist, "index.html");
+      let html = fs.readFileSync(indexPath, "utf8");
+      const pageMetadata = {
+        "/shop": ["Shop Furniture Online in Tamil Nadu | Shiva Furnitures", "Explore sofas, beds, dining furniture, chairs and more with furniture delivery across Tamil Nadu."],
+        "/combo": ["Furniture Combo Offers in Tamil Nadu | Shiva Furnitures", "Browse furniture combo offers from Shiva Furnitures, with product delivery available across Tamil Nadu."],
+        "/about": ["About Shiva Furnitures | Furniture in Tamil Nadu", "Learn about Shiva Furnitures and our collection of furniture for homes across Tamil Nadu."],
+        "/contactus": ["Contact Shiva Furnitures | Furniture Enquiries", "Contact Shiva Furnitures for product, order and furniture delivery enquiries across Tamil Nadu."],
+        "/privacy-policy": ["Privacy Policy | Shiva Furnitures", "Read the Shiva Furnitures privacy policy and learn how we handle customer information."],
+      };
+      const page = pageMetadata[request.path.replace(/\/+$/, "")];
+      if (page) {
+        const [title, description] = page;
+        const canonical = `https://shivafurnitures.com${request.path.replace(/\/+$/, "")}`;
+        html = html
+          .replace(/<title>.*?<\/title>/is, `<title>${title}</title>`)
+          .replace(/<link rel="canonical" href="[^"]*" \/>/i, `<link rel="canonical" href="${canonical}" />`)
+          .replace(/<meta name="description" content="[^"]*" \/>/i, `<meta name="description" content="${description}" />`)
+          .replace(/<meta property="og:title" content="[^"]*" \/>/i, `<meta property="og:title" content="${title}" />`)
+          .replace(/<meta property="og:description" content="[^"]*" \/>/i, `<meta property="og:description" content="${description}" />`)
+          .replace(/<meta property="og:url"[^>]*>/i, `<meta property="og:url" content="${canonical}" />`);
+      }
+
+      const productMatch = request.path.match(/^\/products\/([^/]+)\/?$/);
+      if (productMatch) {
+        const identifier = decodeURIComponent(productMatch[1]);
+        const product = /^\d+$/.test(identifier)
+          ? await productService.getPublicById(Number(identifier))
+          : await productService.getPublicBySlug(identifier);
+
+        if (product) {
+          const title = String(product.meta_title || `${product.name} | Shiva Furnitures`).slice(0, 70);
+          const description = String(product.meta_description || product.description || `Buy ${product.name} from Shiva Furnitures with delivery across Tamil Nadu.`)
+            .replace(/\s+/g, " ")
+            .trim()
+            .slice(0, 160);
+          const canonical = `https://shivafurnitures.com/products/${encodeURIComponent(product.url_slug || product.id)}`;
+          const imageValue = Array.isArray(product.images) && product.images.length
+            ? product.images[0]
+            : product.image;
+          const image = typeof imageValue === "string" && imageValue
+            ? (imageValue.startsWith("http") ? imageValue : `https://shivafurnitures.com${imageValue.startsWith("/") ? "" : "/"}${imageValue}`)
+            : "https://shivafurnitures.com/images/shiva-furnitures-logo-transparent.png";
+          const price = Number(product.offer_price ?? product.selling_price ?? product.mrp) || 0;
+          const availability = Number(product.total_stock) > 0
+            ? "https://schema.org/InStock"
+            : "https://schema.org/OutOfStock";
+          const escapeHtml = (value) => String(value)
+            .replace(/&/g, "&amp;")
+            .replace(/"/g, "&quot;")
+            .replace(/</g, "&lt;");
+          const jsonLd = JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name: product.name,
+            description,
+            image,
+            sku: product.product_code || undefined,
+            brand: { "@type": "Brand", name: product.brand || "Shiva Furnitures" },
+            category: product.category,
+            offers: {
+              "@type": "Offer",
+              url: canonical,
+              priceCurrency: "INR",
+              price,
+              availability,
+              itemCondition: "https://schema.org/NewCondition",
+              areaServed: { "@type": "State", name: "Tamil Nadu" },
+            },
+          }).replace(/</g, "\\u003c");
+          const breadcrumbLd = JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: "https://shivafurnitures.com/" },
+              { "@type": "ListItem", position: 2, name: "Shop", item: "https://shivafurnitures.com/shop" },
+              { "@type": "ListItem", position: 3, name: product.name, item: canonical },
+            ],
+          }).replace(/</g, "\\u003c");
+          html = html
+            .replace(/<title>.*?<\/title>/is, `<title>${escapeHtml(title)}</title>`)
+            .replace(/<link rel="canonical" href="[^"]*" \/>/i, `<link rel="canonical" href="${canonical}" />`)
+            .replace(/<meta name="description" content="[^"]*" \/>/i, `<meta name="description" content="${escapeHtml(description)}" />`)
+            .replace(/<meta property="og:title" content="[^"]*" \/>/i, `<meta property="og:title" content="${escapeHtml(title)}" />`)
+            .replace(/<meta property="og:description" content="[^"]*" \/>/i, `<meta property="og:description" content="${escapeHtml(description)}" />`)
+            .replace(/<meta property="og:image" content="[^"]*" \/>/i, `<meta property="og:image" content="${escapeHtml(image)}" />`)
+            .replace(/<meta property="og:url"[^>]*>/i, "")
+            .replace("</head>", `    <meta property="og:url" content="${canonical}" />\n    <meta property="product:brand" content="${escapeHtml(product.brand || "Shiva Furnitures")}" />\n    <meta property="product:price:amount" content="${price}" />\n    <meta property="product:price:currency" content="INR" />\n    <script type="application/ld+json">${jsonLd}</script>\n    <script type="application/ld+json">${breadcrumbLd}</script>\n  </head>`);
+        } else {
+          response.status(404);
+          html = html
+            .replace(/<title>.*?<\/title>/is, "<title>Product not found | Shiva Furnitures</title>")
+            .replace(/<meta name="robots" content="[^"]*" \/>/i, '<meta name="robots" content="noindex, nofollow" />');
+        }
+      }
+      return response.type("html").send(html);
+    } catch (error) {
+      return next(error);
+    }
+  });
+}
 
 app.use(systemController.handleError);
 

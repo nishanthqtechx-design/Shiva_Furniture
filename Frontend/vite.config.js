@@ -10,7 +10,7 @@ export default defineConfig({
     port: 5173, // ensure consistent port for proxying
     proxy: {
       "/api": {       
-        target: "https://shiva.qtechx.com", 
+        target: "https://shivafurnitures.com", 
         changeOrigin: true,
         secure: false,
       },

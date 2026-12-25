@@ -151,11 +151,18 @@ function ProductDetails() {
   useEffect(() => {
     if (!product) return undefined;
 
+    const seoVariant = Array.isArray(product.variants) ? product.variants[activeVariant] : null;
+    const seoVariantSizes = Array.isArray(seoVariant?.selectedSizes)
+      ? seoVariant.selectedSizes
+      : seoVariant?.size
+        ? [seoVariant.size]
+        : [];
+    const seoStock = getProductStock(product, seoVariant, selectedSize || seoVariantSizes[0] || "");
     const previousTitle = document.title;
     const keywords = Array.isArray(product.search_tags)
       ? product.search_tags.join(", ")
       : String(product.search_tags || "");
-    const description = String(product.description || "")
+    const description = String(product.meta_description || product.description || "")
       .replace(/\s+/g, " ")
       .trim()
       .slice(0, 160);
@@ -164,6 +171,12 @@ function ProductDetails() {
       ["name", "keywords", keywords],
       ["property", "og:title", product.meta_title || product.name],
       ["property", "og:description", description],
+      ["property", "og:type", "product"],
+      ["property", "og:locale", "en_IN"],
+      ["name", "robots", "index, follow, max-image-preview:large"],
+      ["name", "twitter:card", "summary_large_image"],
+      ["name", "twitter:title", product.meta_title || product.name],
+      ["name", "twitter:description", description],
     ].filter(([, , content]) => content);
     const previousMeta = metaUpdates.map(([attribute, name, content]) => {
       let element = document.head.querySelector(`meta[${attribute}="${name}"]`);
@@ -180,7 +193,7 @@ function ProductDetails() {
     let canonicalLink = null;
     let canonicalCreated = false;
     let previousCanonicalHref = null;
-    if (product.url_slug) {
+    {
       canonicalLink = document.head.querySelector('link[rel="canonical"]');
       canonicalCreated = !canonicalLink;
       if (!canonicalLink) {
@@ -191,13 +204,83 @@ function ProductDetails() {
       previousCanonicalHref = canonicalLink.getAttribute("href");
       canonicalLink.setAttribute(
         "href",
-        new URL(`/products/${encodeURIComponent(product.url_slug)}`, window.location.origin).href,
+        new URL(`/products/${encodeURIComponent(product.url_slug || product.id)}`, window.location.origin).href,
       );
     }
+
+    const canonicalUrl = new URL(
+      `/products/${encodeURIComponent(product.url_slug || product.id || product.product_id)}`,
+      window.location.origin,
+    ).href;
+    const images = parseImages(product.images);
+    const primaryImage = images.length ? resolveMediaUrl(images[0]) : resolveMediaUrl(product.image);
+    const seoMeta = [
+      ["property", "og:url", canonicalUrl],
+      ["property", "og:image", primaryImage],
+      ["name", "twitter:image", primaryImage],
+    ].filter(([, , content]) => content);
+    const previousSeoMeta = seoMeta.map(([attribute, name, content]) => {
+      let element = document.head.querySelector(`meta[${attribute}="${name}"]`);
+      const created = !element;
+      if (!element) {
+        element = document.createElement("meta");
+        element.setAttribute(attribute, name);
+        document.head.appendChild(element);
+      }
+      const previousContent = element.getAttribute("content");
+      element.setAttribute("content", content);
+      return { element, created, previousContent };
+    });
+
+    const price = getProductVariantPrice(product, seoVariant);
+    const productJsonLd = {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: product.name,
+      description: description || `${product.name} from Shiva Furnitures`,
+      image: primaryImage ? [primaryImage] : undefined,
+      sku: product.product_code || undefined,
+      brand: { "@type": "Brand", name: product.brand || "Shiva Furnitures" },
+      category: product.category,
+      offers: {
+        "@type": "Offer",
+        url: canonicalUrl || window.location.href,
+        priceCurrency: "INR",
+        price,
+        availability: seoStock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+        itemCondition: "https://schema.org/NewCondition",
+        areaServed: { "@type": "State", name: "Tamil Nadu" },
+      },
+    };
+    const breadcrumbJsonLd = {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${window.location.origin}/` },
+        { "@type": "ListItem", position: 2, name: "Shop", item: `${window.location.origin}/shop` },
+        { "@type": "ListItem", position: 3, name: product.name, item: canonicalUrl || window.location.href },
+      ],
+    };
+    const createJsonLd = (data) => {
+      const script = document.createElement("script");
+      script.type = "application/ld+json";
+      script.text = JSON.stringify(data).replace(/</g, "\\u003c");
+      document.head.appendChild(script);
+      return script;
+    };
+    const productJsonLdScript = createJsonLd(productJsonLd);
+    const breadcrumbJsonLdScript = createJsonLd(breadcrumbJsonLd);
 
     document.title = product.meta_title || product.name;
     return () => {
       document.title = previousTitle;
+      productJsonLdScript.remove();
+      breadcrumbJsonLdScript.remove();
+      previousSeoMeta.forEach(({ element, created, previousContent }) => {
+        if (created) element.remove();
+        else if (previousContent === null) element.removeAttribute("content");
+        else element.setAttribute("content", previousContent);
+      });
       if (canonicalLink) {
         if (canonicalCreated) canonicalLink.remove();
         else if (previousCanonicalHref === null) canonicalLink.removeAttribute("href");
@@ -209,7 +292,7 @@ function ProductDetails() {
         else element.setAttribute("content", previousContent);
       });
     };
-  }, [product]);
+  }, [product, activeVariant, selectedSize]);
 
   useEffect(() => {
     setActiveImage(0);

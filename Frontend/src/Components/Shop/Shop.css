@@ -367,7 +367,7 @@
 }
 
 .shop-page .catalog-product-card .product-card-actions {
-  grid-template-columns: minmax(0, 1fr) 40px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 7px;
   margin-top: 8px;
 }
@@ -381,37 +381,34 @@
 }
 
 .shop-page .catalog-product-card .catalog-buy-now {
-  grid-column: 2;
+  grid-column: 1;
   grid-row: 1;
-  width: 40px;
-  padding: 0;
-  color: #ab440d;
-  background: #fff;
-  border: 1px solid #e6b28a;
-  box-shadow: none;
+  width: 100%;
+  color: #fff;
+  background: linear-gradient(110deg, #ab440d, #ab440d);
+  box-shadow: 0 4px 10px rgba(171, 68, 13, 0.16);
 }
 
 .shop-page .catalog-product-card .catalog-buy-now:hover {
-  color: #fff;
-  background: #ab440d;
+  background: linear-gradient(110deg, #ab440d, #ab440d);
 }
 
 .catalog-buy-label {
-  display: none;
+  display: inline;
 }
 
 .shop-page .catalog-product-card .catalog-add-to-cart {
-  grid-column: 1;
+  grid-column: 2;
   grid-row: 1;
-  color: #fff;
-  background: linear-gradient(110deg, #ab440d, #ab440d);
-  border: 0;
-  box-shadow: 0 4px 10px rgba(171, 68, 13, 0.16);
+  color: #ab440d;
+  background: #fff;
+  border: 1px solid #ab440d;
+  box-shadow: none;
   font-size: 12px;
 }
 
 .shop-page .catalog-product-card .catalog-add-to-cart:hover {
-  background: linear-gradient(110deg, #ab440d, #ab440d);
+  background: #fff2e7;
 }
 
 .shop-page .catalog-product-card .catalog-add-to-cart svg {
@@ -419,7 +416,7 @@
 }
 
 .shop-page .catalog-product-card .product-card-actions > div {
-  grid-column: 1;
+  grid-column: 2;
   grid-row: 1;
   width: 100%;
 }
@@ -591,21 +588,26 @@
   }
 
   .shop-page .catalog-product-card .product-card-actions {
-    grid-template-columns: minmax(0, 1fr) 35px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 5px;
   }
 
   .shop-page .catalog-product-card .catalog-buy-now,
   .shop-page .catalog-product-card .product-card-actions > div {
-    width: 35px;
+    width: 100%;
     min-height: 34px;
     height: 34px;
+    padding-right: 4px;
+    padding-left: 4px;
+    font-size: 10px;
   }
 
   .shop-page .catalog-product-card .catalog-add-to-cart {
     min-height: 34px;
     height: 34px;
-    font-size: 11px;
+    padding-right: 4px;
+    padding-left: 4px;
+    font-size: 10px;
   }
 }
 

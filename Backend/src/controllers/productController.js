@@ -37,6 +37,18 @@ function normalizeProduct(body, existing = {}) {
   const productCode = typeof input.product_code === "string" ? input.product_code.trim() : "";
   const subcategory = typeof input.subcategory === "string" ? input.subcategory.trim() : "";
   const urlSlug = createProductSlug(input.url_slug || name);
+  const metaTitle = typeof input.meta_title === "string" && input.meta_title.trim()
+    ? input.meta_title.trim().slice(0, 60)
+    : `${name} | Furniture Tamil Nadu | Shiva Furnitures`.slice(0, 60);
+  const metaDescription = typeof input.meta_description === "string" && input.meta_description.trim()
+    ? input.meta_description.trim().slice(0, 160)
+    : `Shop ${name} ${category.toLowerCase()} at Shiva Furnitures. Quality furniture with delivery across Tamil Nadu.`.slice(0, 160);
+  const searchTags = typeof input.search_tags === "string" && input.search_tags.trim()
+    ? input.search_tags.trim().slice(0, 500)
+    : [...new Set([name, subcategory, category, `${name} Tamil Nadu`, "Shiva Furnitures"].filter(Boolean))].join(", ").slice(0, 500);
+  const imageAltText = typeof input.image_alt_text === "string" && input.image_alt_text.trim()
+    ? input.image_alt_text.trim().slice(0, 160)
+    : `${name} furniture from Shiva Furnitures`.slice(0, 160);
 
   if (!name || name.length > 191) {
     throw badRequest("Product name is required and must be 191 characters or fewer.");
@@ -113,6 +125,10 @@ function normalizeProduct(body, existing = {}) {
   Object.assign(data, {
     name,
     url_slug: urlSlug,
+    meta_title: metaTitle,
+    meta_description: metaDescription,
+    search_tags: searchTags,
+    image_alt_text: imageAltText,
     product_code: productCode,
     category,
     subcategory,
@@ -132,6 +148,10 @@ function normalizeProduct(body, existing = {}) {
     id: existing.id,
     product_code: productCode,
     name,
+    meta_title: metaTitle,
+    meta_description: metaDescription,
+    search_tags: searchTags,
+    image_alt_text: imageAltText,
     category,
     subcategory,
     mrp,

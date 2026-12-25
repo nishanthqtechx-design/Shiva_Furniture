@@ -55,6 +55,33 @@ test("product creation normalizes and stores SEO fields", async () => {
   assert.equal(savedProduct.data.search_tags, "teak chair, solid wood");
 });
 
+test("product creation generates Tamil Nadu SEO defaults when optional SEO fields are blank", async () => {
+  let savedProduct;
+  const controller = createProductController({
+    async create(product) {
+      savedProduct = product;
+      return { id: 21, ...product };
+    },
+  });
+  const response = createResponse();
+
+  await controller.handler5({
+    auth: { user_id: 3 },
+    body: {
+      name: "Solid Wood Dining Table",
+      category: "Dining Room Furniture",
+      mrp: 25000,
+      total_stock: 2,
+    },
+  }, response, (error) => { throw error; });
+
+  assert.equal(response.statusCode, 201);
+  assert.match(savedProduct.data.meta_title, /Tamil Nadu/);
+  assert.match(savedProduct.data.meta_description, /delivery across Tamil Nadu/);
+  assert.match(savedProduct.data.search_tags, /Dining Room Furniture/);
+  assert.equal(savedProduct.data.image_alt_text, "Solid Wood Dining Table furniture from Shiva Furnitures");
+});
+
 test("product listing forwards price range, rating, offer, availability, and sort filters", async () => {
   let receivedFilters;
   const controller = createProductController({

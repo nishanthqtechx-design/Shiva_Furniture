@@ -28,7 +28,7 @@ const categoriesFallback = [
 const initialForm = {
     name: "", product_code: "", category: "", subcategory: "", brand: "", model_number: "",
     description: "", tags: "", product_type: "Standard", featured: false,
-    meta_title: "", url_slug: "", image_alt_text: "", search_tags: "",
+    meta_title: "", meta_description: "", url_slug: "", image_alt_text: "", search_tags: "",
     trending_product: false, offer_product: false, status: "Active",
     mrp: "", offer_type: "Percentage", offer: "", offer_price: "0", offer_price_mode: "auto",
     material_type: "", wood_type: "", colour: "", finish_type: "",
@@ -71,6 +71,24 @@ function createProductSlug(value) {
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "");
     return slug && /^\d+$/.test(slug) ? `product-${slug}` : slug;
+}
+
+function createMetaTitle(name) {
+    if (!name.trim()) return "";
+    return `${name.trim()} | Furniture Tamil Nadu | Shiva Furnitures`.slice(0, 60);
+}
+
+function createMetaDescription(name, category) {
+    if (!name.trim()) return "";
+    const categoryText = category.trim() ? ` ${category.trim().toLowerCase()}` : " furniture";
+    const description = `Shop ${name.trim()}${categoryText} at Shiva Furnitures. Quality furniture with delivery across Tamil Nadu.`;
+    return description.length <= 160 ? description : `${description.slice(0, 157).trimEnd()}...`;
+}
+
+function createSearchTags(name, category, subcategory) {
+    return [...new Set([name, subcategory, category, `${name} Tamil Nadu`, "Shiva Furnitures"]
+        .map((value) => String(value || "").trim())
+        .filter(Boolean))].join(", ").slice(0, 500);
 }
 
 const inputClass = "w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-orange-400 focus:bg-white focus:ring-4 focus:ring-orange-100";
@@ -485,6 +503,10 @@ const AddProducts = () => {
                         offer: String(product.offer ?? ""),
                         offer_price: String(product.offer_price ?? "0"),
                         offer_price_mode: product.offer_price_mode || "auto",
+                        meta_title: product.meta_title || createMetaTitle(product.name),
+                        meta_description: product.meta_description || createMetaDescription(product.name, product.category),
+                        image_alt_text: product.image_alt_text || `${product.name} furniture from Shiva Furnitures`,
+                        search_tags: product.search_tags || createSearchTags(product.name, product.category, product.subcategory),
                         url_slug: product.url_slug || createProductSlug(product.name),
                         rating: String(product.rating ?? "5"),
                         customization_enabled: Boolean(product.customization_enabled),
@@ -530,6 +552,26 @@ const AddProducts = () => {
             const next = { ...previous, [name]: type === "checkbox" ? checked : value };
             if (name === "name" && (!previous.url_slug || previous.url_slug === createProductSlug(previous.name))) {
                 next.url_slug = createProductSlug(value);
+            }
+            if (name === "name" || name === "category" || name === "subcategory") {
+                const nextName = name === "name" ? value : previous.name;
+                const nextCategory = name === "category" ? value : previous.category;
+                const nextSubcategory = name === "subcategory" ? value : previous.subcategory;
+                if (!previous.meta_title || previous.meta_title === createMetaTitle(previous.name)) {
+                    next.meta_title = createMetaTitle(nextName);
+                }
+                if (!previous.meta_description ||
+                    previous.meta_description === createMetaDescription(previous.name, previous.category)) {
+                    next.meta_description = createMetaDescription(nextName, nextCategory);
+                }
+                if (!previous.image_alt_text ||
+                    previous.image_alt_text === `${previous.name} furniture from Shiva Furnitures`) {
+                    next.image_alt_text = nextName.trim() ? `${nextName.trim()} furniture from Shiva Furnitures` : "";
+                }
+                if (!previous.search_tags ||
+                    previous.search_tags === createSearchTags(previous.name, previous.category, previous.subcategory)) {
+                    next.search_tags = createSearchTags(nextName, nextCategory, nextSubcategory);
+                }
             }
             return next;
         });
@@ -1070,6 +1112,18 @@ const AddProducts = () => {
                                     <Field label="URL slug" name="url_slug" value={form.url_slug} onChange={handleChange} placeholder="product-name" maxLength={120} />
                                     <Field label="Image alt text" name="image_alt_text" value={form.image_alt_text} onChange={handleChange} placeholder={form.name || "Describe the main product image"} maxLength={160} />
                                 </div>
+                                <label className="add-product-field block">
+                                    <span className={labelClass}>Meta description</span>
+                                    <textarea
+                                        className={`${inputClass} add-product-input min-h-20 resize-y`}
+                                        name="meta_description"
+                                        value={form.meta_description}
+                                        onChange={handleChange}
+                                        placeholder="Short search-result description for this product"
+                                        rows={3}
+                                        maxLength={160}
+                                    />
+                                </label>
                                 <label className="add-product-field block">
                                     <span className={labelClass}>Search tags</span>
                                     <textarea

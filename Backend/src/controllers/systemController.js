@@ -1,6 +1,19 @@
 function createSystemController(pool, getStartupState) {
   return {
     home(request, response) {
+      const fs = require("node:fs");
+      const path = require("node:path");
+      const candidates = [
+        path.resolve(__dirname, "../../../Frontend/dist"),
+        path.resolve(__dirname, "../../public"),
+      ];
+      const indexPath = candidates.find((candidate) =>
+        fs.existsSync(path.join(candidate, "index.html")));
+      if (indexPath) {
+        return response.type("html").send(
+          fs.readFileSync(path.join(indexPath, "index.html"), "utf8"),
+        );
+      }
       return response.type("html").send("<!doctype html><html><body>Backend is running.</body></html>");
     },
 
