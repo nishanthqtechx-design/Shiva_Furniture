@@ -7,7 +7,8 @@
 .shop-page-hero {
   position: relative;
   display: flex;
-  min-height: 145px;
+  height: 180px;
+  min-height: 180px;
   align-items: center;
   overflow: hidden;
   background: #f8eadd;
@@ -27,7 +28,7 @@
   z-index: -2;
   inset: 0;
   background-repeat: no-repeat;
-  background-position: right 53%;
+  background-position: center 48%;
   background-size: cover;
   opacity: 0.92;
 }
@@ -459,6 +460,7 @@
 
 @media (max-width: 700px) {
   .shop-page-hero {
+    height: 132px;
     min-height: 132px;
   }
 
