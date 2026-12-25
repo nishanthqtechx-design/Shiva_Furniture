@@ -126,7 +126,7 @@ const About = () => (
                       <Icon size={22} strokeWidth={1.8} />
                     </span>
                     <span
-                      className={`relative z-10 mt-2 rounded-full border border-[#ab440d]/30 bg-[#fffaf4] px-3 py-1 text-center text-xs font-extrabold text-[#ab440d] shadow-sm md:absolute md:top-2 md:mt-0 md:whitespace-nowrap ${
+                      className={`relative z-10 mt-2 rounded-full border border-[#ab440d]/30 bg-[#fffaf4] px-3 py-1 text-center text-xs font-extrabold text-[#ab440d] shadow-sm md:absolute md:top-1/2 md:mt-0 md:-translate-y-1/2 md:whitespace-nowrap ${
                         index % 2 === 0
                           ? "md:left-[calc(100%+12px)]"
                           : "md:right-[calc(100%+12px)]"
