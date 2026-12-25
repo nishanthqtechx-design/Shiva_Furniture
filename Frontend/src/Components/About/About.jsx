@@ -122,10 +122,10 @@ const About = () => (
                       <Icon size={22} strokeWidth={1.8} />
                     </span>
                     <span
-                      className={`relative z-10 mt-2 rounded-full border border-[#ab440d]/30 bg-[#fffaf4] px-3 py-1 text-center text-xs font-extrabold text-[#ab440d] shadow-sm md:absolute md:top-1/2 md:mt-0 md:-translate-y-1/2 md:whitespace-nowrap ${
+                      className={`relative z-10 mt-2 rounded-full border border-[#ab440d]/30 bg-[#fffaf4] px-3 py-1 text-center text-sm font-extrabold text-[#ab440d] shadow-sm md:absolute md:top-1/2 md:mt-0 md:-translate-y-1/2 md:whitespace-nowrap ${
                         index % 2 === 0
-                          ? "md:left-[calc(100%+12px)]"
-                          : "md:right-[calc(100%+12px)]"
+                          ? "md:right-[calc(100%+12px)]"
+                          : "md:left-[calc(100%+12px)]"
                       }`}
                     >
                       {year}
@@ -134,7 +134,7 @@ const About = () => (
 
                   <div
                     className={`relative z-10 col-start-2 row-start-1 rounded-2xl border border-[#ead9c8] bg-white px-5 py-5 text-left shadow-[0_10px_28px_rgba(53,29,14,0.07)] md:row-start-1 md:px-6 md:py-6 ${
-                      index % 2 === 0 ? "md:col-start-1" : "md:col-start-3"
+                      index % 2 === 0 ? "md:col-start-3" : "md:col-start-1"
                     }`}
                   >
                     <h3 className="text-base font-extrabold text-[#351d0e] sm:text-lg">{title}</h3>
