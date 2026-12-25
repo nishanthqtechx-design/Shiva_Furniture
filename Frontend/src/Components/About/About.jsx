@@ -7,7 +7,6 @@ import {
   Headphones,
   HeartHandshake,
   House,
-  Laptop,
   PackageCheck,
   Ruler,
   Sparkles,
@@ -16,6 +15,7 @@ import {
   Truck,
   Users,
 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
@@ -57,74 +57,102 @@ const steps = [
 
 const journey = [
   {
-    year: "2018",
-    description: "Established in 2018 with strong Indian family roots and values.",
+    year: "2012",
+    title: "Where It All Began",
+    description: "A vision turned into reality. We opened our first retail store with a passion for quality furniture and a promise to transform every space into something special.",
     icon: House,
   },
   {
-    year: "2020",
-    description: "Opened our first retail store with in-house manufacturing.",
+    year: "2016",
+    title: "Building Trust, Growing Stronger",
+    description: "With every customer and every creation, we built lasting relationships and earned a reputation for quality, reliability, and excellence.",
     icon: Store,
   },
   {
-    year: "2022",
-    description: "Brought our website and online shopping to customers.",
-    icon: Laptop,
+    year: "2020",
+    title: "Crafting Our Own Legacy",
+    description: "A major milestone! We stepped into our own manufacturing, bringing creativity, precision, and superior craftsmanship under one roof.",
+    icon: Crown,
   },
   {
-    year: "2024",
-    description: "A growing community of homes and happy customers.",
-    icon: Users,
+    year: "2023",
+    title: "Redefining Furniture Excellence",
+    description: "Expanding our collections with innovative designs, timeless styles, and thoughtfully crafted furniture for every lifestyle.",
+    icon: Sparkles,
   },
   {
     year: "Today",
-    description: "Contemporary furniture for homes across India.",
-    icon: Crown,
+    title: "A Legacy in Motion",
+    description: "Growing stronger every day, we continue to turn houses into homes with exceptional furniture, trusted quality, and a commitment to excellence.",
+    icon: Users,
   },
 ];
 
 const storyStats = [
   { value: "10,000+", label: "Happy Homes", icon: Armchair },
   { value: "500+", label: "Furniture Designs", icon: BadgeCheck },
-  { value: "5+", label: "Years of Trust", icon: Store },
+  { value: "13+", label: "Years of Trust", icon: Store },
   { value: "25,000+", label: "Satisfied Customers", icon: HeartHandshake },
 ];
+
+const AnimatedCount = ({ value }) => {
+  const [count, setCount] = useState(0);
+  const elementRef = useRef(null);
+  const target = Number(value.replace(/[^0-9]/g, ""));
+  const suffix = value.replace(/[0-9,]/g, "");
+
+  useEffect(() => {
+    const element = elementRef.current;
+    let animationFrame;
+
+    const animateCount = () => {
+      const startTime = performance.now();
+      const duration = 1200;
+
+      const updateCount = (currentTime) => {
+        const progress = Math.min((currentTime - startTime) / duration, 1);
+        const easedProgress = 1 - (1 - progress) ** 3;
+        setCount(Math.round(target * easedProgress));
+
+        if (progress < 1) {
+          animationFrame = requestAnimationFrame(updateCount);
+        }
+      };
+
+      animationFrame = requestAnimationFrame(updateCount);
+    };
+
+    if (!("IntersectionObserver" in window)) {
+      setCount(target);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          animateCount();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(element);
+
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(animationFrame);
+    };
+  }, [target]);
+  return (
+    <span ref={elementRef} aria-label={value}>
+      {count.toLocaleString("en-US")}{suffix}
+    </span>
+  );
+};
 
 const About = () => (
   <>
     <PageHeader title="About Us" />
     <main className="overflow-hidden bg-[#fffaf4] text-[#351d0e]">
-
-      <section className="py-12 sm:py-14 lg:py-16">
-        <PageContainer>
-          <div className="grid items-stretch gap-7 md:grid-cols-[0.7fr_2.3fr] md:gap-8">
-            <div className="flex items-center">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#ab440d]">Our journey</p>
-                <h2 className="mt-2 text-3xl font-extrabold leading-[1.05] tracking-tight text-[#351d0e] sm:text-4xl">
-                  The Shiva <span className="text-[#ab440d]">Furniture's</span><br />Journey
-                </h2>
-                <span className="mt-4 block h-1 w-12 rounded-full bg-[#ab440d]" />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-x-3 gap-y-6 border-t border-[#e8ddd1] pt-6 sm:grid-cols-3 md:grid-cols-5 md:border-l md:border-t-0 md:pl-7 md:pt-0">
-              {journey.map(({ year, description, icon: Icon }, index) => (
-                <article key={year} className="relative flex min-h-[150px] flex-col text-center md:min-h-[190px]">
-                  {index > 0 && (
-                    <span className="absolute left-[-50%] top-[39px] hidden h-px w-full bg-[#ab440d]/25 md:block" />
-                  )}
-                  <span className="relative z-10 mx-auto flex h-20 w-20 items-center justify-center rounded-2xl border border-[#f2dfcf] bg-[#fffaf4] text-[#ab440d] shadow-[0_8px_24px_rgba(53,29,14,0.06)]">
-                    <Icon size={36} strokeWidth={1.7} />
-                  </span>
-                  <h3 className="mt-4 text-lg font-extrabold text-[#ab440d]">{year}</h3>
-                  <p className="mx-auto mt-1 max-w-[150px] text-xs leading-5 text-[#806d5d]">{description}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </PageContainer>
-      </section>
 
       <section id="our-story" className="relative py-14 sm:py-18 lg:py-10">
         <PageContainer>
@@ -149,18 +177,18 @@ const About = () => (
                 Our <span className="text-[#ab440d]">Story</span>
               </h2>
               <span className="mt-3 block h-1 w-12 rounded-full bg-[#ab440d]" />
-              <p className="mt-5 text-sm leading-7 text-[#58483a] sm:text-base">
-                We believe a home should feel comfortable, useful, and unmistakably yours. That is why we bring together furniture for living, working, resting, and gathering.
+              <p className="mt-5 text-justify text-sm leading-7 text-[#58483a] sm:text-base">
+                At Shiva Furniture, we believe great furniture makes every space feel like home. Since 2012, we have been bringing comfort, style, and quality to homes through thoughtfully designed furniture.
               </p>
-              <p className="mt-3 text-sm leading-7 text-[#58483a] sm:text-base">
-                From a favourite reading chair to the dining table where everyone meets, our aim is to make it easier to find pieces that belong in your everyday life.
+              <p className="mt-3 text-justify text-sm leading-7 text-[#58483a] sm:text-base">
+                Since 2012, we have been bringing comfort, style, and quality to homes through thoughtfully designed furniture. lasting durability to create furniture that fits every lifestyle.
               </p>
               <Link to="/shop" className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#ab440d] transition hover:gap-3">
                 Explore our collection <ArrowRight size={16} />
               </Link>
             </div>
           </div>
-            <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+          <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
             {storyStats.map(({ value, label, icon: Icon }) => (
               <article
                 key={label}
@@ -170,7 +198,9 @@ const About = () => (
                   <Icon size={23} strokeWidth={1.8} />
                 </span>
                 <div>
-                  <p className="text-lg font-extrabold leading-tight text-[#351d0e] sm:text-xl">{value}</p>
+                  <p className="text-lg font-extrabold leading-tight text-[#351d0e] sm:text-xl">
+                    <AnimatedCount value={value} />
+                  </p>
                   <p className="mt-1 text-[11px] leading-4 text-[#806d5d] sm:text-xs">{label}</p>
                 </div>
               </article>
@@ -178,6 +208,54 @@ const About = () => (
           </div>
         </PageContainer>
       </section>
+
+      <section className="py-12 sm:py-14 lg:py-16">
+        <PageContainer>
+          <div className="mx-auto max-w-[1080px] text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#ab440d]">Our journey</p>
+            <h2 className="mt-2 text-3xl font-extrabold leading-[1.05] tracking-tight text-[#351d0e] sm:text-4xl">
+              The Shiva <span className="text-[#ab440d]">Furniture's</span> Story
+            </h2>
+            <span className="mx-auto mt-4 block h-1 w-12 rounded-full bg-[#ab440d]" />
+          </div>
+
+          <div className="relative mx-auto mt-10 max-w-[980px] sm:mt-12">
+            <span className="absolute bottom-0 left-6 top-0 w-px bg-[#ab440d]/25 md:left-1/2" aria-hidden="true" />
+            <div className="space-y-8 md:space-y-10">
+              {journey.map(({ year, title, description, icon: Icon }, index) => (
+                <article
+                  key={year}
+                  className="relative grid grid-cols-[48px_minmax(0,1fr)] items-start gap-4 md:grid-cols-[minmax(0,1fr)_72px_minmax(0,1fr)] md:gap-7"
+                >
+                  <div className="col-start-1 row-start-1 flex flex-col items-center md:relative md:col-start-2 md:self-center">
+                    <span className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full border border-[#ab440d]/25 bg-[#ab440d] text-white shadow-[0_8px_20px_rgba(171,68,13,0.22)]">
+                      <Icon size={22} strokeWidth={1.8} />
+                    </span>
+                    <span
+                      className={`relative z-10 mt-2 rounded-full border border-[#ab440d]/30 bg-[#fffaf4] px-3 py-1 text-center text-sm font-extrabold text-[#ab440d] shadow-sm md:absolute md:top-1/2 md:mt-0 md:-translate-y-1/2 md:whitespace-nowrap ${index % 2 === 0
+                        ? "md:right-[calc(100%+12px)]"
+                        : "md:left-[calc(100%+12px)]"
+                        }`}
+                    >
+                      {year}
+                    </span>
+                  </div>
+
+                  <div
+                    className={`relative z-10 col-start-2 row-start-1 rounded-2xl border border-[#ead9c8] bg-white px-5 py-5 text-left shadow-[0_10px_28px_rgba(53,29,14,0.07)] md:row-start-1 md:px-6 md:py-6 ${index % 2 === 0 ? "md:col-start-3" : "md:col-start-1"
+                      }`}
+                  >
+                    <h3 className="text-base font-extrabold text-[#351d0e] sm:text-lg">{title}</h3>
+                    <p className="mt-2 text-justify text-sm leading-6 text-[#806d5d]">{description}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </PageContainer>
+      </section>
+
+
 
       <ShopByRoom />
 
@@ -191,7 +269,7 @@ const About = () => (
                 Why Choose <span className="text-[#ab440d]">Shiva Furniture's?</span>
               </h2>
               <span className="mt-3 block h-1 w-12 rounded-full bg-[#ab440d]" />
-              <p className="mt-4 max-w-sm text-sm leading-7 text-[#725d4b]">
+              <p className="mt-4 max-w-sm text-justify text-sm leading-7 text-[#725d4b]">
                 A thoughtful mix of comfort, practical design, and helpful service for the spaces you live in.
               </p>
             </div>
@@ -203,14 +281,14 @@ const About = () => (
                     <Icon size={22} />
                   </span>
                   <h3 className="mt-4 text-sm font-bold text-[#351d0e]">{title}</h3>
-                  <p className="mt-1.5 text-xs leading-5 text-[#806d5d]">{description}</p>
+                  <p className="mt-1.5 text-justify text-xs leading-5 text-[#806d5d]">{description}</p>
                 </article>
               ))}
             </div>
           </div>
         </PageContainer>
       </section>
-      
+
       <section className="pb-12">
         <PageContainer>
           <div className="relative isolate overflow-hidden rounded-[26px] bg-[#351d0e]">
@@ -221,7 +299,7 @@ const About = () => (
                 <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">
                   Let’s create your <span className="text-[#ab440d]">dream space.</span>
                 </h2>
-                <p className="mt-2 max-w-md text-sm leading-6 text-white/80">
+                <p className="mt-2 max-w-md text-justify text-sm leading-6 text-white/80">
                   Explore furniture for the moments and people that make a house feel like home.
                 </p>
                 <Link to="/shop" className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#ab440d] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#ab440d]">
