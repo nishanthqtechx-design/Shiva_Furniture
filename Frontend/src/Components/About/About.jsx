@@ -90,7 +90,7 @@ const journey = [
 const storyStats = [
   { value: "10,000+", label: "Happy Homes", icon: Armchair },
   { value: "500+", label: "Furniture Designs", icon: BadgeCheck },
-  { value: "5+", label: "Years of Trust", icon: Store },
+  { value: "13+", label: "Years of Trust", icon: Store },
   { value: "25,000+", label: "Satisfied Customers", icon: HeartHandshake },
 ];
 
