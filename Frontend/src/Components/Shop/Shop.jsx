@@ -213,10 +213,7 @@ const Shop = () => {
     updateParams({});
   };
 
-  const handleSearch = (event) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const nextSearch = String(formData.get("search") || "").trim();
+  const updateSearchParams = (nextSearch) => {
     const nextParams = new URLSearchParams(searchParams);
     nextParams.delete("room");
     nextParams.delete("page");
@@ -224,6 +221,16 @@ const Shop = () => {
     else nextParams.delete("search");
     setLoading(true);
     setSearchParams(nextParams);
+  };
+
+  const handleSearch = (event) => {
+    event.preventDefault();
+    const nextSearch = searchTerm.trim();
+    updateSearchParams(nextSearch);
+  };
+
+  const handleSearchChange = (event) => {
+    updateSearchParams(event.target.value);
   };
 
   const goToPage = (page) => {
@@ -465,10 +472,10 @@ const Shop = () => {
               <form onSubmit={handleSearch} className="shop-search-form flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-[#dccfc1] bg-white p-1.5 shadow-sm sm:max-w-[560px]">
                 <Search size={18} className="ml-2 shrink-0 text-[#4c392a]" />
                 <input
-                  key={searchTerm}
                   type="search"
                   name="search"
-                  defaultValue={searchTerm}
+                  value={searchTerm}
+                  onChange={handleSearchChange}
                   placeholder="Search furniture, e.g., sofa, bed, dining..."
                   aria-label="Search furniture"
                   className="min-w-0 flex-1 bg-transparent px-1 py-2 text-xs text-[#351d0e] outline-none placeholder:text-[#998b7e] sm:text-sm"
