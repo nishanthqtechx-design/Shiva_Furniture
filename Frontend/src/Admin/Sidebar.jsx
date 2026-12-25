@@ -381,7 +381,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
             if (tooltipState) setTooltipState(null);
           }}
           className={`admin-sidebar-nav relative z-20 flex-1 overflow-y-auto overflow-x-hidden py-3.5 ${
-            collapsed ? "space-y-3 px-2.5" : "space-y-5 px-3"
+            collapsed ? "flex flex-col justify-center space-y-3 px-2.5" : "space-y-5 px-3"
           }`}
         >
           {navGroups.map((group, groupIndex) => (
@@ -708,7 +708,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
               </NavLink>
             </div>
           ) : (
-            <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-white/[0.09] bg-white/[0.045] p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+            <div className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-white/[0.09] bg-white/[0.045] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
               <Link
                 to="/admin/profile"
                 onClick={() => {
