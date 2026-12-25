@@ -204,32 +204,56 @@ const FeaturedProducts = () => {
               Find your next favourite piece for home with our premium collection.
             </p>
           </div>
-          {!loading && !error && categories.length > 0 && (
-            <div className="featured-category-tabs" role="group" aria-label="Filter featured furniture by category">
-              <button
-                type="button"
-                aria-pressed={activeCategory === "all"}
-                onClick={() => selectCategory("all")}
-                className={`featured-category-tab${activeCategory === "all" ? " is-active" : ""}`}
-              >
-                <Grid2X2 size={17} />
-                All Furniture
-              </button>
-              {categories.map((category) => {
-                const CategoryIcon = getCategoryIcon(category);
-                return (
+          {!loading && !error && (
+            <div className="featured-products-header-actions">
+              {visibleProducts.length > 1 && sliderPageCount > 1 && (
+                <div className="featured-products-controls" aria-label="Featured product controls">
                   <button
-                    key={category}
                     type="button"
-                    aria-pressed={activeCategory === category}
-                    onClick={() => selectCategory(category)}
-                    className={`featured-category-tab${activeCategory === category ? " is-active" : ""}`}
+                    onClick={() => scrollToProduct(-1)}
+                    aria-label="Show previous product"
+                    className="featured-products-arrow"
                   >
-                    <CategoryIcon size={18} />
-                    {getCategoryLabel(category)}
+                    <ArrowLeft size={18} />
                   </button>
-                );
-              })}
+                  <button
+                    type="button"
+                    onClick={() => scrollToProduct(1)}
+                    aria-label="Show next product"
+                    className="featured-products-arrow"
+                  >
+                    <ArrowRight size={18} />
+                  </button>
+                </div>
+              )}
+              {categories.length > 0 && (
+                <div className="featured-category-tabs" role="group" aria-label="Filter featured furniture by category">
+                  <button
+                    type="button"
+                    aria-pressed={activeCategory === "all"}
+                    onClick={() => selectCategory("all")}
+                    className={`featured-category-tab${activeCategory === "all" ? " is-active" : ""}`}
+                  >
+                    <Grid2X2 size={17} />
+                    All Furniture
+                  </button>
+                  {categories.map((category) => {
+                    const CategoryIcon = getCategoryIcon(category);
+                    return (
+                      <button
+                        key={category}
+                        type="button"
+                        aria-pressed={activeCategory === category}
+                        onClick={() => selectCategory(category)}
+                        className={`featured-category-tab${activeCategory === category ? " is-active" : ""}`}
+                      >
+                        <CategoryIcon size={18} />
+                        {getCategoryLabel(category)}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -262,26 +286,6 @@ const FeaturedProducts = () => {
           visibleProducts.length ? (
             <>
               <div className="featured-products-carousel">
-                {sliderPageCount > 1 && (
-                  <div className="featured-products-controls" aria-label="Featured product controls">
-                    <button
-                      type="button"
-                      onClick={() => scrollToProduct(-1)}
-                      aria-label="Show previous product"
-                      className="featured-products-arrow"
-                    >
-                      <ArrowLeft size={18} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => scrollToProduct(1)}
-                      aria-label="Show next product"
-                      className="featured-products-arrow"
-                    >
-                      <ArrowRight size={18} />
-                    </button>
-                  </div>
-                )}
                 <div
                   key={activeCategory}
                   ref={sliderRef}

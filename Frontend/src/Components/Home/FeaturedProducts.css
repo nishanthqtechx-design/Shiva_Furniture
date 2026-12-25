@@ -48,6 +48,15 @@
   min-width: 280px;
 }
 
+.featured-products-header-actions {
+  display: flex;
+  flex: 1 1 57%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
 .featured-products-eyebrow {
   display: flex;
   align-items: center;
@@ -89,7 +98,7 @@
 
 .featured-category-tabs {
   display: flex;
-  flex: 1 1 57%;
+  width: 100%;
   align-items: center;
   justify-content: flex-start;
   gap: 9px;
@@ -383,6 +392,10 @@
   .featured-category-tabs {
     width: 100%;
     justify-content: flex-start;
+  }
+
+  .featured-products-header-actions {
+    width: 100%;
   }
 }
 
