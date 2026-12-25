@@ -834,9 +834,21 @@
   border: 1px solid #eee5d9;
   border-radius: 9px;
   background: #fffaf2;
-  color: #f1d2bf;
+  color: #ab440d;
   text-decoration: none;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+.products-row-actions a:first-child {
+  border-color: #b9e4dc;
+  background: #effaf7;
+  color: #0f766e;
+}
+
+.products-row-actions a:nth-child(2) {
+  border-color: #f3d1ad;
+  background: #fff6eb;
+  color: #ab440d;
 }
 
 .products-row-actions a:hover,
@@ -844,19 +856,25 @@
   transform: translateY(-1px);
   border-color: #ab440d;
   background: #fff1d9;
-  color: #f1d2bf;
+  color: #7c2d12;
+}
+
+.products-row-actions a:first-child:hover {
+  border-color: #0f766e;
+  background: #d8f3ec;
+  color: #115e59;
 }
 
 .products-row-actions .products-delete-action {
-  border-color: #f2e0de;
-  background: #fff6f5;
-  color: #c66d67;
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #dc2626;
 }
 
 .products-row-actions .products-delete-action:hover {
-  border-color: #e8b3ae;
-  background: #ffebe9;
-  color: #a83e38;
+  border-color: #dc2626;
+  background: #fee2e2;
+  color: #b91c1c;
 }
 
 .products-pagination {
