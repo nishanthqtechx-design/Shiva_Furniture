@@ -7,7 +7,7 @@
 .shop-page-hero {
   position: relative;
   display: flex;
-  min-height: 145px;
+  height: 140px;
   align-items: center;
   overflow: hidden;
   background: #f8eadd;
@@ -18,7 +18,7 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(90deg, #fffaf5 0%, rgba(255, 250, 245, 0.96) 32%, rgba(255, 250, 245, 0.72) 53%, rgba(255, 250, 245, 0.08) 100%);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.85) 32%, rgba(255, 255, 255, 0.85) 53%, rgba(255, 255, 255, 0.35) 100%);
   content: "";
 }
 
@@ -458,17 +458,31 @@
 }
 
 @media (max-width: 700px) {
-  .shop-page-hero {
-    min-height: 132px;
-  }
-
   .shop-page-hero::after {
-    background: linear-gradient(90deg, rgba(255, 250, 245, 0.98), rgba(255, 250, 245, 0.83) 70%, rgba(255, 250, 245, 0.52));
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.85) 70%, rgba(255, 255, 255, 0.35));
   }
 
   .shop-page-hero-content {
     padding-top: 13px;
     padding-bottom: 15px;
+  }
+
+  @media (min-width: 640px) {
+    .shop-page-hero {
+      height: 160px;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .shop-page-hero {
+      height: 170px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .shop-page-hero {
+      height: 180px;
+    }
   }
 
   .shop-breadcrumbs {

@@ -389,16 +389,16 @@ function ComboDetails() {
 
   return (
     <>
-      <section className="relative isolate overflow-hidden border-b border-[#efd8c0] bg-[#fff1e2]">
+      <section className="relative isolate h-[140px] overflow-hidden border-b border-[#efd8c0] bg-[#fff1e2] sm:h-[160px] md:h-[170px] lg:h-[180px]">
         <img
           src="/images/pageheader.png"
           alt=""
           aria-hidden="true"
           className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
         />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#fff5e9]/95 via-[#fff2e4]/80 to-[#fff2e4]/10" />
-        <PageContainer>
-          <div className="flex min-h-[92px] items-center py-3 sm:min-h-[108px]">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-white/95 via-white/85 to-white/35" />
+        <PageContainer className="h-full">
+          <div className="flex h-full items-center py-3">
             <div className="max-w-[65%]">
               <nav aria-label="Breadcrumb" className="mb-1.5 flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-[#765d49] sm:text-xs">
                 <Home size={13} aria-hidden="true" />

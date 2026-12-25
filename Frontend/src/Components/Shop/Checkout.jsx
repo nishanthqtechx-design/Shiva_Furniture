@@ -995,13 +995,13 @@ const Checkout = () => {
 
   return (
     <>
-      <section aria-labelledby="checkout-page-title" className="relative flex min-h-[126px] items-center overflow-hidden bg-[#fff3e6] text-[#351d0e] sm:min-h-[142px]">
+      <section aria-labelledby="checkout-page-title" className="relative flex h-[140px] items-center overflow-hidden bg-[#fff3e6] text-[#351d0e] sm:h-[160px] md:h-[170px] lg:h-[180px]">
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: "url('/images/pageheader.png')" }}
         />
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#fff5eb]/95 via-[#fff5eb]/75 to-[#fff5eb]/10" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/85 to-white/35" />
         <PageContainer className="relative z-10 py-4">
           <nav aria-label="Breadcrumb" className="mb-2 flex items-center gap-2 text-[11px] font-medium text-[#49372c] sm:text-xs">
             <Link to="/" className="hover:text-[#ab440d]">Home</Link>
