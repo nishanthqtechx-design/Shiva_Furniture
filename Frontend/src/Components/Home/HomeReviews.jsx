@@ -26,7 +26,9 @@ const HomeReviews = () => {
   const [error, setError] = useState("");
   const [activeDot, setActiveDot] = useState(0);
   const sliderRef = useRef(null);
+  const loopStartRef = useRef(null);
   const dotCount = Math.min(4, Math.max(1, reviews.length));
+  const displayedReviews = reviews.length > 1 ? [...reviews, ...reviews] : reviews;
   const averageRating = reviews.length
     ? (reviews.reduce((total, review) => total + Number(review.rating || 0), 0) / reviews.length).toFixed(1)
     : "0.0";
@@ -75,7 +77,11 @@ const HomeReviews = () => {
   const scrollToDot = (index) => {
     const slider = sliderRef.current;
     if (!slider) return;
-    const maxScrollLeft = slider.scrollWidth - slider.clientWidth;
+    const loopStart = loopStartRef.current;
+    const cycleWidth = loopStart && slider.firstElementChild
+      ? loopStart.getBoundingClientRect().left - slider.firstElementChild.getBoundingClientRect().left + slider.scrollLeft
+      : slider.scrollWidth - slider.clientWidth;
+    const maxScrollLeft = Math.max(0, Math.min(slider.scrollWidth - slider.clientWidth, cycleWidth - slider.clientWidth));
     slider.scrollTo({
       left: dotCount > 1 ? (index / (dotCount - 1)) * maxScrollLeft : 0,
       behavior: "smooth",
@@ -86,9 +92,21 @@ const HomeReviews = () => {
   const updateActiveDot = () => {
     const slider = sliderRef.current;
     if (!slider) return;
-    const maxScrollLeft = slider.scrollWidth - slider.clientWidth;
+    const loopStart = loopStartRef.current;
+    const firstCard = slider.firstElementChild;
+    const cycleWidth = loopStart && firstCard
+      ? loopStart.getBoundingClientRect().left - firstCard.getBoundingClientRect().left + slider.scrollLeft
+      : slider.scrollWidth - slider.clientWidth;
+    if (loopStart && slider.scrollLeft >= cycleWidth - 1) {
+      slider.style.scrollBehavior = "auto";
+      slider.scrollLeft = 0;
+      slider.style.scrollBehavior = "";
+      setActiveDot(0);
+      return;
+    }
+    const maxScrollLeft = Math.max(0, Math.min(slider.scrollWidth - slider.clientWidth, cycleWidth - slider.clientWidth));
     setActiveDot(maxScrollLeft > 0
-      ? Math.round((slider.scrollLeft / maxScrollLeft) * (dotCount - 1))
+      ? Math.min(dotCount - 1, Math.round((slider.scrollLeft / maxScrollLeft) * (dotCount - 1)))
       : 0);
   };
 
@@ -107,16 +125,15 @@ const HomeReviews = () => {
       const currentCard = slider?.firstElementChild;
       if (!slider || !currentCard) return;
 
-      const maxScrollLeft = slider.scrollWidth - slider.clientWidth;
+      const loopStart = loopStartRef.current;
+      if (!loopStart) return;
+      const cycleWidth = loopStart.getBoundingClientRect().left - currentCard.getBoundingClientRect().left + slider.scrollLeft;
+      const maxScrollLeft = Math.min(slider.scrollWidth - slider.clientWidth, cycleWidth);
       if (maxScrollLeft <= 0) return;
 
       const gap = Number.parseFloat(window.getComputedStyle(slider).columnGap) || 0;
       const nextScrollLeft = slider.scrollLeft + currentCard.getBoundingClientRect().width + gap;
-      if (slider.scrollLeft >= maxScrollLeft - 1) {
-        slider.scrollTo({ left: 0, behavior: "smooth" });
-      } else {
-        slider.scrollTo({ left: Math.min(nextScrollLeft, maxScrollLeft), behavior: "smooth" });
-      }
+      slider.scrollTo({ left: Math.min(nextScrollLeft, maxScrollLeft), behavior: "smooth" });
     }, 4000);
 
     return () => window.clearInterval(timer);
@@ -209,7 +226,8 @@ const HomeReviews = () => {
               className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-1 pb-3"
               aria-label="Customer reviews"
             >
-            {reviews.map((review) => {
+            {displayedReviews.map((review, index) => {
+              const isLoopCopy = index >= reviews.length;
               const productName = review.product_name || review.combo_name;
               const normalizedProductName = (productName || "").toLowerCase();
               const ProductIcon = normalizedProductName.includes("bed")
@@ -223,7 +241,9 @@ const HomeReviews = () => {
                       : Armchair;
               return (
               <div
-                key={review.id}
+                key={`${review.id}-${isLoopCopy ? "loop" : "original"}`}
+                ref={isLoopCopy && index === reviews.length ? loopStartRef : undefined}
+                aria-hidden={isLoopCopy || undefined}
                 className="w-[min(85vw,400px)] shrink-0 snap-start sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)] xl:w-[calc((100%-3rem)/4)]"
               >
                 <article className="flex min-h-[264px] h-full flex-col rounded-[24px] border border-[#f6e1d3] bg-[linear-gradient(145deg,#fffdfa_0%,#fffaf6_100%)] p-4 shadow-[0_9px_20px_rgba(171, 68, 13,0.10)] sm:p-5">
