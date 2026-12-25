@@ -238,7 +238,7 @@
   color: #8b8178;
 }
 
-.storefront-nav-search button {
+.storefront-nav-search > button[type="submit"] {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
@@ -252,7 +252,7 @@
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
-.storefront-nav-search button:hover {
+.storefront-nav-search > button[type="submit"]:hover {
   transform: scale(1.05);
   box-shadow: 0 4px 10px rgba(171, 68, 13, 0.25);
 }
@@ -593,7 +593,7 @@
   .storefront-mega-feature > img,
   .storefront-mega-category,
   .storefront-mega-category-image img,
-  .storefront-nav-search button {
+  .storefront-nav-search > button[type="submit"] {
     transition: none;
   }
 }
