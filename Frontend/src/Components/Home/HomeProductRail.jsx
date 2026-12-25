@@ -110,10 +110,15 @@ export default function HomeProductRail({
     const nextIndex = currentIndex + direction;
     const nextScroll = nextIndex * step;
 
+    if (direction > 0 && nextScroll > maxScroll) {
+      slider.style.scrollBehavior = "auto";
+      slider.scrollTo({ left: 0, behavior: "auto" });
+      slider.style.scrollBehavior = "";
+      return;
+    }
+
     slider.scrollTo({
-      left: direction > 0
-        ? (nextScroll <= maxScroll ? nextScroll : 0)
-        : (nextScroll >= 0 ? nextScroll : maxScroll),
+      left: direction > 0 ? nextScroll : (nextScroll >= 0 ? nextScroll : maxScroll),
       behavior: "smooth",
     });
   }, []);

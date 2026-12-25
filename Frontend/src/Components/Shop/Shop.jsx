@@ -79,7 +79,9 @@ const Shop = () => {
   const sort = searchParams.get("sort") || "featured";
   const requestedPage = Number(searchParams.get("page"));
   const currentPage = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-  const [filterOpen, setFilterOpen] = useState(true);
+  const [filterOpen, setFilterOpen] = useState(
+    () => window.matchMedia("(min-width: 1024px)").matches,
+  );
   const productsPerPage = filterOpen ? 12 : 15;
   const productParams = useMemo(() => {
     const params = {
@@ -127,6 +129,16 @@ const Shop = () => {
   const sortButtonRef = useRef(null);
   const priceDraft = priceEdit?.query === searchParams.toString() ? priceEdit.value : maxPrice;
   const selectedSortLabel = SORT_OPTIONS.find((option) => option.value === sort)?.label || "Featured";
+
+  useEffect(() => {
+    const desktopBreakpoint = window.matchMedia("(min-width: 1024px)");
+    const closeFiltersOnSmallScreens = (event) => {
+      if (!event.matches) setFilterOpen(false);
+    };
+
+    desktopBreakpoint.addEventListener("change", closeFiltersOnSmallScreens);
+    return () => desktopBreakpoint.removeEventListener("change", closeFiltersOnSmallScreens);
+  }, []);
 
   useEffect(() => {
     if (!sortOpen) return undefined;

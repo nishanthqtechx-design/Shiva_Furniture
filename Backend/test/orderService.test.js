@@ -46,3 +46,38 @@ test("order details recover a missing item image from stored product data", asyn
 
   assert.equal(order.items[0].image, "/uploads/products/steel-table.webp");
 });
+
+test("shipping status accepts blank optional tracking and courier details", async () => {
+  const orderRow = {
+    id: 22,
+    order_id: "SH-ORD-022",
+    total_amount: 2500,
+    subtotal: 2500,
+    express_delivery: 0,
+  };
+  let updateValues;
+  const pool = {
+    async execute(query, values = []) {
+      if (query.startsWith("SELECT status, tracking_number")) {
+        return [[{ status: "Order Placed", tracking_number: null, courier_name: null, shipped_at: null }]];
+      }
+      if (query.startsWith("UPDATE orders SET")) {
+        updateValues = values;
+        return [{ affectedRows: 1 }];
+      }
+      if (query.startsWith("SELECT * FROM orders")) return [[orderRow]];
+      if (query.includes("FROM `address`")) return [[]];
+      if (query.includes("FROM order_items")) return [[]];
+      throw new Error(`Unexpected query: ${query}`);
+    },
+  };
+  const service = createOrderService(pool);
+
+  await service.updateStatus(22, {
+    status: "Shipping",
+    tracking_number: "",
+    courier_name: "",
+  });
+
+  assert.deepEqual(updateValues, ["Shipping", null, null, 22]);
+});

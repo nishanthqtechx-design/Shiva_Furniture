@@ -4,17 +4,15 @@ const pendingRequests = new Map();
 
 export function peekCachedRequest(key) {
   const entry = cache.get(key);
-  if (!entry || entry.expiresAt <= Date.now()) {
-    cache.delete(key);
-    return undefined;
-  }
-  return entry.value;
+  return entry?.value;
 }
 
 export function getCachedRequest(key, request, { force = false } = {}) {
+  const cachedEntry = cache.get(key);
   if (!force) {
-    const cachedValue = peekCachedRequest(key);
-    if (cachedValue !== undefined) return Promise.resolve(cachedValue);
+    if (cachedEntry && cachedEntry.expiresAt > Date.now()) {
+      return Promise.resolve(cachedEntry.value);
+    }
     const pendingRequest = pendingRequests.get(key);
     if (pendingRequest) return pendingRequest;
   }
@@ -22,8 +20,17 @@ export function getCachedRequest(key, request, { force = false } = {}) {
   const pendingRequest = Promise.resolve()
     .then(request)
     .then((value) => {
+      const now = Date.now();
+      for (const [cachedKey, entry] of cache) {
+        if (cachedKey !== key && entry.expiresAt <= now) cache.delete(cachedKey);
+      }
       cache.set(key, { value, expiresAt: Date.now() + CACHE_TTL });
       return value;
+    })
+    .catch((error) => {
+      if (!cachedEntry) throw error;
+      console.error(`Cached request refresh failed for "${key}":`, error);
+      return cachedEntry.value;
     })
     .finally(() => {
       if (pendingRequests.get(key) === pendingRequest) pendingRequests.delete(key);
