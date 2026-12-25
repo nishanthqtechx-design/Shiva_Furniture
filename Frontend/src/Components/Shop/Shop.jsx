@@ -431,7 +431,7 @@ const Shop = () => {
 
             <FilterSection title="Customer rating">
               <div className="space-y-0.5">
-                {[4, 3].map((rating) => (
+                {[4, 3, 2, 1].map((rating) => (
                   <label key={rating} className="group flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[10px] text-[#47382b] transition hover:bg-[#fff7ed]">
                     <input
                       type="checkbox"

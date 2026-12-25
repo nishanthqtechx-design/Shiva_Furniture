@@ -189,6 +189,7 @@ function createProductController(productService) {
       const excludeComboProducts = request.query.exclude_combo_products === "true";
       const minPrice = typeof request.query.minPrice === "string" ? Number(request.query.minPrice) : undefined;
       const maxPrice = typeof request.query.maxPrice === "string" ? Number(request.query.maxPrice) : undefined;
+      const minRating = typeof request.query.minRating === "string" ? Number(request.query.minRating) : undefined;
       const sort = typeof request.query.sort === "string" ? request.query.sort : undefined;
       return response.json(await productService.list({
         page,
@@ -199,6 +200,7 @@ function createProductController(productService) {
         excludeComboProducts,
         minPrice: Number.isFinite(minPrice) && minPrice >= 0 ? minPrice : undefined,
         maxPrice: Number.isFinite(maxPrice) && maxPrice >= 0 ? maxPrice : undefined,
+        minRating: Number.isFinite(minRating) && minRating >= 1 && minRating <= 5 ? minRating : undefined,
         sort,
       }));
     } catch (error) {
