@@ -118,10 +118,16 @@ const About = () => (
                   className="relative grid grid-cols-[48px_minmax(0,1fr)] items-start gap-4 md:grid-cols-[minmax(0,1fr)_72px_minmax(0,1fr)] md:gap-7"
                 >
                   <div className="col-start-1 row-start-1 flex flex-col items-center md:col-start-2">
-                    <span className="rounded-full border border-[#ab440d]/30 bg-[#fffaf4] px-3 py-1 text-xs font-extrabold text-[#ab440d] shadow-sm">
+                    <span
+                      className={`rounded-full border border-[#ab440d]/30 bg-[#fffaf4] px-3 py-1 text-xs font-extrabold text-[#ab440d] shadow-sm md:absolute md:top-0 md:whitespace-nowrap ${
+                        index % 2 === 0
+                          ? "md:left-[calc(50%+12px)]"
+                          : "md:right-[calc(50%+12px)]"
+                      }`}
+                    >
                       {year}
                     </span>
-                    <span className="relative z-10 mt-3 flex h-12 w-12 items-center justify-center rounded-full border border-[#ab440d]/25 bg-[#ab440d] text-white shadow-[0_8px_20px_rgba(171,68,13,0.22)]">
+                    <span className="relative z-10 mt-3 flex h-12 w-12 items-center justify-center rounded-full border border-[#ab440d]/25 bg-[#ab440d] text-white shadow-[0_8px_20px_rgba(171,68,13,0.22)] md:mt-10">
                       <Icon size={22} strokeWidth={1.8} />
                     </span>
                   </div>
