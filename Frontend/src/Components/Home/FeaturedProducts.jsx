@@ -172,7 +172,7 @@ const FeaturedProducts = () => {
       }
 
       scrollToProduct(1);
-    }, 5000);
+    }, 2500);
 
     return () => window.clearInterval(intervalId);
   }, [error, loading, scrollToProduct, sliderPageCount, visibleProducts.length]);
