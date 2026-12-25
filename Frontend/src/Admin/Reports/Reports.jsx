@@ -487,21 +487,18 @@ function Reports() {
                                 ? formatCurrency(Number(value), { compact: false })
                                 : Number(value).toLocaleString("en-IN");
                     return (
-                        <article key={key} className={`reports-stat-card reports-stat-${key} group relative flex min-h-24 items-center gap-3 overflow-hidden rounded-xl border bg-white/95 px-4 py-4 shadow-[0_8px_24px_rgba(74,46,25,0.08)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(74,46,25,0.14)] sm:gap-4 sm:px-5 ${style.border}`}>
-                            <div className={`absolute inset-y-4 left-0 w-1 rounded-r-full bg-gradient-to-b ${style.accent}`} />
-                            <div className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-lg transition-transform duration-200 group-hover:scale-105 sm:h-12 sm:w-12 ${style.gradient} ${style.shadow}`}>
-                                <Icon size={20} />
+                        <article key={key} className={`reports-stat-card reports-stat-${key}`}>
+                            <span className="reports-stat-accent" aria-hidden="true" />
+                            <div className="reports-stat-icon">
+                                <Icon size={22} />
                             </div>
-                            <div className="relative z-10 min-w-0">
-                                <p className="mb-1 truncate text-xs font-bold tracking-wide text-secondary-light">{label}</p>
-                                <p title={formattedValue} className={`truncate text-xl font-black leading-none sm:text-2xl ${key === "netProfit" && !incomplete && Number(value) < 0 ? "text-rose-600" : "text-secondary-dark"}`}>
+                            <div className="reports-stat-copy">
+                                <p>{label}</p>
+                                <h3 title={formattedValue} className={key === "netProfit" && !incomplete && Number(value) < 0 ? "is-negative" : ""}>
                                     {formattedValue}
-                                </p>
-                                <p className="mt-1 text-[10px] font-medium text-stone-500">
-                                    {incomplete ? "FIFO cost data needed" : "Selected date range"}
-                                </p>
+                                </h3>
+                                <span>{incomplete ? "FIFO cost data needed" : "Selected date range"}</span>
                             </div>
-                            <div className={`reports-stat-watermark pointer-events-none absolute -right-1 bottom-1 text-6xl ${style.watermark}`}><Icon /></div>
                         </article>
                     );
                 })}

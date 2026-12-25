@@ -242,13 +242,13 @@ export default function StockMovementHistory() {
                     { label: "Audit records", value: movements.length, detail: `of ${pagination.total || 0} matching movements`, Icon: FiActivity, color: "records" },
                 ].map(({ label, value, detail, Icon, color }) => (
                     <article key={label} className={`movement-summary-card movement-summary-${color}`}>
-                        <span className="movement-summary-icon"><Icon size={20} /></span>
-                        <div>
+                        <span className="movement-summary-accent" aria-hidden="true" />
+                        <span className="movement-summary-icon"><Icon size={22} /></span>
+                        <div className="movement-summary-copy">
                             <small>{label}</small>
                             <strong>{loading ? "—" : value.toLocaleString("en-IN")}</strong>
                             <p>{detail}</p>
                         </div>
-                        <Icon className="movement-summary-watermark" size={58} />
                     </article>
                 ))}
             </section>

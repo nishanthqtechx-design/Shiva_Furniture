@@ -262,54 +262,24 @@ const Users = ({ initialTab = "All" }) => {
 
                 {/* Stat Cards */}
                 <div className="customers-stats mb-6 grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-4">
-                    <div className="customers-stat-card customers-stat-total group relative flex min-h-24 items-center gap-4 overflow-hidden rounded-xl border border-orange-100/80 bg-white/95 px-5 py-4 shadow-[0_8px_24px_rgba(74,46,25,0.08)] transition-all duration-200 hover:-translate-y-1 hover:border-orange-200 hover:shadow-[0_14px_30px_rgba(74,46,25,0.14)]">
-                        <div className="absolute inset-y-4 left-0 w-1 rounded-r-full bg-gradient-to-b from-orange-400 to-orange-700" />
-                        <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-orange-500 to-orange-800 text-white shadow-lg shadow-orange-200/70 transition-transform duration-200 group-hover:scale-105">
-                            <FiUserPlus size={22} />
+                    {[
+                        { label: "Total accounts", value: totalUsers.toLocaleString("en-IN"), sub: "All registered users", Icon: FiUserPlus, tone: "total" },
+                        { label: "Active", value: activeUsers.toLocaleString("en-IN"), sub: "Accounts in good standing", Icon: FiUserPlus, tone: "active" },
+                        { label: "Inactive", value: inactiveUsers.toLocaleString("en-IN"), sub: "Accounts needing review", Icon: FiUserX, tone: "inactive" },
+                        { label: "Administrators", value: adminUsers.toLocaleString("en-IN"), sub: `${adminPct}% of all accounts`, Icon: FiUserPlus, tone: "admin" },
+                    ].map(({ label, value, sub, Icon, tone }) => (
+                        <div key={label} className={`customers-stat-card customers-stat-${tone}`}>
+                            <span className="customers-stat-accent" aria-hidden="true" />
+                            <div className="customers-stat-icon">
+                                <Icon size={22} />
+                            </div>
+                            <div className="customers-stat-copy">
+                                <p>{label}</p>
+                                <h3>{value}</h3>
+                                <span>{sub}</span>
+                            </div>
                         </div>
-                        <div className="relative z-10">
-                            <p className="mb-1 text-xs font-bold tracking-wide text-orange-800">Total accounts</p>
-                            <h3 className="mb-1 text-3xl font-black leading-none text-slate-900">{totalUsers.toLocaleString()}</h3>
-                            <p className="text-[10px] font-medium text-stone-500">All registered users</p>
-                        </div>
-                        <FiUserPlus className="customers-stat-watermark pointer-events-none absolute -right-1 bottom-1 text-orange-300/20" size={60} />
-                    </div>
-                    <div className="customers-stat-card customers-stat-active group relative flex min-h-24 items-center gap-4 overflow-hidden rounded-xl border border-emerald-100/80 bg-white/95 px-5 py-4 shadow-[0_8px_24px_rgba(74,46,25,0.08)] transition-all duration-200 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-[0_14px_30px_rgba(74,46,25,0.14)]">
-                        <div className="absolute inset-y-4 left-0 w-1 rounded-r-full bg-gradient-to-b from-emerald-400 to-emerald-600" />
-                        <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-lg shadow-emerald-200/70 transition-transform duration-200 group-hover:scale-105">
-                            <FiUserPlus size={22} />
-                        </div>
-                        <div className="relative z-10">
-                            <p className="mb-1 text-xs font-bold tracking-wide text-emerald-800">Active</p>
-                            <h3 className="mb-1 text-3xl font-black leading-none text-slate-900">{activeUsers.toLocaleString()}</h3>
-                            <p className="text-[10px] font-medium text-stone-500">Accounts in good standing</p>
-                        </div>
-                        <FiUserPlus className="customers-stat-watermark pointer-events-none absolute -right-1 bottom-1 text-emerald-300/20" size={60} />
-                    </div>
-                    <div className="customers-stat-card customers-stat-inactive group relative flex min-h-24 items-center gap-4 overflow-hidden rounded-xl border border-amber-100/80 bg-white/95 px-5 py-4 shadow-[0_8px_24px_rgba(74,46,25,0.08)] transition-all duration-200 hover:-translate-y-1 hover:border-amber-200 hover:shadow-[0_14px_30px_rgba(74,46,25,0.14)]">
-                        <div className="absolute inset-y-4 left-0 w-1 rounded-r-full bg-gradient-to-b from-amber-400 to-amber-600" />
-                        <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-lg shadow-amber-200/70 transition-transform duration-200 group-hover:scale-105">
-                            <FiUserX size={22} />
-                        </div>
-                        <div className="relative z-10">
-                            <p className="mb-1 text-xs font-bold tracking-wide text-amber-800">Inactive</p>
-                            <h3 className="mb-1 text-3xl font-black leading-none text-slate-900">{inactiveUsers.toLocaleString()}</h3>
-                            <p className="text-[10px] font-medium text-stone-500">Accounts needing review</p>
-                        </div>
-                        <FiUserX className="customers-stat-watermark pointer-events-none absolute -right-1 bottom-1 text-amber-300/20" size={60} />
-                    </div>
-                    <div className="customers-stat-card customers-stat-admin group relative flex min-h-24 items-center gap-4 overflow-hidden rounded-xl border border-orange-100/80 bg-white/95 px-5 py-4 shadow-[0_8px_24px_rgba(74,46,25,0.08)] transition-all duration-200 hover:-translate-y-1 hover:border-orange-200 hover:shadow-[0_14px_30px_rgba(74,46,25,0.14)]">
-                        <div className="absolute inset-y-4 left-0 w-1 rounded-r-full bg-gradient-to-b from-orange-400 to-orange-700" />
-                        <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-orange-500 to-orange-800 text-white shadow-lg shadow-orange-200/70 transition-transform duration-200 group-hover:scale-105">
-                            <FiUserPlus size={22} />
-                        </div>
-                        <div className="relative z-10">
-                            <p className="mb-1 text-xs font-bold tracking-wide text-orange-800">Administrators</p>
-                            <h3 className="mb-1 text-3xl font-black leading-none text-slate-900">{adminUsers.toLocaleString()}</h3>
-                            <p className="text-[10px] font-medium text-stone-500">{adminPct}% of all accounts</p>
-                        </div>
-                        <FiUserPlus className="customers-stat-watermark pointer-events-none absolute -right-1 bottom-1 text-orange-300/20" size={60} />
-                    </div>
+                    ))}
                 </div>
 
                 {/* Filter Bar */}
