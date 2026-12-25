@@ -33,6 +33,10 @@
   border-radius: 16px;
 }
 
+.home-product-rail-item {
+  scroll-snap-stop: always;
+}
+
 .home-product-rail--split {
   padding-top: 24px;
   padding-bottom: 42px;

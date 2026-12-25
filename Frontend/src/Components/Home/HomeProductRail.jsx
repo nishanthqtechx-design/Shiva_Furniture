@@ -30,6 +30,7 @@ export default function HomeProductRail({
   emptyMessage,
   sortProducts,
   layout = "standard",
+  autoSwipe = false,
 }) {
   const cacheKey = `home:product-rail:${id}`;
   const cachedProducts = peekCachedRequest(cacheKey);
@@ -38,6 +39,8 @@ export default function HomeProductRail({
   const [error, setError] = useState("");
   const [activeOfferCategory, setActiveOfferCategory] = useState("all");
   const sliderRef = useRef(null);
+  const isCarouselHovered = useRef(false);
+  const isCarouselFocused = useRef(false);
   const isSplitLayout = layout === "split";
   const isOfferLayout = layout === "offers";
 
@@ -92,13 +95,28 @@ export default function HomeProductRail({
       .finally(() => setLoading(false));
   };
 
-  const scrollProducts = (direction) => {
-    if (!sliderRef.current) return;
-    sliderRef.current.scrollBy({
-      left: direction * sliderRef.current.clientWidth * 0.8,
+  const scrollProducts = useCallback((direction) => {
+    const slider = sliderRef.current;
+    if (!slider) return;
+    const firstItem = slider.firstElementChild;
+    if (!firstItem) return;
+    const gap = Number.parseFloat(window.getComputedStyle(slider).columnGap) || 0;
+    const itemWidth = firstItem.getBoundingClientRect().width;
+    const step = itemWidth + gap;
+    if (!step) return;
+
+    const maxScroll = slider.scrollWidth - slider.clientWidth;
+    const currentIndex = Math.round(slider.scrollLeft / step);
+    const nextIndex = currentIndex + direction;
+    const nextScroll = nextIndex * step;
+
+    slider.scrollTo({
+      left: direction > 0
+        ? (nextScroll <= maxScroll ? nextScroll : 0)
+        : (nextScroll >= 0 ? nextScroll : maxScroll),
       behavior: "smooth",
     });
-  };
+  }, []);
 
   const offerCategories = useMemo(() => OFFER_CATEGORIES.filter(({ pattern }) =>
     products.some((product) => matchesOfferCategory(product, pattern)),
@@ -110,6 +128,32 @@ export default function HomeProductRail({
       ? products.filter((product) => matchesOfferCategory(product, category.pattern))
       : products;
   }, [activeOfferCategory, isOfferLayout, offerCategories, products]);
+
+  useEffect(() => {
+    if (
+      !autoSwipe ||
+      loading ||
+      error ||
+      visibleProducts.length < 2 ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return undefined;
+    }
+
+    const intervalId = window.setInterval(() => {
+      if (
+        isCarouselHovered.current ||
+        isCarouselFocused.current ||
+        document.visibilityState !== "visible"
+      ) {
+        return;
+      }
+      scrollProducts(1);
+    }, 2500);
+
+    return () => window.clearInterval(intervalId);
+  }, [autoSwipe, error, loading, scrollProducts, visibleProducts.length]);
+
   const maximumDiscount = useMemo(() => Math.max(0, ...products.map((product) => {
     const mrp = Number(product.mrp) || 0;
     const price = Number(product.offer_price ?? product.selling_price ?? product.mrp) || 0;
@@ -204,6 +248,14 @@ export default function HomeProductRail({
     <section
       id={id}
       className={`home-product-rail py-12 sm:py-14${isSplitLayout ? " home-product-rail--split" : ""}${isOfferLayout ? " home-product-rail--offers" : ""}`}
+      onPointerEnter={() => { isCarouselHovered.current = true; }}
+      onPointerLeave={() => { isCarouselHovered.current = false; }}
+      onFocusCapture={() => { isCarouselFocused.current = true; }}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          isCarouselFocused.current = false;
+        }
+      }}
     >
       <PageContainer>
         {isSplitLayout ? (
