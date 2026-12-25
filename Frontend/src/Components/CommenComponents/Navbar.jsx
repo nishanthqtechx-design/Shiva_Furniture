@@ -49,6 +49,19 @@ function getCategoryImage(images) {
   }
 }
 
+function getProductImage(product) {
+  if (product.image) return resolveMediaUrl(product.image);
+  if (Array.isArray(product.images)) return resolveMediaUrl(product.images[0] || "");
+  if (typeof product.images !== "string" || !product.images) return "";
+
+  try {
+    const parsedImages = JSON.parse(product.images);
+    return resolveMediaUrl(Array.isArray(parsedImages) ? parsedImages[0] : "");
+  } catch {
+    return resolveMediaUrl(product.images);
+  }
+}
+
 const Navbar = () => {
 
   const { user, logout, profileName } = useContext(AuthContext);
@@ -62,6 +75,9 @@ const Navbar = () => {
   const [roomsMenu, setRoomsMenu] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchSuggestions, setSearchSuggestions] = useState([]);
+  const [searchSuggestionsOpen, setSearchSuggestionsOpen] = useState(false);
+  const [searchLoading, setSearchLoading] = useState(false);
   const [categories, setCategories] = useState([]);
   const [roomLinks, setRoomLinks] = useState(ALL_ROOM_LINKS); // show all optimistically
   const [categoryMenu, setCategoryMenu] = useState(false);
@@ -89,6 +105,7 @@ const Navbar = () => {
   const pagesRef = useRef();
   const cartTriggerRef = useRef(null);
   const wishlistTriggerRef = useRef(null);
+  const searchRef = useRef(null);
 
   const confirmLogout = () => {
     logout();
@@ -153,12 +170,50 @@ const Navbar = () => {
         setPagesMenu(false);
       }
 
+      if (searchRef.current && !searchRef.current.contains(e.target)) {
+        setSearchSuggestionsOpen(false);
+      }
+
     };
 
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
 
   }, []);
+
+  useEffect(() => {
+    const query = searchQuery.trim();
+    if (!query) {
+      return undefined;
+    }
+
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      setSearchLoading(true);
+      try {
+        const { data } = await api.get("/products", {
+          params: { page: 1, limit: 8, search: query, status: "Active" },
+        });
+        if (!cancelled) {
+          setSearchSuggestions(Array.isArray(data?.products) ? data.products : []);
+          setSearchSuggestionsOpen(true);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          console.error("Live product search failed:", error);
+          setSearchSuggestions([]);
+          setSearchSuggestionsOpen(true);
+        }
+      } finally {
+        if (!cancelled) setSearchLoading(false);
+      }
+    }, 250);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [searchQuery]);
 
   // Fetch categories
   useEffect(() => {
@@ -224,8 +279,16 @@ const Navbar = () => {
     const query = searchQuery.trim();
     if (!query) return;
     navigate(`/shop?search=${encodeURIComponent(query)}`);
+    setSearchSuggestionsOpen(false);
     setSearchOpen(false);
     closeMobileMenu();
+  };
+  const handleSuggestionClick = (product) => {
+    const identifier = String(product.url_slug || product.id || product.product_id || "");
+    if (!identifier) return;
+    navigate(`/products/${encodeURIComponent(identifier)}`);
+    setSearchQuery("");
+    setSearchSuggestionsOpen(false);
   };
   const featuredCollectionImage = categories.length > 0
     ? getCategoryImage(categories[0].images)
@@ -481,19 +544,66 @@ const Navbar = () => {
             </div>
           </div>
 
-          <form onSubmit={handleSearch} className="storefront-nav-search hidden xl:flex">
+          <form
+            ref={searchRef}
+            onSubmit={handleSearch}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setSearchSuggestionsOpen(false);
+            }}
+            className="storefront-nav-search hidden xl:flex"
+          >
             <Search size={20} aria-hidden="true" />
             <label htmlFor="desktop-furniture-search" className="sr-only">Search furniture</label>
             <input
               id="desktop-furniture-search"
               type="search"
               value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
+              onChange={(event) => {
+                const value = event.target.value;
+                setSearchQuery(value);
+                if (value.trim()) {
+                  setSearchSuggestionsOpen(true);
+                } else {
+                  setSearchSuggestions([]);
+                  setSearchSuggestionsOpen(false);
+                  setSearchLoading(false);
+                }
+              }}
+              onFocus={() => {
+                if (searchQuery.trim()) setSearchSuggestionsOpen(true);
+              }}
               placeholder="Search furniture..."
             />
             <button type="submit" aria-label="Submit furniture search">
               <Search size={18} />
             </button>
+            {searchSuggestionsOpen && searchQuery.trim() && (
+              <div className="storefront-nav-search-results" role="listbox" aria-label="Product suggestions">
+                {searchLoading ? (
+                  <p className="storefront-nav-search-message">Searching products...</p>
+                ) : searchSuggestions.length > 0 ? (
+                  searchSuggestions.map((product) => (
+                    <button
+                      key={product.id || product.product_id || product.url_slug}
+                      type="button"
+                      role="option"
+                      onClick={() => handleSuggestionClick(product)}
+                      className="storefront-nav-search-result"
+                    >
+                      {getProductImage(product) && (
+                        <img src={getProductImage(product)} alt="" />
+                      )}
+                      <span>
+                        <strong>{product.name}</strong>
+                        {product.category && <small>{product.category}</small>}
+                      </span>
+                    </button>
+                  ))
+                ) : (
+                  <p className="storefront-nav-search-message">No matching products found.</p>
+                )}
+              </div>
+            )}
           </form>
 
           <div className="storefront-nav-actions ml-auto flex shrink-0 items-center gap-0.5 text-[#351d0e] sm:gap-2 xl:gap-3 xl:border-l xl:border-[#dfcbb5] xl:pl-3">
