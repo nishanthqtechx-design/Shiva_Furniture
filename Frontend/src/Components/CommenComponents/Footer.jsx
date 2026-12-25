@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Mail,
   Phone,
@@ -42,6 +42,7 @@ import {
 const Footer = () => {
   const [categories, setCategories] = useState([]);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const noTopMargin = pathname === "/contactus";
 
   const facebookUrl = import.meta.env.VITE_FACEBOOK_URL;
@@ -79,6 +80,13 @@ const Footer = () => {
     { label: "Privacy Policy", to: "/privacy-policy", icon: ShieldCheck },
   ];
 
+  const handleSubscribe = (event) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const email = String(formData.get("email") || "").trim();
+    navigate(`/contactus?email=${encodeURIComponent(email)}#contact-form`);
+  };
+
   return (
     <footer className={`${noTopMargin ? "" : "mt-20"} overflow-hidden bg-[#5a2612] text-white`}>
       <section
@@ -105,14 +113,16 @@ const Footer = () => {
 
             <form
               className="flex h-12 w-full overflow-hidden rounded-full border border-[#eadfd7] bg-white shadow-[0_8px_18px_rgba(80,43,20,0.12)]"
-              onSubmit={(event) => event.preventDefault()}
+              onSubmit={handleSubscribe}
             >
               <label className="flex min-w-0 flex-1 items-center gap-3 px-5">
                 <Mail size={22} className="shrink-0 text-[#ab440d]" />
                 <span className="sr-only">Email address</span>
                 <input
                   type="email"
+                  name="email"
                   placeholder="Enter your email address"
+                  required
                   className="min-w-0 flex-1 border-0 bg-transparent text-sm outline-none placeholder:text-[#77716d]"
                 />
               </label>
