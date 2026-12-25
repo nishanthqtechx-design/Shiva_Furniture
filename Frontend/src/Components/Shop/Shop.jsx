@@ -114,6 +114,8 @@ const Shop = () => {
     (productLoadState.key === productCacheKey ? productLoadState.data : undefined);
   const products = productResponse?.products || EMPTY_PRODUCTS;
   const pagination = productResponse?.pagination || { total: 0, totalPages: 1 };
+  const availableMinPrice = Number(productResponse?.priceRange?.min) || 0;
+  const availableMaxPrice = Number(productResponse?.priceRange?.max) || MAX_PRICE;
   const error = productLoadState.key === productCacheKey ? productLoadState.error : "";
   const [categories, setCategories] = useState(cachedCategories || []);
   const [categoryError, setCategoryError] = useState("");
@@ -360,23 +362,23 @@ const Shop = () => {
 
             <FilterSection title="Price range">
               <div className="mb-2 flex justify-between text-[10px] font-semibold text-[#594b3d]">
-                <span className="rounded-md bg-[#f7f1e9] px-2 py-1">₹0</span>
-                <span className="rounded-md bg-[#fff0df] px-2 py-1 text-[#ab440d]">{priceDraft >= MAX_PRICE ? "₹6,00,000+" : `₹${priceDraft.toLocaleString("en-IN")}`}</span>
+                <span className="rounded-md bg-[#f7f1e9] px-2 py-1">₹{availableMinPrice.toLocaleString("en-IN")}</span>
+                <span className="rounded-md bg-[#fff0df] px-2 py-1 text-[#ab440d]">₹{availableMaxPrice.toLocaleString("en-IN")}</span>
               </div>
               <div className="rounded-xl border border-[#f1e4d6] bg-[#fffcf8] px-2.5 py-2">
                 <input
                   type="range"
-                  min="10000"
-                  max={MAX_PRICE}
+                  min={availableMinPrice}
+                  max={availableMaxPrice}
                   step="5000"
-                  value={priceDraft}
+                  value={Math.min(availableMaxPrice, Math.max(availableMinPrice, priceDraft))}
                   aria-label="Maximum price"
                   onChange={(event) => setPriceEdit({
                     query: searchParams.toString(),
                     value: Number(event.target.value),
                   })}
-                  onPointerUp={() => updateParams({ maxPrice: priceDraft >= MAX_PRICE ? "" : priceDraft })}
-                  onKeyUp={() => updateParams({ maxPrice: priceDraft >= MAX_PRICE ? "" : priceDraft })}
+                  onPointerUp={() => updateParams({ maxPrice: priceDraft >= availableMaxPrice ? "" : priceDraft })}
+                  onKeyUp={() => updateParams({ maxPrice: priceDraft >= availableMaxPrice ? "" : priceDraft })}
                   className="h-2 w-full cursor-pointer accent-[#ab440d]"
                 />
               </div>
