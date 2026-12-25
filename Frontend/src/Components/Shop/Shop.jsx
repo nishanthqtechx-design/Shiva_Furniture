@@ -369,7 +369,11 @@ const Shop = () => {
             <FilterSection title="Price range">
               <div className="mb-2 flex justify-between text-[10px] font-semibold text-[#594b3d]">
                 <span className="rounded-md bg-[#f7f1e9] px-2 py-1">₹{availableMinPrice.toLocaleString("en-IN")}</span>
-                <span className="rounded-md bg-[#fff0df] px-2 py-1 text-[#ab440d]">₹{availableMaxPrice.toLocaleString("en-IN")}</span>
+                <span className="rounded-md bg-[#fff0df] px-2 py-1 text-[#ab440d]">
+                  {priceDraft >= availableMaxPrice
+                    ? `₹${availableMaxPrice.toLocaleString("en-IN")}+`
+                    : `₹${priceDraft.toLocaleString("en-IN")}`}
+                </span>
               </div>
               <div className="rounded-xl border border-[#f1e4d6] bg-[#fffcf8] px-2.5 py-2">
                 <input

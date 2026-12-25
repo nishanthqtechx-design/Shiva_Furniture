@@ -55,7 +55,7 @@ test("product creation normalizes and stores SEO fields", async () => {
   assert.equal(savedProduct.data.search_tags, "teak chair, solid wood");
 });
 
-test("product listing forwards valid price range filters", async () => {
+test("product listing forwards price range and sort filters", async () => {
   let receivedFilters;
   const controller = createProductController({
     async list(filters) {
@@ -66,11 +66,12 @@ test("product listing forwards valid price range filters", async () => {
   const response = createResponse();
 
   await controller.handler1({
-    query: { minPrice: "12500", maxPrice: "50000" },
+    query: { minPrice: "12500", maxPrice: "50000", sort: "price-low" },
   }, response, (error) => { throw error; });
 
   assert.equal(receivedFilters.minPrice, 12500);
   assert.equal(receivedFilters.maxPrice, 50000);
+  assert.equal(receivedFilters.sort, "price-low");
   assert.deepEqual(response.body.priceRange, { min: 12500, max: 75000 });
 });
 
