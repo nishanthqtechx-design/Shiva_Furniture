@@ -38,7 +38,9 @@ const Billing = () => {
         setLoading(true);
         setLoadError("");
         try {
-            const response = await api.get("/orders");
+            const response = await api.get("/orders", {
+                params: { order_type: "Shop" },
+            });
             if (!Array.isArray(response.data)) {
                 throw new Error("The orders response was invalid.");
             }
