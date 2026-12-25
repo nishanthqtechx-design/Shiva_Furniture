@@ -226,10 +226,10 @@ const About = () => (
               </h2>
               <span className="mt-3 block h-1 w-12 rounded-full bg-[#ab440d]" />
               <p className="mt-5 text-sm leading-7 text-[#58483a] sm:text-base">
-                We believe a home should feel comfortable, useful, and unmistakably yours. That is why we bring together furniture for living, working, resting, and gathering.
+                At Shiva Furniture, we believe great furniture makes every space feel like home. Since 2012, we have been bringing comfort, style, and quality to homes through thoughtfully designed furniture.
               </p>
               <p className="mt-3 text-sm leading-7 text-[#58483a] sm:text-base">
-                From a favourite reading chair to the dining table where everyone meets, our aim is to make it easier to find pieces that belong in your everyday life.
+                 Since 2012, we have been bringing comfort, style, and quality to homes through thoughtfully designed furniture. lasting durability to create furniture that fits every lifestyle.
               </p>
               <Link to="/shop" className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#ab440d] transition hover:gap-3">
                 Explore our collection <ArrowRight size={16} />
