@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Armchair,
+  ArrowLeft,
+  ArrowRight,
   BedDouble,
   Grid2X2,
   Leaf,
@@ -33,7 +35,6 @@ const FeaturedProducts = () => {
   const [loading, setLoading] = useState(!cachedProducts);
   const [error, setError] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
-  const [sliderPage, setSliderPage] = useState(0);
   const [sliderPageCount, setSliderPageCount] = useState(1);
   const sliderRef = useRef(null);
   const isCarouselHovered = useRef(false);
@@ -112,11 +113,7 @@ const FeaturedProducts = () => {
     const visibleItems = Math.max(1, Math.floor((slider.clientWidth + gap) / (itemWidth + gap)));
     const rawPageCount = Math.max(1, Math.ceil(slider.children.length / visibleItems));
     const pageCount = Math.min(rawPageCount, 5);
-    const maxScroll = slider.scrollWidth - slider.clientWidth;
-    const progress = maxScroll > 0 ? slider.scrollLeft / maxScroll : 0;
-    const currentPage = Math.round(progress * (pageCount - 1));
     setSliderPageCount(pageCount);
-    setSliderPage(currentPage);
   }, []);
 
   useEffect(() => {
@@ -129,19 +126,10 @@ const FeaturedProducts = () => {
   }, [activeCategory, syncSliderPages, visibleProducts.length]);
 
   const selectCategory = (category) => {
-    setSliderPage(0);
     setActiveCategory(category);
   };
 
-  const scrollToPage = useCallback((page) => {
-    const slider = sliderRef.current;
-    if (!slider) return;
-    const maxScroll = slider.scrollWidth - slider.clientWidth;
-    const left = sliderPageCount > 1 ? (page / (sliderPageCount - 1)) * maxScroll : 0;
-    slider.scrollTo({ left, behavior: "smooth" });
-  }, [sliderPageCount]);
-
-  const scrollToNextProduct = useCallback(() => {
+  const scrollToProduct = useCallback((direction) => {
     const slider = sliderRef.current;
     if (!slider) return;
     const firstItem = slider.firstElementChild;
@@ -153,10 +141,12 @@ const FeaturedProducts = () => {
 
     const maxScroll = slider.scrollWidth - slider.clientWidth;
     const currentIndex = Math.round(slider.scrollLeft / step);
-    const nextIndex = currentIndex + 1;
+    const nextIndex = currentIndex + direction;
     const nextScroll = nextIndex * step;
     slider.scrollTo({
-      left: nextScroll <= maxScroll ? nextScroll : 0,
+      left: direction > 0
+        ? (nextScroll <= maxScroll ? nextScroll : 0)
+        : (nextScroll >= 0 ? nextScroll : maxScroll),
       behavior: "smooth",
     });
   }, []);
@@ -181,11 +171,11 @@ const FeaturedProducts = () => {
         return;
       }
 
-      scrollToNextProduct();
+      scrollToProduct(1);
     }, 5000);
 
     return () => window.clearInterval(intervalId);
-  }, [error, loading, scrollToNextProduct, sliderPageCount, visibleProducts.length]);
+  }, [error, loading, scrollToProduct, sliderPageCount, visibleProducts.length]);
 
   return (
     <section
@@ -272,6 +262,26 @@ const FeaturedProducts = () => {
           visibleProducts.length ? (
             <>
               <div className="featured-products-carousel">
+                {sliderPageCount > 1 && (
+                  <div className="featured-products-controls" aria-label="Featured product controls">
+                    <button
+                      type="button"
+                      onClick={() => scrollToProduct(-1)}
+                      aria-label="Show previous product"
+                      className="featured-products-arrow"
+                    >
+                      <ArrowLeft size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollToProduct(1)}
+                      aria-label="Show next product"
+                      className="featured-products-arrow"
+                    >
+                      <ArrowRight size={18} />
+                    </button>
+                  </div>
+                )}
                 <div
                   key={activeCategory}
                   ref={sliderRef}
@@ -286,20 +296,6 @@ const FeaturedProducts = () => {
                   ))}
                 </div>
               </div>
-              {sliderPageCount > 1 && (
-                <div className="featured-products-pagination" aria-label="Featured product pages">
-                  {Array.from({ length: sliderPageCount }, (_, index) => (
-                    <button
-                      key={index}
-                      type="button"
-                      aria-label={`Show product page ${index + 1}`}
-                      aria-current={sliderPage === index ? "true" : undefined}
-                      onClick={() => scrollToPage(index)}
-                      className={`featured-products-page-dot${sliderPage === index ? " is-active" : ""}`}
-                    />
-                  ))}
-                </div>
-              )}
             </>
           ) : (
             <div className="featured-products-empty-filter">
