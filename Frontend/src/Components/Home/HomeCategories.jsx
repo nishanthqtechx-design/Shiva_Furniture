@@ -216,7 +216,7 @@ const HomeCategories = () => {
                           <img
                             src={image}
                             alt=""
-                            loading={index < 4 ? "eager" : "lazy"}
+                            loading={index < 8 ? "eager" : "lazy"}
                             fetchPriority={index < 2 ? "high" : "auto"}
                             decoding="async"
                             className="h-full w-full object-cover"

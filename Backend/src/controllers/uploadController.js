@@ -31,7 +31,7 @@ function getFileExtension(buffer, allowPdf) {
 async function optimizeImage(buffer, extension, category) {
   if (extension === "gif") return { buffer, extension };
 
-  const maxDimension = category === "banners" ? 2400 : 1600;
+  const maxDimension = category === "banners" ? 2400 : category === "categories" ? 1000 : 1600;
   const optimized = await sharp(buffer)
     .rotate()
     .resize({

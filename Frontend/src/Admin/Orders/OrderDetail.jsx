@@ -206,7 +206,7 @@ const OrderDetail = () => {
     
           <div style="text-align:center;margin-top:60px;font-size:12px;color:#94a3b8;border-top:1px solid #f1f5f9;padding-top:20px;">
             <p style="margin:0; font-weight:bold; color:#64748b;">Thank you for shopping with Shiva Furniture's!</p>
-            <p style="margin:5px 0 0 0;">For any support, please contact us at support@shivafurnitures.in</p>
+            <p style="margin:5px 0 0 0;">For any support, please contact us at shivasfurnitures@gmail.com</p>
           </div>
         </div>
       `;

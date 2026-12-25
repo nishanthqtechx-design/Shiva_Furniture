@@ -1,6 +1,10 @@
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const sharp = require("sharp");
 const furnitureCategories = require("./furnitureCategories");
 
 const CATEGORY_COLUMNS = "id, cat_id AS catId, name, description, subcategory, images, status, created_at, updated_at";
+const CATEGORY_UPLOADS_DIRECTORY = path.resolve(__dirname, "..", "..", "uploads", "categories");
 const DEFAULT_CATEGORIES_SEED_KEY = "default-furniture-categories-v1";
 const CATEGORY_CODE_SETTINGS_MIGRATION_KEY = "category-codes-settings-v1";
 const CATEGORY_OWNER_MIGRATION_KEY = "category-owner-assigned-v1";
@@ -28,8 +32,72 @@ function toCategory(row) {
   };
 }
 
+async function optimizeLegacyCategoryImages(pool, uploadsDirectory = CATEGORY_UPLOADS_DIRECTORY) {
+  const [rows] = await pool.execute("SELECT id, images FROM categories");
+  let updatedCount = 0;
+
+  for (const row of rows) {
+    const images = parseArray(row.images, "images");
+    let updated = false;
+
+    for (let index = 0; index < images.length; index += 1) {
+      const match = typeof images[index] === "string"
+        ? images[index].match(/^\/uploads\/categories\/([A-Za-z0-9_-]+)\.(png|jpe?g)$/i)
+        : null;
+      if (!match) continue;
+
+      const sourcePath = path.join(uploadsDirectory, `${match[1]}.${match[2]}`);
+      const webpPath = path.join(uploadsDirectory, `${match[1]}.webp`);
+      try {
+        await fs.access(sourcePath);
+      } catch (error) {
+        if (error.code === "ENOENT") continue;
+        throw error;
+      }
+
+      try {
+        await fs.access(webpPath);
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+        const buffer = await sharp(sourcePath)
+          .rotate()
+          .resize({
+            width: 1000,
+            height: 1000,
+            fit: "inside",
+            withoutEnlargement: true,
+          })
+          .webp({ quality: 78, effort: 4 })
+          .toBuffer();
+        try {
+          await fs.writeFile(webpPath, buffer, { flag: "wx" });
+        } catch (writeError) {
+          if (writeError.code !== "EEXIST") throw writeError;
+        }
+      }
+
+      images[index] = images[index].replace(/\.(png|jpe?g)$/i, ".webp");
+      updated = true;
+    }
+
+    if (updated) {
+      await pool.execute("UPDATE categories SET images = ? WHERE id = ?", [
+        JSON.stringify(images),
+        row.id,
+      ]);
+      updatedCount += 1;
+    }
+  }
+
+  return updatedCount;
+}
+
 function createCategoryService(pool, codeSettingsService) {
   return {
+    async migrateLegacyImages() {
+      return optimizeLegacyCategoryImages(pool);
+    },
+
     async list() {
       const [rows] = await pool.execute(
         `SELECT ${CATEGORY_COLUMNS}, COALESCE(product_counts.productCount, 0) AS productCount
@@ -231,4 +299,4 @@ function createCategoryService(pool, codeSettingsService) {
   };
 }
 
-module.exports = { createCategoryService };
+module.exports = { createCategoryService, optimizeLegacyCategoryImages };

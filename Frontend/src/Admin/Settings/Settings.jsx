@@ -29,7 +29,7 @@ const INITIAL_SETTINGS = {
   printLogo: true,
   printBarcodeLabels: false,
   storeName: "Shiva Furniture's",
-  storeEmail: "admin@shivafurnitures.in",
+  storeEmail: "shivasfurnitures@gmail.com",
   receiptLogo: "",
   phone: "",
   address: "",

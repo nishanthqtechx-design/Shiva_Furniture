@@ -4,7 +4,7 @@ const configuredAddress = import.meta.env.VITE_STORE_ADDRESS?.trim();
 
 export const storePhone = configuredPhone || "+91 9597761661";
 export const storePhoneHref = `tel:${storePhone.replace(/[^\d+]/g, "")}`;
-export const storeEmail = configuredEmail || "shivafurnituress@gmail.com";
+export const storeEmail = configuredEmail || "shivasfurnitures@gmail.com";
 export const storeAddress = configuredAddress
   || "Thiruvannamalai Main Road, Kaligapuram, Tirupattur, Tamil Nadu 635653";
 

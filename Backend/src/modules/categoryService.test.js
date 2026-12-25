@@ -1,7 +1,66 @@
 const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const os = require("node:os");
+const path = require("node:path");
 const test = require("node:test");
-const { createCategoryService } = require("./categoryService");
+const sharp = require("sharp");
+const { createCategoryService, optimizeLegacyCategoryImages } = require("./categoryService");
 const { createCodeSettingsService } = require("./codeSettingsService");
+
+test("migrateLegacyCategoryImages writes optimized WebP files and updates category URLs", async () => {
+  const uploadsDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "category-images-"));
+  const sourceUrl = "/uploads/categories/legacy-category.png";
+  const sourcePath = path.join(uploadsDirectory, "legacy-category.png");
+  let storedImages = [sourceUrl, "/uploads/categories/missing-category.png"];
+  const updates = [];
+
+  try {
+    await sharp({
+      create: {
+        width: 1600,
+        height: 1200,
+        channels: 3,
+        background: { r: 120, g: 80, b: 50 },
+      },
+    }).png().toFile(sourcePath);
+
+    const pool = {
+      async execute(query, parameters = []) {
+        if (query === "SELECT id, images FROM categories") {
+          return [[{ id: 7, images: JSON.stringify(storedImages) }]];
+        }
+        if (query === "UPDATE categories SET images = ? WHERE id = ?") {
+          updates.push(parameters);
+          storedImages = JSON.parse(parameters[0]);
+          return [{ affectedRows: 1 }];
+        }
+        throw new Error(`Unexpected query: ${query}`);
+      },
+    };
+
+    assert.equal(await optimizeLegacyCategoryImages(pool, uploadsDirectory), 1);
+    assert.deepEqual(storedImages, [
+      "/uploads/categories/legacy-category.webp",
+      "/uploads/categories/missing-category.png",
+    ]);
+
+    const webpPath = path.join(uploadsDirectory, "legacy-category.webp");
+    const [sourceStats, webpStats, webpBuffer] = await Promise.all([
+      fs.stat(sourcePath),
+      fs.stat(webpPath),
+      fs.readFile(webpPath),
+    ]);
+    const metadata = await sharp(webpBuffer).metadata();
+    assert.equal(metadata.format, "webp");
+    assert.equal(metadata.width, 1000);
+    assert.ok(webpStats.size < sourceStats.size);
+    assert.equal(updates.length, 1);
+    assert.equal(await optimizeLegacyCategoryImages(pool, uploadsDirectory), 0);
+    assert.equal(updates.length, 1);
+  } finally {
+    await fs.rm(uploadsDirectory, { recursive: true, force: true });
+  }
+});
 
 test("migrateCodesToSettings updates legacy codes without changing database IDs", async () => {
   const categories = [
