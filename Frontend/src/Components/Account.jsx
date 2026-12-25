@@ -41,6 +41,7 @@ import { resolveMediaUrl } from "../utils/media";
 import { INDIAN_STATES, INDIAN_UNION_TERRITORIES } from "../utils/indianStates";
 import { getPasswordRequirementErrors, PASSWORD_REQUIREMENTS } from "../utils/passwordRequirements";
 import PageContainer from "./CommenComponents/PageContainer";
+import PageHeader from "./CommenComponents/PageHeader";
 
 const inputClass =
   "mt-1 w-full rounded-lg border border-[#ddd5cd] bg-white px-4 py-2.5 text-sm text-[#351d0e] outline-none transition placeholder:text-[#a99a8a] focus:border-primary focus:ring-4 focus:ring-orange-100";
@@ -56,7 +57,7 @@ const tabs = [
   { id: "logout", label: "Logout", icon: LogOut },
 ];
 
-const accountHeroImage = "/images/pageheader1.png";
+const accountHeroImage = "/images/pageheader.png";
 const MAX_BIRTH_DATE = new Date().toISOString().slice(0, 10);
 const ORDER_FILTERS = [
   { label: "All Orders", icon: LayoutGrid },
@@ -614,6 +615,7 @@ function Account() {
 
   return (
     <>
+      <PageHeader title="My Account" />
       <main className="min-h-[65vh] bg-[linear-gradient(180deg,#fffaf5_0%,#fff7ef_100%)] text-[#351d0e]">
         <PageContainer>
         <div className="grid gap-4 py-4 sm:py-5 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-5 lg:py-5">
