@@ -7,7 +7,6 @@ import {
   Headphones,
   HeartHandshake,
   House,
-  Laptop,
   PackageCheck,
   Ruler,
   Sparkles,
@@ -57,29 +56,34 @@ const steps = [
 
 const journey = [
   {
-    year: "2018",
-    description: "Established in 2018 with strong Indian family roots and values.",
+    year: "2012",
+    title: "Where It All Began",
+    description: "A vision turned into reality. We opened our first retail store with a passion for quality furniture and a promise to transform every space into something special.",
     icon: House,
   },
   {
-    year: "2020",
-    description: "Opened our first retail store with in-house manufacturing.",
+    year: "2016",
+    title: "Building Trust, Growing Stronger",
+    description: "With every customer and every creation, we built lasting relationships and earned a reputation for quality, reliability, and excellence.",
     icon: Store,
   },
   {
-    year: "2022",
-    description: "Brought our website and online shopping to customers.",
-    icon: Laptop,
+    year: "2020",
+    title: "Crafting Our Own Legacy",
+    description: "A major milestone! We stepped into our own manufacturing, bringing creativity, precision, and superior craftsmanship under one roof.",
+    icon: Crown,
   },
   {
-    year: "2024",
-    description: "A growing community of homes and happy customers.",
-    icon: Users,
+    year: "2023",
+    title: "Redefining Furniture Excellence",
+    description: "Expanding our collections with innovative designs, timeless styles, and thoughtfully crafted furniture for every lifestyle.",
+    icon: Sparkles,
   },
   {
     year: "Today",
-    description: "Contemporary furniture for homes across India.",
-    icon: Crown,
+    title: "A Legacy in Motion",
+    description: "Growing stronger every day, we continue to turn houses into homes with exceptional furniture, trusted quality, and a commitment to excellence.",
+    icon: Users,
   },
 ];
 
@@ -102,14 +106,14 @@ const About = () => (
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#ab440d]">Our journey</p>
                 <h2 className="mt-2 text-3xl font-extrabold leading-[1.05] tracking-tight text-[#351d0e] sm:text-4xl">
-                  The Shiva <span className="text-[#ab440d]">Furniture's</span><br />Journey
+                  The Shiva <span className="text-[#ab440d]">Furniture's</span><br />Story
                 </h2>
                 <span className="mt-4 block h-1 w-12 rounded-full bg-[#ab440d]" />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-x-3 gap-y-6 border-t border-[#e8ddd1] pt-6 sm:grid-cols-3 md:grid-cols-5 md:border-l md:border-t-0 md:pl-7 md:pt-0">
-              {journey.map(({ year, description, icon: Icon }, index) => (
+              {journey.map(({ year, title, description, icon: Icon }, index) => (
                 <article key={year} className="relative flex min-h-[150px] flex-col text-center md:min-h-[190px]">
                   {index > 0 && (
                     <span className="absolute left-[-50%] top-[39px] hidden h-px w-full bg-[#ab440d]/25 md:block" />
@@ -118,6 +122,7 @@ const About = () => (
                     <Icon size={36} strokeWidth={1.7} />
                   </span>
                   <h3 className="mt-4 text-lg font-extrabold text-[#ab440d]">{year}</h3>
+                  <h4 className="mt-1 text-xs font-bold leading-5 text-[#351d0e]">{title}</h4>
                   <p className="mx-auto mt-1 max-w-[150px] text-xs leading-5 text-[#806d5d]">{description}</p>
                 </article>
               ))}
