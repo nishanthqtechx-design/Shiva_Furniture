@@ -154,54 +154,6 @@ const About = () => (
     <PageHeader title="About Us" />
     <main className="overflow-hidden bg-[#fffaf4] text-[#351d0e]">
 
-      <section className="py-12 sm:py-14 lg:py-16">
-        <PageContainer>
-          <div className="mx-auto max-w-[1080px] text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#ab440d]">Our journey</p>
-            <h2 className="mt-2 text-3xl font-extrabold leading-[1.05] tracking-tight text-[#351d0e] sm:text-4xl">
-              The Shiva <span className="text-[#ab440d]">Furniture's</span> Story
-            </h2>
-            <span className="mx-auto mt-4 block h-1 w-12 rounded-full bg-[#ab440d]" />
-          </div>
-
-          <div className="relative mx-auto mt-10 max-w-[980px] sm:mt-12">
-            <span className="absolute bottom-0 left-6 top-0 w-px bg-[#ab440d]/25 md:left-1/2" aria-hidden="true" />
-            <div className="space-y-8 md:space-y-10">
-              {journey.map(({ year, title, description, icon: Icon }, index) => (
-                <article
-                  key={year}
-                  className="relative grid grid-cols-[48px_minmax(0,1fr)] items-start gap-4 md:grid-cols-[minmax(0,1fr)_72px_minmax(0,1fr)] md:gap-7"
-                >
-                  <div className="col-start-1 row-start-1 flex flex-col items-center md:relative md:col-start-2 md:self-center">
-                    <span className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full border border-[#ab440d]/25 bg-[#ab440d] text-white shadow-[0_8px_20px_rgba(171,68,13,0.22)]">
-                      <Icon size={22} strokeWidth={1.8} />
-                    </span>
-                    <span
-                      className={`relative z-10 mt-2 rounded-full border border-[#ab440d]/30 bg-[#fffaf4] px-3 py-1 text-center text-sm font-extrabold text-[#ab440d] shadow-sm md:absolute md:top-1/2 md:mt-0 md:-translate-y-1/2 md:whitespace-nowrap ${
-                        index % 2 === 0
-                          ? "md:right-[calc(100%+12px)]"
-                          : "md:left-[calc(100%+12px)]"
-                      }`}
-                    >
-                      {year}
-                    </span>
-                  </div>
-
-                  <div
-                    className={`relative z-10 col-start-2 row-start-1 rounded-2xl border border-[#ead9c8] bg-white px-5 py-5 text-left shadow-[0_10px_28px_rgba(53,29,14,0.07)] md:row-start-1 md:px-6 md:py-6 ${
-                      index % 2 === 0 ? "md:col-start-3" : "md:col-start-1"
-                    }`}
-                  >
-                    <h3 className="text-base font-extrabold text-[#351d0e] sm:text-lg">{title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-[#806d5d]">{description}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </PageContainer>
-      </section>
-
       <section id="our-story" className="relative py-14 sm:py-18 lg:py-10">
         <PageContainer>
           <div className="grid items-center gap-9 lg:grid-cols-[1fr_0.95fr] lg:gap-16">
@@ -229,14 +181,14 @@ const About = () => (
                 At Shiva Furniture, we believe great furniture makes every space feel like home. Since 2012, we have been bringing comfort, style, and quality to homes through thoughtfully designed furniture.
               </p>
               <p className="mt-3 text-sm leading-7 text-[#58483a] sm:text-base">
-                 Since 2012, we have been bringing comfort, style, and quality to homes through thoughtfully designed furniture. lasting durability to create furniture that fits every lifestyle.
+                Since 2012, we have been bringing comfort, style, and quality to homes through thoughtfully designed furniture. lasting durability to create furniture that fits every lifestyle.
               </p>
               <Link to="/shop" className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#ab440d] transition hover:gap-3">
                 Explore our collection <ArrowRight size={16} />
               </Link>
             </div>
           </div>
-            <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+          <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
             {storyStats.map(({ value, label, icon: Icon }) => (
               <article
                 key={label}
@@ -256,6 +208,54 @@ const About = () => (
           </div>
         </PageContainer>
       </section>
+
+      <section className="py-12 sm:py-14 lg:py-16">
+        <PageContainer>
+          <div className="mx-auto max-w-[1080px] text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#ab440d]">Our journey</p>
+            <h2 className="mt-2 text-3xl font-extrabold leading-[1.05] tracking-tight text-[#351d0e] sm:text-4xl">
+              The Shiva <span className="text-[#ab440d]">Furniture's</span> Story
+            </h2>
+            <span className="mx-auto mt-4 block h-1 w-12 rounded-full bg-[#ab440d]" />
+          </div>
+
+          <div className="relative mx-auto mt-10 max-w-[980px] sm:mt-12">
+            <span className="absolute bottom-0 left-6 top-0 w-px bg-[#ab440d]/25 md:left-1/2" aria-hidden="true" />
+            <div className="space-y-8 md:space-y-10">
+              {journey.map(({ year, title, description, icon: Icon }, index) => (
+                <article
+                  key={year}
+                  className="relative grid grid-cols-[48px_minmax(0,1fr)] items-start gap-4 md:grid-cols-[minmax(0,1fr)_72px_minmax(0,1fr)] md:gap-7"
+                >
+                  <div className="col-start-1 row-start-1 flex flex-col items-center md:relative md:col-start-2 md:self-center">
+                    <span className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full border border-[#ab440d]/25 bg-[#ab440d] text-white shadow-[0_8px_20px_rgba(171,68,13,0.22)]">
+                      <Icon size={22} strokeWidth={1.8} />
+                    </span>
+                    <span
+                      className={`relative z-10 mt-2 rounded-full border border-[#ab440d]/30 bg-[#fffaf4] px-3 py-1 text-center text-sm font-extrabold text-[#ab440d] shadow-sm md:absolute md:top-1/2 md:mt-0 md:-translate-y-1/2 md:whitespace-nowrap ${index % 2 === 0
+                        ? "md:right-[calc(100%+12px)]"
+                        : "md:left-[calc(100%+12px)]"
+                        }`}
+                    >
+                      {year}
+                    </span>
+                  </div>
+
+                  <div
+                    className={`relative z-10 col-start-2 row-start-1 rounded-2xl border border-[#ead9c8] bg-white px-5 py-5 text-left shadow-[0_10px_28px_rgba(53,29,14,0.07)] md:row-start-1 md:px-6 md:py-6 ${index % 2 === 0 ? "md:col-start-3" : "md:col-start-1"
+                      }`}
+                  >
+                    <h3 className="text-base font-extrabold text-[#351d0e] sm:text-lg">{title}</h3>
+                    <p className="mt-2 text-sm leading-6 text-[#806d5d]">{description}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </PageContainer>
+      </section>
+
+
 
       <ShopByRoom />
 
@@ -288,7 +288,7 @@ const About = () => (
           </div>
         </PageContainer>
       </section>
-      
+
       <section className="pb-12">
         <PageContainer>
           <div className="relative isolate overflow-hidden rounded-[26px] bg-[#351d0e]">
