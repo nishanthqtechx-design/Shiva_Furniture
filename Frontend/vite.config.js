@@ -5,7 +5,6 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   // Force reload for .env changes
   plugins: [react(), tailwindcss()],
-  envPrefix: ["VITE_", "GOOGLE_"],
 
   server: {
     port: 5173, // ensure consistent port for proxying
