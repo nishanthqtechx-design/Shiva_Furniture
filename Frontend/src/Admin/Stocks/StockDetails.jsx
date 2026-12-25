@@ -438,25 +438,16 @@ const StockDetails = () => {
                         color: "rose",
                     },
                 ].map((stat, i) => (
-                    <div key={i} className={`stock-stat-card stock-stat-${stat.color} group relative flex min-h-24 items-center gap-4 overflow-hidden rounded-xl border bg-white/95 px-5 py-4 shadow-[0_8px_24px_rgba(74,46,25,0.08)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(74,46,25,0.14)] ${
-                        stat.color === "orange" ? "border-orange-100/80 hover:border-orange-200" : stat.color === "emerald" ? "border-emerald-100/80 hover:border-emerald-200" : stat.color === "amber" ? "border-amber-100/80 hover:border-amber-200" : "border-rose-100/80 hover:border-rose-200"
-                    }`}>
-                        <div className={`absolute inset-y-4 left-0 w-1 rounded-r-full ${
-                            stat.color === "orange" ? "bg-gradient-to-b from-primary-light to-primary-dark" : stat.color === "emerald" ? "bg-gradient-to-b from-emerald-400 to-emerald-600" : stat.color === "amber" ? "bg-gradient-to-b from-amber-400 to-amber-600" : "bg-gradient-to-b from-rose-400 to-pink-500"
-                        }`} />
-                        <div className={`relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-lg ${
-                            stat.color === "orange" ? "from-primary to-primary-dark shadow-orange-200/70" : stat.color === "emerald" ? "from-emerald-400 to-emerald-600 shadow-emerald-200/70" : stat.color === "amber" ? "from-amber-400 to-amber-600 shadow-amber-200/70" : "from-rose-400 to-pink-500 shadow-rose-200/70"
-                        }`}>
+                    <div key={i} className={`stock-stat-card stock-stat-${stat.color}`}>
+                        <span className="stock-stat-accent" aria-hidden="true" />
+                        <div className="stock-stat-icon">
                             <stat.Icon size={22} />
                         </div>
-                        <div className="relative z-10">
-                            <p className="mb-1 text-xs font-bold tracking-wide text-secondary-light">{stat.label}</p>
-                            <p className="mb-1 text-3xl font-black leading-none text-secondary-dark">{stat.value}</p>
-                            <p className="text-[10px] font-medium text-stone-500">{stat.sub}</p>
+                        <div className="stock-stat-copy">
+                            <p>{stat.label}</p>
+                            <h3>{Number(stat.value).toLocaleString("en-IN")}</h3>
+                            <span>{stat.sub}</span>
                         </div>
-                        <stat.Icon className={`pointer-events-none absolute -right-1 bottom-1 h-[60px] w-[60px] opacity-20 ${
-                            stat.color === "orange" ? "text-orange-300" : stat.color === "emerald" ? "text-emerald-300" : stat.color === "amber" ? "text-amber-300" : "text-rose-300"
-                        }`} />
                     </div>
                 ))}
             </div>

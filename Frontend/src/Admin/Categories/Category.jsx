@@ -264,42 +264,23 @@ const Category = () => {
 
             {/* Stats Cards Row */}
             <div className="category-stats mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-                <div className="group relative flex min-h-24 items-center gap-4 overflow-hidden rounded-xl border border-orange-100/80 bg-white/95 px-5 py-4 shadow-[0_8px_24px_rgba(74,46,25,0.08)] transition-all duration-200 hover:-translate-y-1 hover:border-orange-200 hover:shadow-[0_14px_30px_rgba(74,46,25,0.14)]">
-                    <div className="absolute inset-y-4 left-0 w-1 rounded-r-full bg-gradient-to-b from-primary-light to-primary-dark" />
-                    <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary-dark text-white shadow-lg shadow-orange-200/70 transition-transform duration-200 group-hover:scale-105">
-                        <FiBox className="text-xl" />
+                {[
+                    { label: "Total Categories", value: categories.length, sub: "All category collections", Icon: FiBox, tone: "copper" },
+                    { label: "Active", value: activeCount, sub: "Active collections", Icon: FiCheckCircle, tone: "emerald" },
+                    { label: "Inactive", value: inactiveCount, sub: "Inactive collections", Icon: FiAlertCircle, tone: "blue" },
+                ].map(({ label, value, sub, Icon, tone }) => (
+                    <div key={label} className={`category-stat-card category-stat-${tone}`}>
+                        <span className="category-stat-accent" aria-hidden="true" />
+                        <div className="category-stat-icon">
+                            <Icon size={22} />
+                        </div>
+                        <div className="category-stat-copy">
+                            <p>{label}</p>
+                            <h3>{Number(value).toLocaleString("en-IN")}</h3>
+                            <span>{sub}</span>
+                        </div>
                     </div>
-                    <div className="relative z-10">
-                        <p className="mb-1 text-xs font-bold tracking-wide text-secondary-light">Total Categories</p>
-                        <h3 className="mb-1 text-3xl font-black leading-none text-secondary-dark">{categories.length}</h3>
-                        <p className="text-[10px] font-medium text-stone-500">All category collections</p>
-                    </div>
-                    <FiBox className="pointer-events-none absolute -right-1 bottom-1 text-orange-300/20" size={60} />
-                </div>
-                <div className="group relative flex min-h-24 items-center gap-4 overflow-hidden rounded-xl border border-emerald-100/80 bg-white/95 px-5 py-4 shadow-[0_8px_24px_rgba(74,46,25,0.08)] transition-all duration-200 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-[0_14px_30px_rgba(74,46,25,0.14)]">
-                    <div className="absolute inset-y-4 left-0 w-1 rounded-r-full bg-gradient-to-b from-emerald-400 to-emerald-600" />
-                    <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-lg shadow-emerald-200/70 transition-transform duration-200 group-hover:scale-105">
-                        <FiCheckCircle className="text-xl" />
-                    </div>
-                    <div className="relative z-10">
-                        <p className="mb-1 text-xs font-bold tracking-wide text-secondary-light">Active</p>
-                        <h3 className="mb-1 text-3xl font-black leading-none text-secondary-dark">{activeCount}</h3>
-                        <p className="text-[10px] font-medium text-stone-500">Active collections</p>
-                    </div>
-                    <FiCheckCircle className="pointer-events-none absolute -right-1 bottom-1 text-emerald-300/20" size={60} />
-                </div>
-                <div className="group relative flex min-h-24 items-center gap-4 overflow-hidden rounded-xl border border-amber-100/80 bg-white/95 px-5 py-4 shadow-[0_8px_24px_rgba(74,46,25,0.08)] transition-all duration-200 hover:-translate-y-1 hover:border-amber-200 hover:shadow-[0_14px_30px_rgba(74,46,25,0.14)]">
-                    <div className="absolute inset-y-4 left-0 w-1 rounded-r-full bg-gradient-to-b from-amber-400 to-amber-600" />
-                    <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-lg shadow-amber-200/70 transition-transform duration-200 group-hover:scale-105">
-                        <FiAlertCircle className="text-xl" />
-                    </div>
-                    <div className="relative z-10">
-                        <p className="mb-1 text-xs font-bold tracking-wide text-secondary-light">Inactive</p>
-                        <h3 className="mb-1 text-3xl font-black leading-none text-secondary-dark">{inactiveCount}</h3>
-                        <p className="text-[10px] font-medium text-stone-500">Inactive collections</p>
-                    </div>
-                    <FiAlertCircle className="pointer-events-none absolute -right-1 bottom-1 text-amber-300/20" size={60} />
-                </div>
+                ))}
             </div>
 
             {/* Filter Bar */}
