@@ -32,6 +32,19 @@ function parseArray(value) {
     }
 }
 
+function parseImageList(value) {
+    if (Array.isArray(value)) return value;
+    if (typeof value !== "string" || !value.trim()) return [];
+    try {
+        const parsed = JSON.parse(value);
+        if (Array.isArray(parsed)) return parsed;
+        if (typeof parsed === "string") return [parsed];
+    } catch {
+        return [value.trim()];
+    }
+    return [];
+}
+
 function calculateOrderTotals(items, discountType, discountValue, gstRate) {
     const subtotal = roundCurrency(items.reduce((sum, item) => sum + Number(item.total || 0), 0));
     const discount = roundCurrency(Math.max(0, Number(discountValue) || 0));
@@ -301,19 +314,16 @@ const CreateOrder = () => {
         return [];
     };
 
+    const getProductImage = (product, variant = getProductVariants(product)[0]) => {
+        const variantImage = parseImageList(variant?.images)[0] || parseImageList(variant?.image)[0];
+        if (variantImage) return variantImage;
+        const productImages = parseImageList(product?.images);
+        const mainImageIndex = Number(product?.main_image_index) || 0;
+        return productImages[mainImageIndex] || productImages[0] || parseImageList(product?.image)[0] || "";
+    };
+
     const resolveImageUrl = (image) => {
-        if (!image) return "";
-        let imageUrl = image;
-        if (Array.isArray(image)) imageUrl = image[0];
-        if (typeof imageUrl !== "string") return "";
-        if (imageUrl.startsWith("[")) {
-            try {
-                const parsed = JSON.parse(imageUrl);
-                imageUrl = Array.isArray(parsed) ? parsed[0] : "";
-            } catch {
-                return "";
-            }
-        }
+        const imageUrl = parseImageList(image)[0];
         if (!imageUrl) return "";
         return resolveMediaUrl(imageUrl);
     };
@@ -368,7 +378,7 @@ const CreateOrder = () => {
                 total: price,
                 variant_color: colorName,
                 variant_size: selectedSize,
-                image: resolveImageUrl(selectedVariant.images?.[0] || product.variants?.[0]?.images?.[0])
+                image: resolveImageUrl(getProductImage(product, selectedVariant))
             };
             updatedItems.push(newItem);
         }
@@ -726,8 +736,8 @@ const CreateOrder = () => {
                                 </div>
                                 {catalogType === "product" ? (filteredProducts.length > 0 ? (
                                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-                                        {filteredProducts.map(product => {
-                                            const productImage = getProductVariants(product)[0]?.images?.[0] || product.image;
+                                        {filteredProducts.map((product, index) => {
+                                            const productImage = getProductImage(product);
                                             const variants = getProductVariants(product);
                                             const price = getProductVariantPrice(product, variants[0] || null);
                                             const isActive = String(product.status || "").toLowerCase() === "active";
@@ -757,6 +767,9 @@ const CreateOrder = () => {
                                                                     src={resolveImageUrl(productImage)}
                                                                     alt={product.name}
                                                                     className="h-full w-full object-cover"
+                                                                    loading={index < 10 ? "eager" : "lazy"}
+                                                                    fetchPriority={index < 5 ? "high" : "auto"}
+                                                                    decoding="async"
                                                                     onError={(e) => { e.currentTarget.style.display = "none"; }}
                                                                 />
                                                             ) : (
