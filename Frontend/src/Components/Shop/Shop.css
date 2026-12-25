@@ -18,7 +18,7 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.85) 32%, rgba(255, 255, 255, 0.85) 53%, rgba(255, 255, 255, 0.35) 100%);
+  background: linear-gradient(90deg, rgba(255, 243, 227, 0.45) 0%, rgba(255, 243, 227, 0.3) 50%, rgba(255, 243, 227, 0.3) 100%);
   content: "";
 }
 
@@ -459,7 +459,7 @@
 
 @media (max-width: 700px) {
   .shop-page-hero::after {
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.85) 70%, rgba(255, 255, 255, 0.35));
+    background: linear-gradient(90deg, rgba(255, 243, 227, 0.45), rgba(255, 243, 227, 0.3) 70%, rgba(255, 243, 227, 0.3));
   }
 
   .shop-page-hero-content {

@@ -396,7 +396,7 @@ function ComboDetails() {
           aria-hidden="true"
           className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
         />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-white/95 via-white/85 to-white/35" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#fff3e3]/45 via-[#fff3e3]/30 to-[#fff3e3]/30" />
         <PageContainer className="h-full">
           <div className="flex h-full items-center py-3">
             <div className="max-w-[65%]">
