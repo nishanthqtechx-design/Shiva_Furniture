@@ -306,9 +306,6 @@ const Orders = ({ statusFilter = "All" }) => {
     const updateData = { status: modalData.status };
 
     if (modalData.requiresShippingInfo) {
-      if (!modalData.tracking || !modalData.courier) {
-        return toast.error("Tracking number and courier name are required.");
-      }
       updateData.tracking_number = modalData.tracking;
       updateData.courier_name = modalData.courier;
       if (!modalData.shippedAt && ["Shipping", "Out for Delivery"].includes(modalData.status)) {
@@ -544,16 +541,7 @@ const Orders = ({ statusFilter = "All" }) => {
         {viewMode === "table" ? (
         <div className="orders-table-shell bg-white rounded-xl border shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="orders-table w-full min-w-[1200px] table-fixed text-left border-collapse whitespace-nowrap">
-              <colgroup>
-                <col style={{ width: "10%" }} />
-                <col style={{ width: "19%" }} />
-                <col style={{ width: "14%" }} />
-                <col style={{ width: "12%" }} />
-                <col style={{ width: "12%" }} />
-                <col style={{ width: "18%" }} />
-                <col style={{ width: "15%" }} />
-              </colgroup>
+            <table className="orders-table w-full min-w-[1050px] table-auto text-left border-collapse whitespace-nowrap">
               <thead>
                 <tr className="orders-table-heading bg-gradient-to-r from-secondary-dark to-secondary-light border-b border-secondary-dark">
                   <th scope="col" className="px-4 py-4 text-left text-[10px] font-bold uppercase tracking-wider text-[#f1d2bf]">Order ID</th>
@@ -809,9 +797,8 @@ const Orders = ({ statusFilter = "All" }) => {
                 {modalData.requiresShippingInfo && (
                   <>
                     <div className="orders-modal-field">
-                      <label className="orders-modal-label">Tracking Number / AWB</label>
+                      <label className="orders-modal-label">Tracking Number / AWB (Optional)</label>
                       <input
-                        required
                         type="text"
                         className="orders-modal-input"
                         placeholder="Enter Tracking ID..."
@@ -820,9 +807,8 @@ const Orders = ({ statusFilter = "All" }) => {
                       />
                     </div>
                     <div className="orders-modal-field">
-                      <label className="orders-modal-label">Courier Office / Service Name</label>
+                      <label className="orders-modal-label">Courier Office / Service Name (Optional)</label>
                       <input
-                        required
                         type="text"
                         className="orders-modal-input"
                         placeholder="e.g. BlueDart, Delhivery..."

@@ -304,11 +304,6 @@ const OrderDetail = () => {
             const updateData = { status: selectedStatus };
 
             if (selectedStatus === 'Shipping') {
-                if (!trackingNumber || !courierName) {
-                    toast.error("Docket Number and Courier Name are required for Shipping");
-                    setUpdating(false);
-                    return;
-                }
                 updateData.tracking_number = trackingNumber;
                 updateData.courier_name = courierName;
                 if (shippedAt) updateData.shipped_at = shippedAt;
@@ -718,7 +713,7 @@ const OrderDetail = () => {
             {selectedStatus === 'Shipping' && (
                 <div className="space-y-4 pt-2 animate-in slide-in-from-top-4 duration-300">
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase tracking-widest text-blue-400 ml-1">Docket Number / Tracking ID</label>
+                        <label className="text-[10px] font-black uppercase tracking-widest text-blue-400 ml-1">Docket Number / Tracking ID (Optional)</label>
                         <input
                             type="text"
                             value={trackingNumber}
@@ -728,7 +723,7 @@ const OrderDetail = () => {
                         />
                     </div>
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase tracking-widest text-blue-400 ml-1">Courier Service Name</label>
+                        <label className="text-[10px] font-black uppercase tracking-widest text-blue-400 ml-1">Courier Service Name (Optional)</label>
                         <input
                             type="text"
                             value={courierName}

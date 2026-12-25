@@ -907,11 +907,14 @@ function createOrderService(pool, codeSettingsService) {
       const requiresShippingDetails = hasShippingStarted ||
         ["Shipping", "Out for Delivery", "Delivered"].includes(status);
       if (requiresShippingDetails) {
-        assignments.push("tracking_number = ?", "courier_name = ?");
-        values.push(
-          readText(body.tracking_number, "Tracking number", { required: true }),
-          readText(body.courier_name, "Courier name", { required: true }),
-        );
+        if (Object.prototype.hasOwnProperty.call(body, "tracking_number")) {
+          assignments.push("tracking_number = ?");
+          values.push(readText(body.tracking_number, "Tracking number") || null);
+        }
+        if (Object.prototype.hasOwnProperty.call(body, "courier_name")) {
+          assignments.push("courier_name = ?");
+          values.push(readText(body.courier_name, "Courier name") || null);
+        }
         if (body.shipped_at != null && body.shipped_at !== "") {
           assignments.push("shipped_at = ?");
           values.push(readDateTime(body.shipped_at, "Shipped date"));
