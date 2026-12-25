@@ -270,10 +270,6 @@
   background: linear-gradient(128deg, #176b97, #329bc0);
 }
 
-.billing-stats > div > div:nth-child(3) > p:first-child {
-  color: #536d5e;
-}
-
 .billing-toolbar {
   border-color: var(--billing-border);
   border-radius: 17px;
@@ -514,9 +510,21 @@
     opacity: .55;
   }
 
-  .billing-stats > div {
-    min-height: 94px;
-    padding: 15px;
+  .billing-stat-card {
+    min-height: 108px;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .billing-stat-accent {
+    top: 16px;
+    bottom: 16px;
+  }
+
+  .billing-stat-icon {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
   }
 
   .billing-toolbar {
