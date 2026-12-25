@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import PageContainer from "../CommenComponents/PageContainer";
 import ProductCard from "../Shop/ProductCard";
 import { fetchAllHomeProducts } from "./fetchAllHomeProducts";
+import { getCachedRequest, peekCachedRequest } from "../../utils/requestCache";
 import "./HomeProductRail.css";
 
 const OFFER_CATEGORIES = [
@@ -30,21 +31,30 @@ export default function HomeProductRail({
   sortProducts,
   layout = "standard",
 }) {
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const cacheKey = `home:product-rail:${id}`;
+  const cachedProducts = peekCachedRequest(cacheKey);
+  const [products, setProducts] = useState(cachedProducts || []);
+  const [loading, setLoading] = useState(!cachedProducts);
   const [error, setError] = useState("");
   const [activeOfferCategory, setActiveOfferCategory] = useState("all");
   const sliderRef = useRef(null);
   const isSplitLayout = layout === "split";
   const isOfferLayout = layout === "offers";
 
-  const requestProducts = useCallback(async () => {
-    const products = await fetchAllHomeProducts({ status: "All", exclude_combo_products: true });
-    const activeProducts = products.filter((product) =>
-      product.status === "Active" && product.product_type !== "Combo Product",
-    );
-    return sortProducts(activeProducts);
-  }, [sortProducts]);
+  const requestProducts = useCallback((force = false) => getCachedRequest(
+    cacheKey,
+    async () => {
+      const products = await fetchAllHomeProducts(
+        { status: "All", exclude_combo_products: true },
+        { force },
+      );
+      const activeProducts = products.filter((product) =>
+        product.status === "Active" && product.product_type !== "Combo Product",
+      );
+      return sortProducts(activeProducts);
+    },
+    { force },
+  ), [cacheKey, sortProducts]);
 
   useEffect(() => {
     let active = true;
@@ -73,7 +83,7 @@ export default function HomeProductRail({
   const retryProducts = () => {
     setLoading(true);
     setError("");
-    requestProducts()
+    requestProducts(true)
       .then(setProducts)
       .catch((requestError) => {
         console.error(`${title} request failed:`, requestError);
@@ -162,13 +172,14 @@ export default function HomeProductRail({
       className={`home-product-rail-track flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-3 ${isSplitLayout ? "is-split" : ""} ${isOfferLayout ? "is-offers" : ""}`}
       aria-label={title}
     >
-      {visibleProducts.map((product) => (
+      {visibleProducts.map((product, index) => (
         <div key={product.id} className="home-product-rail-item w-[min(82vw,300px)] shrink-0 snap-start sm:w-[min(44vw,300px)] lg:w-[calc((100%-3.75rem)/4)] xl:w-[calc((100%-5rem)/5)]">
           <ProductCard
             product={product}
             featured={isSplitLayout || isOfferLayout}
             inlineDiscount={isSplitLayout}
             offerPresentation={isOfferLayout}
+            imagePriority={index === 0}
           />
         </div>
       ))}

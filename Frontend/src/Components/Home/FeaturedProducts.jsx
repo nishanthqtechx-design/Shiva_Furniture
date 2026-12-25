@@ -11,6 +11,7 @@ import PageContainer from "../CommenComponents/PageContainer";
 import ProductCard from "../Shop/ProductCard";
 import { fetchAllHomeProducts } from "./fetchAllHomeProducts";
 import { sortInStockFirst } from "./homeProductSorters";
+import { getCachedRequest, peekCachedRequest } from "../../utils/requestCache";
 import "./FeaturedProducts.css";
 
 function getCategoryIcon(category) {
@@ -27,8 +28,9 @@ function getCategoryLabel(category) {
 }
 
 const FeaturedProducts = () => {
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const cachedProducts = peekCachedRequest("home:featured-products");
+  const [products, setProducts] = useState(cachedProducts || []);
+  const [loading, setLoading] = useState(!cachedProducts);
   const [error, setError] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
   const [sliderPage, setSliderPage] = useState(0);
@@ -37,12 +39,22 @@ const FeaturedProducts = () => {
   const isCarouselHovered = useRef(false);
   const isCarouselFocused = useRef(false);
 
-  const requestProducts = useCallback(async () => {
-    const products = await fetchAllHomeProducts({ search: "", status: "All" });
-    return sortInStockFirst(products.filter((product) =>
-      product.status === "Active" && product.product_type !== "Combo Product",
-    ));
-  }, []);
+  const requestProducts = useCallback((force = false) => getCachedRequest(
+    "home:featured-products",
+    async () => {
+      const products = await fetchAllHomeProducts({ search: "", status: "All" }, { force });
+      return sortInStockFirst(products.filter((product) =>
+        product.status === "Active" && product.product_type !== "Combo Product",
+      ));
+    },
+    { force },
+  ), []);
+
+  const reloadProducts = useCallback(async () => {
+    const products = await requestProducts(true);
+    setProducts(products);
+    return products;
+  }, [requestProducts]);
 
   useEffect(() => {
     let active = true;
@@ -71,8 +83,7 @@ const FeaturedProducts = () => {
   const retryProducts = () => {
     setLoading(true);
     setError("");
-    requestProducts()
-      .then(setProducts)
+    reloadProducts()
       .catch((requestError) => {
         console.error("Featured products request failed:", requestError);
         setError(requestError.response?.data?.message || requestError.message || "Could not load products.");
@@ -248,9 +259,9 @@ const FeaturedProducts = () => {
                   onScroll={syncSliderPages}
                   aria-label="Featured products"
                 >
-                  {visibleProducts.map((product) => (
+                  {visibleProducts.map((product, index) => (
                     <div key={product.id} className="featured-product-item">
-                      <ProductCard product={product} featured />
+                      <ProductCard product={product} featured imagePriority={index < 4} />
                     </div>
                   ))}
                 </div>

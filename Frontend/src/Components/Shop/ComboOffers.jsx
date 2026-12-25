@@ -77,16 +77,16 @@ function ComboOffers() {
 
   return (
     <main className="min-h-[60vh] bg-[#fffaf5] text-[#351d0e]">
-      <section className="relative isolate overflow-hidden border-b border-[#efd8c0] bg-[#fff1e2]">
+      <section className="relative isolate h-[140px] overflow-hidden border-b border-[#efd8c0] bg-[#fff1e2] sm:h-[160px] md:h-[170px] lg:h-[180px]">
         <img
-          src="/images/pageheader1.png"
+          src="/images/pageheader.png"
           alt=""
           aria-hidden="true"
           className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
         />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#fff5e9]/95 via-[#fff2e4]/83 to-[#fff2e4]/15" />
-        <PageContainer>
-          <div className="relative flex min-h-[220px] items-center py-7 sm:min-h-[236px] sm:py-8">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#fff3e3]/45 via-[#fff3e3]/30 to-[#fff3e3]/30" />
+        <PageContainer className="h-full">
+          <div className="relative flex h-full items-center py-2">
             <div className="max-w-[570px]">
               <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-xs font-medium text-[#765d49] sm:text-sm">
                 <Home size={15} aria-hidden="true" />

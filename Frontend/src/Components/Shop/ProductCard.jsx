@@ -89,6 +89,7 @@ export default function ProductCard({
   catalog = false,
   inlineDiscount = false,
   offerPresentation = false,
+  imagePriority = false,
 }) {
   const navigate = useNavigate();
   const { user } = useContext(AuthContext);
@@ -126,7 +127,9 @@ export default function ProductCard({
             <img
               src={image}
               alt={product.image_alt_text || product.name}
-              loading="lazy"
+              loading={imagePriority ? "eager" : "lazy"}
+              fetchPriority={imagePriority ? "high" : "auto"}
+              decoding="async"
               className="h-full w-full object-contain transition-[filter] duration-300 group-hover:brightness-105"
             />
           ) : (
@@ -261,7 +264,7 @@ export default function ProductCard({
   );
 }
 
-export function ProductListCard({ product }) {
+export function ProductListCard({ product, imagePriority = false }) {
   const { cart, wishlist, addToCart, updateCartQuantity, toggleWishlist } = useContext(StoreContext);
   const productId = product.id ?? product.product_id;
   const productPath = getProductPath(product);
@@ -288,7 +291,14 @@ export function ProductListCard({ product }) {
       <div className="relative w-[38%] shrink-0 overflow-hidden bg-[#f7f1e9]">
         <Link to={productPath} aria-label={`View ${product.name} details`} className="block h-full w-full">
           {image ? (
-            <img src={image} alt={product.image_alt_text || product.name} loading="lazy" className="h-full w-full object-contain transition duration-300" />
+            <img
+              src={image}
+              alt={product.image_alt_text || product.name}
+              loading={imagePriority ? "eager" : "lazy"}
+              fetchPriority={imagePriority ? "high" : "auto"}
+              decoding="async"
+              className="h-full w-full object-contain transition duration-300"
+            />
           ) : (
             <div className="flex h-full items-center justify-center text-[#c7b5a2]">
               <Armchair size={34} strokeWidth={1.2} />

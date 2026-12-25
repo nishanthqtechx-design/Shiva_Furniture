@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
 import { resolveMediaUrl } from "../../utils/media";
+import { getCachedRequest, peekCachedRequest } from "../../utils/requestCache";
 import "./OfferBanners.css";
 
 function getBannerDestination(banner) {
@@ -65,19 +66,23 @@ function getOfferLabel(banners) {
 }
 
 const OfferBanners = () => {
-  const [banners, setBanners] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const cachedBanners = peekCachedRequest("home:offer-banners");
+  const [banners, setBanners] = useState(cachedBanners || []);
+  const [loading, setLoading] = useState(!cachedBanners);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
-    api.get("/banners/offers")
-      .then(({ data }) => {
-        if (!Array.isArray(data?.banners)) {
-          throw new Error("The server returned an invalid offer banner list.");
-        }
+    getCachedRequest("home:offer-banners", async () => {
+      const { data } = await api.get("/banners/offers");
+      if (!Array.isArray(data?.banners)) {
+        throw new Error("The server returned an invalid offer banner list.");
+      }
+      return data.banners;
+    })
+      .then((items) => {
         if (active) {
-          setBanners(data.banners);
+          setBanners(items);
           setError("");
         }
       })

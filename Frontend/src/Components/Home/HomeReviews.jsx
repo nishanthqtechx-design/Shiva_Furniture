@@ -17,10 +17,12 @@ import {
 import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
 import { resolveMediaUrl } from "../../utils/media";
+import { getCachedRequest, peekCachedRequest } from "../../utils/requestCache";
 
 const HomeReviews = () => {
-  const [reviews, setReviews] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const cachedReviews = peekCachedRequest("home:published-reviews");
+  const [reviews, setReviews] = useState(cachedReviews || []);
+  const [loading, setLoading] = useState(!cachedReviews);
   const [error, setError] = useState("");
   const [activeDot, setActiveDot] = useState(0);
   const sliderRef = useRef(null);
@@ -34,12 +36,15 @@ const HomeReviews = () => {
 
   useEffect(() => {
     let active = true;
-    api.get("/reviews/published")
-      .then(({ data }) => {
-        if (!Array.isArray(data?.reviews)) {
-          throw new Error("The server returned an invalid review list.");
-        }
-        if (active) setReviews(data.reviews);
+    getCachedRequest("home:published-reviews", async () => {
+      const { data } = await api.get("/reviews/published");
+      if (!Array.isArray(data?.reviews)) {
+        throw new Error("The server returned an invalid review list.");
+      }
+      return data.reviews;
+    })
+      .then((items) => {
+        if (active) setReviews(items);
       })
       .catch((requestError) => {
         console.error("Could not load homepage reviews:", requestError);

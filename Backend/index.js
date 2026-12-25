@@ -145,7 +145,12 @@ const uploadController = createUploadController(authService);
 
 app.use(cors());
 app.use(express.json({ limit: "1mb" }));
-app.use("/uploads", express.static(path.join(__dirname, "uploads"), { dotfiles: "deny", index: false }));
+app.use("/uploads", express.static(path.join(__dirname, "uploads"), {
+  dotfiles: "deny",
+  index: false,
+  maxAge: "1y",
+  immutable: true,
+}));
 app.use(createSystemRouter(systemController));
 app.use("/api/auth", createAuthRouter(authController));
 app.use("/api", requireApiAuthentication);

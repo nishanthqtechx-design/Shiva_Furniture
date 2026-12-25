@@ -5,6 +5,7 @@ import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
 import { resolveMediaUrl } from "../../utils/media";
 import { categoryIsVisible } from "../../utils/categories";
+import { createRequestCacheKey, getCachedRequest, peekCachedRequest } from "../../utils/requestCache";
 import "./HomeCategories.css";
 
 function getCategoryImage(images) {
@@ -48,20 +49,32 @@ function getUniqueCategories(categories) {
 }
 
 const HomeCategories = () => {
-  const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const categoriesCacheKey = createRequestCacheKey("/categories");
+  const cachedCategoryData = peekCachedRequest(categoriesCacheKey);
+  const cachedCategories = Array.isArray(cachedCategoryData)
+    ? getUniqueCategories(cachedCategoryData.filter(categoryIsVisible))
+    : undefined;
+  const [categories, setCategories] = useState(cachedCategories || []);
+  const [loading, setLoading] = useState(!cachedCategories);
   const [error, setError] = useState("");
   const [showAll, setShowAll] = useState(false);
   const sliderRef = useRef(null);
   const isSliderHovered = useRef(false);
 
-  const requestCategories = useCallback(async () => {
-    const response = await api.get("/categories");
-    if (!Array.isArray(response.data)) {
-      throw new Error("The categories response did not contain a category list.");
-    }
-    return getUniqueCategories(response.data.filter(categoryIsVisible));
-  }, []);
+  const requestCategories = useCallback(async (force = false) => {
+    const data = await getCachedRequest(
+      categoriesCacheKey,
+      async () => {
+        const { data } = await api.get("/categories");
+        if (!Array.isArray(data)) {
+          throw new Error("The categories response did not contain a category list.");
+        }
+        return data;
+      },
+      { force },
+    );
+    return getUniqueCategories(data.filter(categoryIsVisible));
+  }, [categoriesCacheKey]);
 
   useEffect(() => {
     let active = true;
@@ -119,7 +132,7 @@ const HomeCategories = () => {
   const retryCategories = () => {
     setLoading(true);
     setError("");
-    requestCategories()
+    requestCategories(true)
       .then(setCategories)
       .catch((requestError) => {
         console.error("Home categories request failed:", requestError);
