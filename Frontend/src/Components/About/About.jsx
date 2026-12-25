@@ -117,10 +117,6 @@ const About = () => (
                   key={year}
                   className="relative grid grid-cols-[48px_minmax(0,1fr)] items-start gap-4 md:grid-cols-[minmax(0,1fr)_72px_minmax(0,1fr)] md:gap-7"
                 >
-                  <span
-                    className="absolute left-0 right-0 top-6 hidden h-px bg-[#ab440d]/25 md:block"
-                    aria-hidden="true"
-                  />
                   <div className="col-start-1 row-start-1 flex flex-col items-center md:relative md:col-start-2 md:self-center">
                     <span className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full border border-[#ab440d]/25 bg-[#ab440d] text-white shadow-[0_8px_20px_rgba(171,68,13,0.22)]">
                       <Icon size={22} strokeWidth={1.8} />
