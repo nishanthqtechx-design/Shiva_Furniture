@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   Check,
   ChevronDown,
@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import api from "../../api";
+import { createRequestCacheKey, getCachedRequest, peekCachedRequest } from "../../utils/requestCache";
 import PageContainer from "../CommenComponents/PageContainer";
 import ProductCard, { ProductListCard } from "./ProductCard";
 import { categoryIsVisible } from "../../utils/categories";
@@ -206,8 +207,6 @@ const Shop = () => {
     };
   }, [availability, category, color, currentPage, maxPrice, material, minRating, onSale, productsPerPage, reloadKey, searchTerm, sort]);
 
-  const heroImage = useMemo(() => getProductImage(products[0]), [products]);
-
   const updateParams = (updates, resetPage = true) => {
     const nextParams = new URLSearchParams(searchParams);
     Object.entries(updates).forEach(([key, value]) => {
@@ -298,7 +297,7 @@ const Shop = () => {
         <div
           aria-hidden="true"
           className="shop-page-hero-photo"
-          style={{ backgroundImage: `url("${heroImage || "/images/pageheader1.png"}")` }}
+          style={{ backgroundImage: 'url("/images/pageheader.png")' }}
         />
         <PageContainer className="shop-page-hero-content">
           <nav aria-label="Breadcrumb" className="shop-breadcrumbs">
