@@ -157,3 +157,48 @@ test("product creation writes both wood MRPs to dedicated database columns", asy
   assert.equal(product.teak_mrp, 30000);
   assert.equal(product.normal_wood_mrp, 17500);
 });
+
+test("product listing returns the fetched minimum and maximum product rates", async () => {
+  let executeCount = 0;
+  const pool = {
+    async execute() {
+      executeCount += 1;
+      if (executeCount === 1) return [[]];
+      if (executeCount === 2) return [[{ total: 0 }]];
+      return [[{
+        total: 0,
+        active: 0,
+        outOfStock: 0,
+        lowStock: 0,
+        minRate: "12500.00",
+        maxRate: "75000.00",
+      }]];
+    },
+  };
+
+  const service = createProductService(pool);
+  const result = await service.list({ page: 1, limit: 12, status: "All" });
+
+  assert.deepEqual(result.priceRange, { min: 12500, max: 75000 });
+});
+
+test("product listing filters by minimum offer percentage for fixed and percentage offers", async () => {
+  const queries = [];
+  const pool = {
+    async execute(query, values = []) {
+      queries.push({ query, values });
+      if (query.includes("COUNT(*) AS total")) return [[{ total: 0 }]];
+      if (query.includes("AS minRate")) {
+        return [[{ total: 0, active: 0, outOfStock: 0, lowStock: 0, minRate: null, maxRate: null }]];
+      }
+      return [[]];
+    },
+  };
+  const service = createProductService(pool);
+
+  await service.list({ page: 1, limit: 12, status: "All", minOffer: 20 });
+
+  assert.match(queries[0].query, /p\.offer_type = 'Percentage'/);
+  assert.match(queries[0].query, /p\.offer_type = 'Fixed Amount'/);
+  assert.deepEqual(queries[0].values, [20, 12, 0]);
+});

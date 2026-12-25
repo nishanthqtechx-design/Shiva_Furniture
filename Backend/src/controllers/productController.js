@@ -187,7 +187,28 @@ function createProductController(productService) {
       const status = typeof request.query.status === "string" ? request.query.status : "All";
       const category = typeof request.query.category === "string" ? request.query.category.trim() : "";
       const excludeComboProducts = request.query.exclude_combo_products === "true";
-      return response.json(await productService.list({ page, limit, search, status, category, excludeComboProducts }));
+      const minPrice = typeof request.query.minPrice === "string" ? Number(request.query.minPrice) : undefined;
+      const maxPrice = typeof request.query.maxPrice === "string" ? Number(request.query.maxPrice) : undefined;
+      const minRating = typeof request.query.minRating === "string" ? Number(request.query.minRating) : undefined;
+      const minOffer = typeof request.query.minOffer === "string" ? Number(request.query.minOffer) : undefined;
+      const availability = ["in-stock", "out-of-stock"].includes(request.query.availability)
+        ? request.query.availability
+        : undefined;
+      const sort = typeof request.query.sort === "string" ? request.query.sort : undefined;
+      return response.json(await productService.list({
+        page,
+        limit,
+        search,
+        status,
+        category,
+        excludeComboProducts,
+        minPrice: Number.isFinite(minPrice) && minPrice >= 0 ? minPrice : undefined,
+        maxPrice: Number.isFinite(maxPrice) && maxPrice >= 0 ? maxPrice : undefined,
+        minRating: Number.isFinite(minRating) && minRating >= 1 && minRating <= 5 ? minRating : undefined,
+        minOffer: Number.isFinite(minOffer) && minOffer >= 0 && minOffer <= 100 ? minOffer : undefined,
+        availability,
+        sort,
+      }));
     } catch (error) {
       return next(error);
     }

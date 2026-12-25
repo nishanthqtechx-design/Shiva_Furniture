@@ -28,14 +28,7 @@ const SORT_OPTIONS = [
   { value: "rating", label: "Top Rated" },
 ];
 const MATERIALS = ["Solid Wood", "Engineered Wood", "Upholstered", "Plywood", "Metal"];
-const COLORS = [
-  ["Natural Teak", "#e7c090"],
-  ["Brown", "#ab440d"],
-  ["Black", "#30241e"],
-  ["White", "#ffffff"],
-  ["Grey", "#929292"],
-  ["Beige", "#e9d8bd"],
-];
+const OFFER_THRESHOLDS = [5, 10, 20, 30, 40, 50, 60, 75];
 
 function FilterSection({ title, children }) {
   const [isOpen, setIsOpen] = useState(true);
@@ -71,11 +64,14 @@ const Shop = () => {
     || "";
   const category = searchParams.get("category") || "";
   const material = searchParams.get("material") || "";
-  const color = searchParams.get("color") || "";
   const availability = searchParams.get("availability") || "";
   const minRating = searchParams.get("minRating") || "";
-  const onSale = searchParams.get("onSale") === "true";
-  const maxPrice = Math.min(MAX_PRICE, Math.max(0, Number(searchParams.get("maxPrice")) || MAX_PRICE));
+  const minOffer = searchParams.get("minOffer") || "";
+  const maxPriceParam = searchParams.get("maxPrice");
+  const requestedMaxPrice = maxPriceParam === null ? Number.NaN : Number(maxPriceParam);
+  const maxPrice = Number.isFinite(requestedMaxPrice) && requestedMaxPrice >= 0
+    ? requestedMaxPrice
+    : null;
   const sort = searchParams.get("sort") || "featured";
   const requestedPage = Number(searchParams.get("page"));
   const currentPage = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
@@ -93,13 +89,12 @@ const Shop = () => {
     };
     if (category) params.category = category;
     if (material) params.material = material;
-    if (color) params.color = color;
     if (availability) params.availability = availability;
     if (minRating) params.minRating = minRating;
-    if (onSale) params.onSale = "true";
-    if (maxPrice < MAX_PRICE) params.maxPrice = maxPrice;
+    if (minOffer) params.minOffer = minOffer;
+    if (maxPrice !== null) params.maxPrice = maxPrice;
     return params;
-  }, [availability, category, color, currentPage, maxPrice, material, minRating, onSale, productsPerPage, searchTerm, sort]);
+  }, [availability, category, currentPage, maxPrice, material, minOffer, minRating, productsPerPage, searchTerm, sort]);
   const productCacheKey = createRequestCacheKey("/products", productParams);
   const cachedProductsResponse = peekCachedRequest(productCacheKey);
   const categoriesCacheKey = createRequestCacheKey("/categories");
@@ -116,6 +111,8 @@ const Shop = () => {
     (productLoadState.key === productCacheKey ? productLoadState.data : undefined);
   const products = productResponse?.products || EMPTY_PRODUCTS;
   const pagination = productResponse?.pagination || { total: 0, totalPages: 1 };
+  const availableMinPrice = Number(productResponse?.priceRange?.min ?? 0);
+  const availableMaxPrice = Number(productResponse?.priceRange?.max ?? MAX_PRICE);
   const error = productLoadState.key === productCacheKey ? productLoadState.error : "";
   const [categories, setCategories] = useState(cachedCategories || []);
   const [categoryError, setCategoryError] = useState("");
@@ -127,7 +124,9 @@ const Shop = () => {
   const sortDropdownRef = useRef(null);
   const sortMenuRef = useRef(null);
   const sortButtonRef = useRef(null);
-  const priceDraft = priceEdit?.query === searchParams.toString() ? priceEdit.value : maxPrice;
+  const priceDraft = priceEdit?.query === searchParams.toString()
+    ? priceEdit.value
+    : maxPrice ?? availableMaxPrice;
   const selectedSortLabel = SORT_OPTIONS.find((option) => option.value === sort)?.label || "Featured";
 
   useEffect(() => {
@@ -217,7 +216,7 @@ const Shop = () => {
     return () => {
       active = false;
     };
-  }, [availability, category, color, currentPage, maxPrice, material, minRating, onSale, productsPerPage, reloadKey, searchTerm, sort]);
+  }, [availability, category, currentPage, maxPrice, material, minOffer, minRating, productsPerPage, reloadKey, searchTerm, sort]);
 
   const updateParams = (updates, resetPage = true) => {
     const nextParams = new URLSearchParams(searchParams);
@@ -261,10 +260,9 @@ const Shop = () => {
   const clearFilters = () => updateParams({
     category: "",
     material: "",
-    color: "",
     availability: "",
     minRating: "",
-    onSale: "",
+    minOffer: "",
     maxPrice: "",
     sort: "",
   });
@@ -283,11 +281,10 @@ const Shop = () => {
   const filterChips = [
     category && { label: category, key: "category" },
     material && { label: material, key: "material" },
-    color && { label: color, key: "color" },
     availability && { label: availability === "in-stock" ? "In stock" : "Out of stock", key: "availability" },
     minRating && { label: `${minRating} stars & up`, key: "minRating" },
-    onSale && { label: "On sale", key: "onSale" },
-    maxPrice < MAX_PRICE && { label: `Up to ₹${maxPrice.toLocaleString("en-IN")}`, key: "maxPrice" },
+    minOffer && { label: `${minOffer}% off & above`, key: "minOffer" },
+    maxPrice !== null && { label: `Up to ₹${maxPrice.toLocaleString("en-IN")}`, key: "maxPrice" },
   ].filter(Boolean);
 
   const pageStart = pagination.total ? (currentPage - 1) * productsPerPage + 1 : 0;
@@ -372,23 +369,28 @@ const Shop = () => {
 
             <FilterSection title="Price range">
               <div className="mb-2 flex justify-between text-[10px] font-semibold text-[#594b3d]">
-                <span className="rounded-md bg-[#f7f1e9] px-2 py-1">₹0</span>
-                <span className="rounded-md bg-[#fff0df] px-2 py-1 text-[#ab440d]">{priceDraft >= MAX_PRICE ? "₹6,00,000+" : `₹${priceDraft.toLocaleString("en-IN")}`}</span>
+                <span className="rounded-md bg-[#f7f1e9] px-2 py-1">₹{availableMinPrice.toLocaleString("en-IN")}</span>
+                <span className="rounded-md bg-[#fff0df] px-2 py-1 text-[#ab440d]">
+                  {priceDraft >= availableMaxPrice
+                    ? `₹${availableMaxPrice.toLocaleString("en-IN")}+`
+                    : `₹${priceDraft.toLocaleString("en-IN")}`}
+                </span>
               </div>
               <div className="rounded-xl border border-[#f1e4d6] bg-[#fffcf8] px-2.5 py-2">
                 <input
                   type="range"
-                  min="10000"
-                  max={MAX_PRICE}
+                  min={availableMinPrice}
+                  max={Math.max(availableMinPrice, availableMaxPrice)}
                   step="5000"
-                  value={priceDraft}
+                  value={Math.min(availableMaxPrice, Math.max(availableMinPrice, priceDraft))}
                   aria-label="Maximum price"
+                  disabled={!pagination.total || availableMaxPrice <= availableMinPrice}
                   onChange={(event) => setPriceEdit({
                     query: searchParams.toString(),
                     value: Number(event.target.value),
                   })}
-                  onPointerUp={() => updateParams({ maxPrice: priceDraft >= MAX_PRICE ? "" : priceDraft })}
-                  onKeyUp={() => updateParams({ maxPrice: priceDraft >= MAX_PRICE ? "" : priceDraft })}
+                  onPointerUp={() => updateParams({ maxPrice: priceDraft >= availableMaxPrice ? "" : priceDraft })}
+                  onKeyUp={() => updateParams({ maxPrice: priceDraft >= availableMaxPrice ? "" : priceDraft })}
                   className="h-2 w-full cursor-pointer accent-[#ab440d]"
                 />
               </div>
@@ -410,27 +412,9 @@ const Shop = () => {
               </div>
             </FilterSection>
 
-            <FilterSection title="Color">
-              <div className="flex flex-wrap gap-2.5">
-                {COLORS.map(([name, swatch]) => (
-                  <button
-                    key={name}
-                    type="button"
-                    title={name}
-                    aria-label={`Filter by ${name}`}
-                    aria-pressed={color === name}
-                    onClick={() => updateParams({ color: color === name ? "" : name })}
-                    className={`h-6 w-6 rounded-full border-2 border-white shadow-sm transition hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ab440d] ${color === name ? "ring-2 ring-[#ab440d]" : "ring-1 ring-[#e2d4c6]"}`}
-                    style={{ backgroundColor: swatch }}
-                  />
-                ))}
-              </div>
-              <p className="mt-2 text-[10px] font-medium text-[#8b735e]">{color || "Choose a color"}</p>
-            </FilterSection>
-
             <FilterSection title="Customer rating">
               <div className="space-y-0.5">
-                {[4, 3].map((rating) => (
+                {[4, 3, 2, 1].map((rating) => (
                   <label key={rating} className="group flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[10px] text-[#47382b] transition hover:bg-[#fff7ed]">
                     <input
                       type="checkbox"
@@ -466,15 +450,30 @@ const Shop = () => {
             </FilterSection>
 
             <FilterSection title="Offers">
-              <label className="group flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[11px] text-[#47382b] transition hover:bg-[#fff7ed]">
-                <input
-                  type="checkbox"
-                  checked={onSale}
-                  onChange={() => updateParams({ onSale: onSale ? "" : "true" })}
-                  className="h-4 w-4 cursor-pointer rounded border-[#d9c6b3] accent-[#ab440d]"
-                />
-                <span className="font-medium group-hover:text-[#ab440d]">On sale</span>
-              </label>
+              <div className="space-y-0.5">
+                <label className="group flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[11px] text-[#47382b] transition hover:bg-[#fff7ed]">
+                  <input
+                    type="radio"
+                    name="minimum-offer"
+                    checked={!minOffer}
+                    onChange={() => updateParams({ minOffer: "" })}
+                    className="h-4 w-4 cursor-pointer accent-[#ab440d]"
+                  />
+                  <span className="font-medium group-hover:text-[#ab440d]">Any offer</span>
+                </label>
+                {OFFER_THRESHOLDS.map((threshold) => (
+                  <label key={threshold} className="group flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[11px] text-[#47382b] transition hover:bg-[#fff7ed]">
+                    <input
+                      type="radio"
+                      name="minimum-offer"
+                      checked={minOffer === String(threshold)}
+                      onChange={() => updateParams({ minOffer: threshold })}
+                      className="h-4 w-4 cursor-pointer accent-[#ab440d]"
+                    />
+                    <span className="font-medium group-hover:text-[#ab440d]">{threshold}% off &amp; above</span>
+                  </label>
+                ))}
+              </div>
             </FilterSection>
           </aside>}
 

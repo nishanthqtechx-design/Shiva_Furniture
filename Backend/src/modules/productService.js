@@ -430,7 +430,7 @@ function createProductService(pool, codeSettingsService) {
 
     async list({
       page, limit, search, status, excludeComboProducts = false, category, material, color, minPrice, maxPrice,
-      minRating, onSale, availability, sort,
+      minRating, minOffer, onSale, availability, sort,
     }) {
       const filters = [];
       const parameters = [];
@@ -477,6 +477,14 @@ function createProductService(pool, codeSettingsService) {
         filters.push("p.rating >= ?");
         parameters.push(minRating);
       }
+      if (Number.isFinite(minOffer)) {
+        filters.push(`CASE
+          WHEN p.offer_type = 'Percentage' THEN COALESCE(p.offer, 0)
+          WHEN p.offer_type = 'Fixed Amount' AND p.mrp > 0 THEN COALESCE(p.offer, 0) / p.mrp * 100
+          ELSE 0
+        END >= ?`);
+        parameters.push(minOffer);
+      }
       if (onSale) {
         filters.push("p.offer > 0");
       }
@@ -514,7 +522,9 @@ function createProductService(pool, codeSettingsService) {
                 COALESCE(SUM(status = 'Active'), 0) AS active,
                 COALESCE(SUM(status = 'Inactive'), 0) AS outOfStock,
                 COALESCE(SUM(COALESCE(ps.available_stock, p.total_stock) > 0 AND
-                  COALESCE(ps.available_stock, p.total_stock) <= COALESCE(ps.minimum_stock, 5)), 0) AS lowStock
+                  COALESCE(ps.available_stock, p.total_stock) <= COALESCE(ps.minimum_stock, 5)), 0) AS lowStock,
+                MIN(COALESCE(p.offer_price, p.selling_price, p.mrp)) AS minRate,
+                MAX(COALESCE(p.offer_price, p.selling_price, p.mrp)) AS maxRate
          FROM products p LEFT JOIN product_stock ps ON ps.product_id = p.id ${statsWhereClause}`,
       );
       const total = Number(countRows[0]?.total || 0);
@@ -533,6 +543,10 @@ function createProductService(pool, codeSettingsService) {
           active: Number(stats.active || 0),
           outOfStock: Number(stats.outOfStock || 0),
           lowStock: Number(stats.lowStock || 0),
+        },
+        priceRange: {
+          min: Number(stats.minRate || 0),
+          max: Number(stats.maxRate || 0),
         },
       };
     },

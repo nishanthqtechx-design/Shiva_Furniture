@@ -55,6 +55,36 @@ test("product creation normalizes and stores SEO fields", async () => {
   assert.equal(savedProduct.data.search_tags, "teak chair, solid wood");
 });
 
+test("product listing forwards price range, rating, offer, availability, and sort filters", async () => {
+  let receivedFilters;
+  const controller = createProductController({
+    async list(filters) {
+      receivedFilters = filters;
+      return { products: [], priceRange: { min: 12500, max: 75000 } };
+    },
+  });
+  const response = createResponse();
+
+  await controller.handler1({
+    query: {
+      minPrice: "12500",
+      maxPrice: "50000",
+      minRating: "1",
+      minOffer: "20",
+      availability: "out-of-stock",
+      sort: "price-low",
+    },
+  }, response, (error) => { throw error; });
+
+  assert.equal(receivedFilters.minPrice, 12500);
+  assert.equal(receivedFilters.maxPrice, 50000);
+  assert.equal(receivedFilters.minRating, 1);
+  assert.equal(receivedFilters.minOffer, 20);
+  assert.equal(receivedFilters.availability, "out-of-stock");
+  assert.equal(receivedFilters.sort, "price-low");
+  assert.deepEqual(response.body.priceRange, { min: 12500, max: 75000 });
+});
+
 test("product creation persists Teak and Normal Wood MRPs separately", async () => {
   let savedProduct;
   const controller = createProductController({
