@@ -1660,17 +1660,17 @@ const Checkout = () => {
                           <span className="font-semibold text-[#351d0e]">{formatCheckoutAmount(discountedSubtotal)}</span>
                         </div>
                       )}
-                      <div className="flex justify-between text-[#725d4b]">
-                        <span className="flex items-center gap-1.5">
-                          {taxSettings
-                            ? !taxSettings.gst_enabled
-                              ? "GST (disabled)"
-                              : `${taxSettings.tax_mode === "Tax Inclusive" ? "GST included" : "GST"} (${taxSettings.gst_rate}%)`
-                            : "GST settings"}
-                          <Info size={14} className="text-[#8b735e]" />
-                        </span>
-                        <span>{taxSettings ? formatCheckoutAmount(gstAmount) : taxSettingsLoading ? "Loading..." : "Unavailable"}</span>
-                      </div>
+                      {(!taxSettings || taxSettings.gst_enabled) && (
+                        <div className="flex justify-between text-[#725d4b]">
+                          <span className="flex items-center gap-1.5">
+                            {taxSettings
+                              ? `${taxSettings.tax_mode === "Tax Inclusive" ? "GST included" : "GST"} (${taxSettings.gst_rate}%)`
+                              : "GST settings"}
+                            <Info size={14} className="text-[#8b735e]" />
+                          </span>
+                          <span>{taxSettings ? formatCheckoutAmount(gstAmount) : taxSettingsLoading ? "Loading..." : "Unavailable"}</span>
+                        </div>
+                      )}
                       <div className="flex justify-between text-[#725d4b]">
                         <span>
                           {form.fulfillment_type === "Pickup"

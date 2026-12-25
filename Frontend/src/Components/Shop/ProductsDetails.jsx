@@ -288,11 +288,28 @@ function ProductDetails() {
   }, [product]);
 
   useEffect(() => {
+    if (!product || ![product.url_slug, product.id, product.product_id]
+      .some((value) => value != null && String(value) === id)) {
+      return undefined;
+    }
+
+    const productReviewId = [product.id, product.product_id]
+      .map(Number)
+      .find((value) => Number.isSafeInteger(value) && value > 0);
+    if (!productReviewId) {
+      setReviews([]);
+      setReviewsLoading(false);
+      setReviewsError("Reviews are unavailable for this product.");
+      setMyReview(null);
+      setMyReviewError(user?.id ? "Your review status is unavailable for this product." : "");
+      return undefined;
+    }
+
     let active = true;
     setReviews([]);
     setReviewsLoading(true);
     setReviewsError("");
-    api.get(`/reviews/product/${id}`)
+    api.get(`/reviews/product/${productReviewId}`)
       .then(({ data }) => {
         if (!Array.isArray(data?.reviews)) {
           throw new Error("The server returned an invalid review list.");
@@ -312,7 +329,7 @@ function ProductDetails() {
     if (user?.id) {
       setMyReview(null);
       setMyReviewError("");
-      api.get(`/reviews/product/${id}/mine`)
+      api.get(`/reviews/product/${productReviewId}/mine`)
         .then(({ data }) => {
           if (active) setMyReview(data?.review || null);
         })
@@ -330,7 +347,7 @@ function ProductDetails() {
     return () => {
       active = false;
     };
-  }, [id, user?.id]);
+  }, [id, product, user?.id]);
 
   const variants = Array.isArray(product?.variants) ? product.variants : [];
   const variant = variants[activeVariant] || null;
@@ -1178,7 +1195,7 @@ function ProductDetails() {
                 {relatedLoading ? (
                   <div className="flex gap-5 overflow-hidden">
                     {Array.from({ length: 4 }, (_, index) => (
-                      <div key={index} className="aspect-[4/5] w-[min(78vw,280px)] shrink-0 animate-pulse rounded-2xl bg-[#f1e9df]" />
+                      <div key={index} className={`${index > 0 ? "hidden sm:block " : ""}aspect-[4/5] w-full shrink-0 animate-pulse rounded-2xl bg-[#f1e9df] sm:w-[min(78vw,280px)]`} />
                     ))}
                   </div>
                 ) : relatedError ? (
@@ -1186,7 +1203,7 @@ function ProductDetails() {
                 ) : relatedProducts.length ? (
                   <div className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-3" aria-label="Related products">
                     {relatedProducts.map((item) => (
-                      <div key={item.id} className="w-[min(78vw,280px)] shrink-0 snap-start">
+                      <div key={item.id} className="w-full shrink-0 snap-start sm:w-[min(78vw,280px)]">
                         <ProductCard product={item} />
                       </div>
                     ))}
