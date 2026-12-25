@@ -12,6 +12,7 @@ export default function TopRatedProducts() {
       emptyMessage="New customer favourites will appear here soon."
       sortProducts={sortByRating}
       layout="split"
+      autoSwipe
     />
   );
 }
