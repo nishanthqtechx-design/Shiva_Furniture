@@ -1,0 +1,225 @@
+/* ================= ADMIN SIDEBAR — SHIVA FURNITURE'S ================= */
+
+.admin-sidebar {
+  background:
+    radial-gradient(ellipse 90% 36% at 86% 6%, rgba(210, 105, 32, 0.24), transparent 62%),
+    radial-gradient(ellipse 85% 42% at 6% 48%, rgba(29, 130, 113, 0.24), transparent 64%),
+    radial-gradient(ellipse 75% 32% at 92% 88%, rgba(171, 68, 13, 0.14), transparent 60%),
+    linear-gradient(180deg, #1d140e 0%, #13221f 44%, #0d1917 78%, #0b1312 100%);
+  box-shadow:
+    inset -1px 0 0 rgba(232, 184, 147, 0.14),
+    8px 0 34px rgba(13, 22, 19, 0.2);
+}
+
+.admin-sidebar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.045;
+  background-image:
+    repeating-linear-gradient(
+      118deg,
+      rgba(255, 240, 220, 0.7) 0px,
+      rgba(255, 240, 220, 0.7) 1px,
+      transparent 1px,
+      transparent 22px
+    );
+}
+
+.admin-sidebar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 14px;
+  height: 1px;
+  pointer-events: none;
+  z-index: 15;
+  background: linear-gradient(90deg, transparent, rgba(242, 193, 150, 0.55), transparent);
+}
+
+/* Brand crest card glow */
+.admin-sidebar-crest {
+  background: linear-gradient(145deg, #fffdf9 0%, #f8efe2 58%, #ebd7be 100%);
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(240, 199, 160, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Top-level active link */
+.admin-sidebar-active {
+  background: linear-gradient(
+    90deg,
+    rgba(25, 98, 87, 0.96) 0%,
+    rgba(19, 73, 66, 0.88) 62%,
+    rgba(14, 52, 47, 0.56) 100%
+  );
+  border-color: rgba(114, 196, 179, 0.28);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.admin-sidebar-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 3.5px;
+  border-radius: 0 999px 999px 0;
+  background: linear-gradient(180deg, #f8be86 0%, #dc7026 52%, #ab440d 100%);
+  box-shadow: 0 0 12px rgba(220, 112, 38, 0.78);
+}
+
+/* Parent dropdown active/open state */
+.admin-sidebar-parent-active {
+  background: linear-gradient(
+    90deg,
+    rgba(23, 82, 74, 0.72) 0%,
+    rgba(18, 59, 54, 0.44) 100%
+  );
+  border-color: rgba(232, 176, 128, 0.26);
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.admin-sidebar-parent-open {
+  background: rgba(255, 255, 255, 0.055);
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+/* Active icon tile */
+.admin-sidebar-icon-active {
+  background: linear-gradient(135deg, #df772b 0%, #ab440d 100%);
+  color: #fffaf0;
+  box-shadow:
+    0 6px 16px rgba(171, 68, 13, 0.42),
+    inset 0 1px 0 rgba(255, 232, 208, 0.45);
+}
+
+/* Active sub-item */
+.admin-sidebar-sub-active {
+  background: linear-gradient(
+    90deg,
+    rgba(23, 94, 83, 0.88) 0%,
+    rgba(16, 62, 56, 0.36) 100%
+  );
+  border-color: rgba(236, 181, 136, 0.28);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+}
+
+/* Smooth CSS grid accordion (never clips long submenus) */
+.admin-sidebar-submenu {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease;
+}
+
+.admin-sidebar-submenu[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.admin-sidebar-submenu-inner {
+  overflow: hidden;
+}
+
+/* Order count pulse indicator */
+@keyframes sidebar-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(244, 152, 82, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(244, 152, 82, 0);
+  }
+}
+
+.admin-sidebar-pulse {
+  animation: sidebar-pulse 2.2s ease-in-out infinite;
+}
+
+/* Hide the scrollbar while preserving sidebar scrolling */
+.admin-sidebar-nav {
+  scrollbar-width: none;
+  scrollbar-color: transparent transparent;
+  -ms-overflow-style: none;
+}
+
+.admin-sidebar-nav:hover {
+  scrollbar-width: none;
+  scrollbar-color: transparent transparent;
+}
+
+.admin-sidebar-nav::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.admin-sidebar-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-sidebar-nav::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 999px;
+}
+
+.admin-sidebar-nav:hover::-webkit-scrollbar-thumb {
+  background: transparent;
+}
+
+/* Collapsed flyout card */
+.admin-sidebar-flyout {
+  background:
+    radial-gradient(ellipse at 90% 8%, rgba(210, 105, 32, 0.2), transparent 55%),
+    linear-gradient(165deg, #1b2825 0%, #101d1b 100%);
+  box-shadow:
+    0 20px 44px rgba(9, 15, 13, 0.42),
+    0 0 0 1px rgba(232, 184, 147, 0.22);
+  animation: sidebar-flyout-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sidebar-flyout-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+/* Keyboard focus treatment */
+.admin-sidebar :is(a, button):focus-visible,
+.admin-sidebar-flyout :is(a, button):focus-visible {
+  outline: 2px solid #f0ad75;
+  outline-offset: 2px;
+}
+
+/* Collapsed hover tooltip */
+.admin-sidebar-tooltip {
+  background: linear-gradient(135deg, #192d29 0%, #111e1c 100%);
+  box-shadow:
+    0 12px 28px rgba(8, 14, 12, 0.4),
+    0 0 0 1px rgba(232, 184, 147, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar,
+  .admin-sidebar-submenu,
+  .admin-sidebar-flyout,
+  .admin-sidebar-pulse {
+    animation: none;
+    transition: none;
+  }
+}

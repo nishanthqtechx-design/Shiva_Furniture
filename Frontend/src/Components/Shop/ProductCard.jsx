@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { Armchair, Award, Heart, Layers, Minus, Plus, ShieldCheck, ShoppingBag, ShoppingCart, Star, Tag, TrendingUp, Truck, Wrench } from "lucide-react";
+import { Armchair, Award, Heart, Layers, Minus, Plus, ShieldCheck, ShoppingBag, ShoppingCart, Star, Tag, TrendingUp, Truck, Wrench, Zap } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../PrivateRouter/AuthContext";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
@@ -236,7 +236,7 @@ export default function ProductCard({
               aria-label={featured || catalog ? `Buy ${product.name} now` : undefined}
               className={`product-card-buy-now inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#ab440d] px-2 text-xs font-bold text-white transition hover:bg-[#ab440d] disabled:cursor-not-allowed disabled:bg-[#c7b5a2] ${catalog ? "catalog-buy-now" : ""}`}
             >
-              {featured ? <ShoppingCart size={16} /> : <ShoppingBag size={16} />}
+              <Zap size={16} fill="currentColor" />
               <span className={catalog ? "catalog-buy-label" : ""}>Buy Now</span>
             </button>
             {cartItem ? (
