@@ -501,7 +501,8 @@ const AllProducts = () => {
                         aria-pressed={statusFilter === filter}
                         aria-label={`Filter products: ${label}`}
                     >
-                        <div className="products-stat-icon"><Icon size={19} /></div>
+                        <span className="products-stat-accent" aria-hidden="true" />
+                        <div className="products-stat-icon"><Icon size={22} /></div>
                         <div className="products-stat-copy">
                             <span>{label}</span>
                             <strong>{Number(value).toLocaleString("en-IN")}</strong>

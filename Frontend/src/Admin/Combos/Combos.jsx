@@ -199,6 +199,7 @@ function Combos() {
       <section className="combos-stat-grid" aria-label="Combo overview">
         {summaryCards.map((card) => (
           <article key={card.label} className={`combos-stat-card tone-${card.tone}`}>
+            <span className="combos-stat-accent" aria-hidden="true" />
             <span className="combos-stat-icon">{card.icon}</span>
             <div className="combos-stat-copy">
               <span>{card.label}</span>

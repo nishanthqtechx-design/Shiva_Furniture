@@ -319,9 +319,9 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
             className={`group flex min-w-0 items-center ${collapsed ? "justify-center" : "gap-3.5"}`}
             title="Shiva Furniture's Admin"
           >
-            <span className="admin-sidebar-crest relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl p-1 transition-transform duration-300 group-hover:scale-105">
+            <span className="admin-sidebar-crest relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl p-1 transition-transform duration-300 group-hover:scale-105">
               <img
-                src="/images/shiva-furnitures-logo-transparent.png"
+                src="/images/shiva-furnitures-emblem.png"
                 alt="Shiva Furniture's logo"
                 className="h-full w-full object-contain"
               />
@@ -329,18 +329,18 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
 
             {!collapsed && (
               <span className="min-w-0 leading-none">
-                <span className="block truncate font-serif text-[1.18rem] font-bold tracking-[0.02em] text-[#fffaf0]">
-                  Shiva
-                </span>
-                <span className="mt-0.5 block text-[9px] font-bold uppercase tracking-[0.26em] text-[#ebb990]">
-                  Furniture&apos;s
-                </span>
-                <span className="mt-1.5 flex items-center gap-2">
-                  <span className="h-px w-8 bg-gradient-to-r from-[#d9742a] to-transparent" />
-                  <span className="rounded-full bg-[#246f63]/45 px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.16em] text-[#b4e8da] ring-1 ring-[#66c2b1]/25">
+                <span className="flex items-center gap-2">
+                  <span className="truncate font-serif text-[1.3rem] font-bold tracking-[0.02em] text-[#fffaf0]">
+                    Shiva
+                  </span>
+                  <span className="shrink-0 rounded-full bg-[#246f63]/55 px-2 py-0.5 text-[8.5px] font-bold uppercase tracking-[0.16em] text-[#b8ecde] ring-1 ring-[#66c2b1]/30">
                     Admin
                   </span>
                 </span>
+                <span className="mt-1.5 block text-[9.5px] font-bold uppercase tracking-[0.28em] text-[#ebb990]">
+                  Furniture&apos;s
+                </span>
+                <span className="mt-2 block h-[1.5px] w-16 rounded-full bg-gradient-to-r from-[#e07d34] via-[#ab440d]/60 to-transparent" />
               </span>
             )}
           </Link>
