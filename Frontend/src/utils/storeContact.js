@@ -14,7 +14,6 @@ export const storeWhatsAppNumber = (configuredWhatsApp || (
   phoneDigits.length === 10 ? `91${phoneDigits}` : phoneDigits
 )).replace(/\D/g, "");
 
-export const storeDirectionsUrl =
-  `https://maps.google.com/?q=${encodeURIComponent(storeAddress)}`;
+export const storeDirectionsUrl = "https://maps.app.goo.gl/cnuGtGRvjeW6bEXL9";
 export const storeMapEmbedUrl = import.meta.env.VITE_STORE_MAP_EMBED_URL?.trim()
-  || `https://www.google.com/maps?q=${encodeURIComponent(storeAddress)}&output=embed`;
+  || "https://www.google.com/maps?q=12.462989,78.583816&output=embed";
