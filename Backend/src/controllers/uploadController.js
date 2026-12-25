@@ -2,6 +2,7 @@ const { randomUUID } = require("node:crypto");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const multer = require("multer");
+const sharp = require("sharp");
 const uploadsDirectory = path.resolve(__dirname, "..", "..", "uploads");
 const imageTypes = new Set(["image/jpeg", "image/png", "image/gif", "image/webp"]);
 
@@ -27,6 +28,24 @@ function getFileExtension(buffer, allowPdf) {
   return null;
 }
 
+async function optimizeImage(buffer, extension, category) {
+  if (extension === "gif") return { buffer, extension };
+
+  const maxDimension = category === "banners" ? 2400 : 1600;
+  const optimized = await sharp(buffer)
+    .rotate()
+    .resize({
+      width: maxDimension,
+      height: maxDimension,
+      fit: "inside",
+      withoutEnlargement: true,
+    })
+    .webp({ quality: 82, effort: 4 })
+    .toBuffer();
+
+  return { buffer: optimized, extension: "webp" };
+}
+
 function createUploadHandler({ field, maxCount, category, allowPdf = false, onUploaded, maxFileSize }) {
   const fileSizeLimit = maxFileSize || (allowPdf ? 10 * 1024 * 1024 : 5 * 1024 * 1024);
   const parseFiles = createMulter(fileSizeLimit, allowPdf).array(field, maxCount);
@@ -46,15 +65,22 @@ function createUploadHandler({ field, maxCount, category, allowPdf = false, onUp
           return response.status(400).json({ message: "Select at least one file to upload." });
         }
 
-        const uploads = files.map((file) => {
+        const uploads = [];
+        for (const file of files) {
           const extension = getFileExtension(file.buffer, allowPdf);
           if (!extension) {
             const error = new Error("The uploaded file is not a supported image or document.");
             error.status = 400;
             throw error;
           }
-          return { buffer: file.buffer, filename: `${randomUUID()}.${extension}` };
-        });
+          const optimized = allowPdf && extension === "pdf"
+            ? { buffer: file.buffer, extension }
+            : await optimizeImage(file.buffer, extension, category);
+          uploads.push({
+            buffer: optimized.buffer,
+            filename: `${randomUUID()}.${optimized.extension}`,
+          });
+        }
 
         const directory = path.join(uploadsDirectory, category);
         await fs.mkdir(directory, { recursive: true });

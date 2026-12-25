@@ -14,12 +14,14 @@ import {
 import { Link, useSearchParams } from "react-router-dom";
 import api from "../../api";
 import { resolveMediaUrl } from "../../utils/media";
+import { createRequestCacheKey, getCachedRequest, peekCachedRequest } from "../../utils/requestCache";
 import PageContainer from "../CommenComponents/PageContainer";
 import ProductCard, { ProductListCard } from "./ProductCard";
 import { categoryIsVisible } from "../../utils/categories";
 import "./Shop.css";
 
 const MAX_PRICE = 600000;
+const EMPTY_PRODUCTS = [];
 const SORT_OPTIONS = [
   { value: "featured", label: "Featured" },
   { value: "price-low", label: "Price: Low to High" },
@@ -93,22 +95,53 @@ const Shop = () => {
   const sort = searchParams.get("sort") || "featured";
   const requestedPage = Number(searchParams.get("page"));
   const currentPage = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-  const [products, setProducts] = useState([]);
-  const [pagination, setPagination] = useState({ total: 0, totalPages: 1 });
-  const [categories, setCategories] = useState([]);
+  const [filterOpen, setFilterOpen] = useState(true);
+  const productsPerPage = filterOpen ? 12 : 15;
+  const productParams = useMemo(() => {
+    const params = {
+      page: currentPage,
+      limit: productsPerPage,
+      search: searchTerm,
+      status: "All",
+      sort,
+    };
+    if (category) params.category = category;
+    if (material) params.material = material;
+    if (color) params.color = color;
+    if (availability) params.availability = availability;
+    if (minRating) params.minRating = minRating;
+    if (onSale) params.onSale = "true";
+    if (maxPrice < MAX_PRICE) params.maxPrice = maxPrice;
+    return params;
+  }, [availability, category, color, currentPage, maxPrice, material, minRating, onSale, productsPerPage, searchTerm, sort]);
+  const productCacheKey = createRequestCacheKey("/products", productParams);
+  const cachedProductsResponse = peekCachedRequest(productCacheKey);
+  const categoriesCacheKey = createRequestCacheKey("/categories");
+  const cachedCategoryData = peekCachedRequest(categoriesCacheKey);
+  const cachedCategories = Array.isArray(cachedCategoryData)
+    ? cachedCategoryData.filter(categoryIsVisible)
+    : undefined;
+  const [productLoadState, setProductLoadState] = useState({
+    key: productCacheKey,
+    data: cachedProductsResponse,
+    error: "",
+  });
+  const productResponse = peekCachedRequest(productCacheKey) ||
+    (productLoadState.key === productCacheKey ? productLoadState.data : undefined);
+  const products = productResponse?.products || EMPTY_PRODUCTS;
+  const pagination = productResponse?.pagination || { total: 0, totalPages: 1 };
+  const error = productLoadState.key === productCacheKey ? productLoadState.error : "";
+  const [categories, setCategories] = useState(cachedCategories || []);
   const [categoryError, setCategoryError] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const loading = !productResponse && !error;
   const [reloadKey, setReloadKey] = useState(0);
   const [listView, setListView] = useState(false);
-  const [filterOpen, setFilterOpen] = useState(true);
   const [sortOpen, setSortOpen] = useState(false);
   const [priceEdit, setPriceEdit] = useState(null);
   const sortDropdownRef = useRef(null);
   const sortMenuRef = useRef(null);
   const sortButtonRef = useRef(null);
   const priceDraft = priceEdit?.query === searchParams.toString() ? priceEdit.value : maxPrice;
-  const productsPerPage = filterOpen ? 12 : 15;
   const selectedSortLabel = SORT_OPTIONS.find((option) => option.value === sort)?.label || "Featured";
 
   useEffect(() => {
@@ -135,8 +168,12 @@ const Shop = () => {
 
   useEffect(() => {
     let active = true;
-    api.get("/categories")
-      .then(({ data }) => {
+    getCachedRequest(categoriesCacheKey, async () => {
+      const { data } = await api.get("/categories");
+      if (!Array.isArray(data)) throw new Error("The categories response did not contain a category list.");
+      return data;
+    })
+      .then((data) => {
         if (!Array.isArray(data)) throw new Error("The categories response did not contain a category list.");
         if (active) {
           setCategories(data.filter(categoryIsVisible));
@@ -152,50 +189,39 @@ const Shop = () => {
     return () => {
       active = false;
     };
-  }, []);
+  }, [categoriesCacheKey]);
 
   useEffect(() => {
     let active = true;
-    const params = {
-      page: currentPage,
-      limit: productsPerPage,
-      search: searchTerm,
-      status: "All",
-      sort,
-    };
-    if (category) params.category = category;
-    if (material) params.material = material;
-    if (color) params.color = color;
-    if (availability) params.availability = availability;
-    if (minRating) params.minRating = minRating;
-    if (onSale) params.onSale = "true";
-    if (maxPrice < MAX_PRICE) params.maxPrice = maxPrice;
-
-    api.get("/products", { params })
-      .then((response) => {
-        if (!Array.isArray(response.data?.products)) {
+    getCachedRequest(productCacheKey, async () => {
+      const { data } = await api.get("/products", { params: productParams });
+      if (!Array.isArray(data?.products)) {
+        throw new Error("The products response did not contain a product list.");
+      }
+      return data;
+    })
+      .then((data) => {
+        if (!Array.isArray(data?.products)) {
           throw new Error("The products response did not contain a product list.");
         }
         if (active) {
-          setProducts(response.data.products);
-          setPagination(response.data.pagination || { total: response.data.products.length, totalPages: 1 });
-          setError("");
+        setProductLoadState({ key: productCacheKey, data, error: "" });
         }
       })
       .catch((requestError) => {
         if (active) {
           console.error("Shop products request failed:", requestError);
-          setError(requestError.response?.data?.message || requestError.message || "Could not load products.");
+        setProductLoadState({
+          key: productCacheKey,
+          error: requestError.response?.data?.message || requestError.message || "Could not load products.",
+        });
         }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
       });
 
     return () => {
       active = false;
     };
-  }, [availability, category, color, currentPage, maxPrice, material, minRating, onSale, productsPerPage, reloadKey, searchTerm, sort]);
+  }, [productCacheKey, productParams, reloadKey]);
 
   const heroImage = useMemo(() => getProductImage(products[0]), [products]);
 
@@ -206,7 +232,6 @@ const Shop = () => {
       else nextParams.delete(key);
     });
     if (resetPage) nextParams.delete("page");
-    setLoading(true);
     setSearchParams(nextParams);
   };
 
@@ -224,7 +249,6 @@ const Shop = () => {
     nextParams.delete("page");
     if (nextSearch) nextParams.set("search", nextSearch);
     else nextParams.delete("search");
-    setLoading(true);
     setSearchParams(nextParams);
   };
 
@@ -247,13 +271,11 @@ const Shop = () => {
   const clearAll = () => {
     const nextParams = new URLSearchParams();
     if (searchTerm) nextParams.set("search", searchTerm);
-    setLoading(true);
     setSearchParams(nextParams);
   };
 
   const retryProducts = () => {
-    setLoading(true);
-    setError("");
+    setProductLoadState({ key: productCacheKey, error: "" });
     setReloadKey((key) => key + 1);
   };
 
@@ -286,8 +308,15 @@ const Shop = () => {
         <div
           aria-hidden="true"
           className="shop-page-hero-photo"
-          style={{ backgroundImage: `url("${heroImage || "/images/pageheader1.png"}")` }}
-        />
+        >
+          <img
+            src={heroImage || "/images/pageheader1.png"}
+            alt=""
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+          />
+        </div>
         <PageContainer className="shop-page-hero-content">
           <nav aria-label="Breadcrumb" className="shop-breadcrumbs">
             <Link to="/">Home</Link>
@@ -629,9 +658,9 @@ const Shop = () => {
             ) : products.length ? (
               <>
                 <div className={`shop-product-grid ${listView ? "shop-product-grid-list" : ""} mt-4 grid gap-3 ${productGridClass}`}>
-                  {products.map((product) => listView
-                    ? <ProductListCard key={product.id} product={product} />
-                    : <ProductCard key={product.id} product={product} compact catalog />)}
+                  {products.map((product, index) => listView
+                    ? <ProductListCard key={product.id} product={product} imagePriority={index < 4} />
+                    : <ProductCard key={product.id} product={product} compact catalog imagePriority={index < 4} />)}
                 </div>
 
                 {pagination.totalPages > 1 && (

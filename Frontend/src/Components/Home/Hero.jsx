@@ -3,6 +3,7 @@ import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import api from "../../api";
 import { resolveMediaUrl } from "../../utils/media";
+import { getCachedRequest, peekCachedRequest } from "../../utils/requestCache";
 import PageContainer from "../CommenComponents/PageContainer";
 import "./Hero.css";
 
@@ -33,10 +34,11 @@ function getBannerLinks(banner) {
 }
 
 const Hero = () => {
-  const [banners, setBanners] = useState([]);
+  const cachedBanners = peekCachedRequest("home:hero-banners");
+  const [banners, setBanners] = useState(cachedBanners?.banners || []);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [failedImageId, setFailedImageId] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!cachedBanners);
   const [loadError, setLoadError] = useState("");
   const [retryCount, setRetryCount] = useState(0);
   const [hasFocus, setHasFocus] = useState(false);
@@ -47,10 +49,14 @@ const Hero = () => {
     let active = true;
 
     const fetchBanners = async () => {
-      setLoading(true);
+      if (!peekCachedRequest("home:hero-banners")) setLoading(true);
       setLoadError("");
       try {
-        const { data } = await api.get("/banners/hero");
+        const data = await getCachedRequest(
+          "home:hero-banners",
+          async () => (await api.get("/banners/hero")).data,
+          { force: retryCount > 0 },
+        );
         if (!Array.isArray(data?.banners)) {
           throw new Error("The server returned an invalid hero banner list.");
         }
@@ -172,6 +178,9 @@ const Hero = () => {
                   src={desktopImage}
                   alt=""
                   className="hero-banner-image"
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
                   onError={() => {
                     if (!imageFailed) {
                       console.error("Could not load hero banner image:", banner.desktop_image);

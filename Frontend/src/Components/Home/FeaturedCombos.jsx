@@ -2,26 +2,30 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import api from "../../api";
+import { getCachedRequest, peekCachedRequest } from "../../utils/requestCache";
 import PageContainer from "../CommenComponents/PageContainer";
 import ComboOfferCard from "../Shop/ComboOfferCard";
 import "./FeaturedCombos.css";
 
 function FeaturedCombos() {
-  const [combos, setCombos] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const cachedCombos = peekCachedRequest("home:featured-combos");
+  const [combos, setCombos] = useState(cachedCombos || []);
+  const [loading, setLoading] = useState(!cachedCombos);
   const [error, setError] = useState("");
   const sliderRef = useRef(null);
 
   useEffect(() => {
     let active = true;
-    api.get("/combos", { params: { page: 1, limit: 100, status: "Active" } })
-      .then(({ data }) => {
-        if (!Array.isArray(data?.combos)) {
-          throw new Error("The combos response did not contain a combo list.");
-        }
-        const featuredCombos = data.combos.filter((combo) =>
-          combo.featured === true || combo.featured === 1,
-        );
+    getCachedRequest("home:featured-combos", async () => {
+      const { data } = await api.get("/combos", { params: { page: 1, limit: 100, status: "Active" } });
+      if (!Array.isArray(data?.combos)) {
+        throw new Error("The combos response did not contain a combo list.");
+      }
+      return data.combos.filter((combo) =>
+        combo.featured === true || combo.featured === 1,
+      );
+    })
+      .then((featuredCombos) => {
         if (active) setCombos(featuredCombos);
       })
       .catch((requestError) => {

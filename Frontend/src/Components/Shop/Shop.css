@@ -26,10 +26,14 @@
   position: absolute;
   z-index: -2;
   inset: 0;
-  background-repeat: no-repeat;
-  background-position: right 53%;
-  background-size: cover;
   opacity: 0.92;
+}
+
+.shop-page-hero-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right 53%;
 }
 
 .shop-page-hero-content {
