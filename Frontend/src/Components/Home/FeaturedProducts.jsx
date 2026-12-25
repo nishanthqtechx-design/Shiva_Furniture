@@ -141,6 +141,26 @@ const FeaturedProducts = () => {
     slider.scrollTo({ left, behavior: "smooth" });
   }, [sliderPageCount]);
 
+  const scrollToNextProduct = useCallback(() => {
+    const slider = sliderRef.current;
+    if (!slider) return;
+    const firstItem = slider.firstElementChild;
+    if (!firstItem) return;
+    const gap = Number.parseFloat(window.getComputedStyle(slider).columnGap) || 0;
+    const itemWidth = firstItem.getBoundingClientRect().width;
+    const step = itemWidth + gap;
+    if (!step) return;
+
+    const maxScroll = slider.scrollWidth - slider.clientWidth;
+    const currentIndex = Math.round(slider.scrollLeft / step);
+    const nextIndex = currentIndex + 1;
+    const nextScroll = nextIndex * step;
+    slider.scrollTo({
+      left: nextScroll <= maxScroll ? nextScroll : 0,
+      behavior: "smooth",
+    });
+  }, []);
+
   useEffect(() => {
     if (
       loading ||
@@ -161,11 +181,11 @@ const FeaturedProducts = () => {
         return;
       }
 
-      scrollToPage((sliderPage + 1) % sliderPageCount);
+      scrollToNextProduct();
     }, 5000);
 
     return () => window.clearInterval(intervalId);
-  }, [error, loading, scrollToPage, sliderPage, sliderPageCount, visibleProducts.length]);
+  }, [error, loading, scrollToNextProduct, sliderPageCount, visibleProducts.length]);
 
   return (
     <section

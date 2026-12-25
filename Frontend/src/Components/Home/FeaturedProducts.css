@@ -153,6 +153,7 @@
   width: min(82vw, 300px);
   flex: 0 0 auto;
   scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
 .featured-products-section .featured-product-card {
