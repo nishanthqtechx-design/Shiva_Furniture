@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import api from "../../api";
-import { resolveMediaUrl } from "../../utils/media";
 import PageContainer from "../CommenComponents/PageContainer";
 import ProductCard, { ProductListCard } from "./ProductCard";
 import { categoryIsVisible } from "../../utils/categories";
@@ -35,21 +34,6 @@ const COLORS = [
   ["Grey", "#929292"],
   ["Beige", "#e9d8bd"],
 ];
-
-function getProductImage(product) {
-  let images = product?.images;
-  if (typeof images === "string") {
-    try {
-      images = JSON.parse(images);
-    } catch {
-      images = [images];
-    }
-  }
-  const imageIndex = Number(product?.main_image_index) || 0;
-  return resolveMediaUrl(
-    (Array.isArray(images) ? images[imageIndex] || images[0] : "") || product?.image || "",
-  );
-}
 
 function FilterSection({ title, children }) {
   const [isOpen, setIsOpen] = useState(true);
@@ -291,7 +275,7 @@ const Shop = () => {
         <div
           aria-hidden="true"
           className="shop-page-hero-photo"
-          style={{ backgroundImage: 'url("/images/pageheader1.png")' }}
+          style={{ backgroundImage: 'url("/images/pageheader.png")' }}
         />
         <PageContainer className="shop-page-hero-content">
           <nav aria-label="Breadcrumb" className="shop-breadcrumbs">
