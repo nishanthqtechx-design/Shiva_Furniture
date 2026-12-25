@@ -261,14 +261,14 @@ const Dashboard = () => {
     }));
 
     const cardStyles = [
-        { background: "linear-gradient(135deg, #ab440d 0%, #d26920 56%, #853609 100%)" },
-        { background: "linear-gradient(135deg, #0e574f 0%, #19796d 56%, #103d38 100%)" },
-        { background: "linear-gradient(135deg, #315ba6 0%, #477bd0 56%, #213e76 100%)" },
-        { background: "linear-gradient(135deg, #533269 0%, #74468e 56%, #352046 100%)" },
-        { background: "linear-gradient(135deg, #1f6548 0%, #39875f 56%, #174631 100%)" },
-        { background: "linear-gradient(135deg, #135c72 0%, #187b91 56%, #123d60 100%)" },
-        { background: "linear-gradient(135deg, #785018 0%, #ad7628 56%, #51380f 100%)" },
-        { background: "linear-gradient(135deg, #8e3249 0%, #bd5269 56%, #5d1e39 100%)" },
+        { background: "linear-gradient(128deg, #9f3c0a, #cb6120)" },
+        { background: "linear-gradient(128deg, #08745d, #20a879)" },
+        { background: "linear-gradient(128deg, #176b97, #329bc0)" },
+        { background: "linear-gradient(128deg, #9f4610, #d47b27)" },
+        { background: "linear-gradient(128deg, #1c6a52, #389a6e)" },
+        { background: "linear-gradient(128deg, #4b3b75, #7d62ad)" },
+        { background: "linear-gradient(128deg, #8b5a14, #c5882a)" },
+        { background: "linear-gradient(128deg, #9d3944, #d55d63)" },
     ];
 
     const quickActions = [
@@ -315,29 +315,36 @@ const Dashboard = () => {
             </section>
 
             {/* Top Stats Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {stats.map((stat, i) => {
                     const style = cardStyles[i % cardStyles.length];
+                    const isRevenue = stat.label === "Revenue";
+                    const displayValue = isRevenue ? formatCurrency(stat.value) : stat.value;
                     return (
                         <div
                             key={i}
                             style={{ "--dashboard-delay": `${i * 55}ms`, background: style.background }}
-                            className="dashboard-stat-card group relative flex min-h-36 flex-col justify-between overflow-hidden rounded-2xl border border-white/25 px-5 py-4 text-white shadow-[0_14px_30px_rgba(37,34,25,0.16)]"
+                            className="dashboard-stat-card group relative flex min-h-[132px] items-center gap-4 overflow-hidden rounded-xl border border-white/30 px-5 py-5 text-white"
                         >
+                            <div aria-hidden="true" className="dashboard-stat-accent absolute inset-y-5 left-0 w-1 rounded-r-full" />
                             <span aria-hidden="true" className="dashboard-stat-shine pointer-events-none absolute inset-0" />
-                            <div className="relative z-10 flex w-full items-center justify-between gap-3">
-                                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/85">{stat.label}</p>
-                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/15 text-white shadow-lg shadow-black/10 backdrop-blur-sm transition-transform duration-300 group-hover:rotate-[-6deg] group-hover:scale-110">
-                                    {getStatIcon(stat.icon, "text-white", 21)}
-                                </div>
+                            <div className="dashboard-stat-icon relative z-10 flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-lg text-white">
+                                {getStatIcon(stat.icon, "text-white", 22)}
                             </div>
-                            <div className="relative z-10 min-w-0 pr-10">
-                                <h3 className="mb-1 text-3xl font-black leading-none tracking-tight text-white sm:text-[2rem]">
-                                    {stat.label === "Revenue" ? formatCurrency(stat.value) : stat.value}
+                            <div className="dashboard-stat-copy relative z-10 min-w-0 flex-1">
+                                <p className="dashboard-stat-label truncate text-xs font-medium">{stat.label}</p>
+                                <h3
+                                    className={`dashboard-stat-value my-1 truncate font-black leading-none text-white ${
+                                        isRevenue ? "text-2xl xl:text-[1.75rem]" : "text-3xl"
+                                    }`}
+                                    title={String(displayValue)}
+                                >
+                                    {displayValue}
                                 </h3>
-                                <p className="text-[11px] font-medium leading-4 text-white/75">{stat.description || "Summary"}</p>
+                                <p className="dashboard-stat-caption truncate text-[11px] font-medium">
+                                    {stat.description || "Summary"}
+                                </p>
                             </div>
-                            {getStatIcon(stat.icon, "pointer-events-none absolute -bottom-2 -right-1 text-white/[0.12]", 68)}
                         </div>
                     );
                 })}
