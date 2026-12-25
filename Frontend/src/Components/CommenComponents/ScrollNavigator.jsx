@@ -22,17 +22,6 @@ const ScrollNavigator = () => {
   return (
     <>
       <div className="fixed right-4 bottom-5 z-30 flex flex-col items-center gap-3">
-        {showScrollTop && (
-          <button
-            type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="flex h-12 w-12 items-center justify-center rounded-full border border-[#ab440d]/25 bg-white text-[#ab440d] shadow-md transition hover:-translate-y-1 hover:border-[#ab440d] hover:bg-[#fff3e3] hover:text-[#7b310b]"
-            aria-label="Scroll to top"
-            title="Scroll to top"
-          >
-            <BiUpArrowAlt size={26} aria-hidden="true" />
-          </button>
-        )}
         <a
           href={`https://wa.me/${storeWhatsAppNumber}`}
           target="_blank"
@@ -62,6 +51,17 @@ const ScrollNavigator = () => {
           )}
           {!chatOpen && <span className="chatbot-fab-pulse" />}
         </button>
+        {showScrollTop && (
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="flex h-12 w-12 items-center justify-center rounded-full border border-[#ab440d]/25 bg-white text-[#ab440d] shadow-md transition hover:-translate-y-1 hover:border-[#ab440d] hover:bg-[#fff3e3] hover:text-[#7b310b]"
+            aria-label="Scroll to top"
+            title="Scroll to top"
+          >
+            <BiUpArrowAlt size={26} aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       <ChatBot isOpen={chatOpen} onClose={() => setChatOpen(false)} />
