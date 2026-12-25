@@ -93,9 +93,17 @@ export default function HomeProductRail({
   };
 
   const scrollProducts = (direction) => {
-    if (!sliderRef.current) return;
-    sliderRef.current.scrollBy({
-      left: direction * sliderRef.current.clientWidth * 0.8,
+    const slider = sliderRef.current;
+    if (!slider) return;
+    const firstItem = slider.firstElementChild;
+    if (!firstItem) return;
+    const gap = Number.parseFloat(window.getComputedStyle(slider).columnGap) || 0;
+    const itemWidth = firstItem.getBoundingClientRect().width;
+    const step = itemWidth + gap;
+    if (!step) return;
+
+    slider.scrollBy({
+      left: direction * step,
       behavior: "smooth",
     });
   };
