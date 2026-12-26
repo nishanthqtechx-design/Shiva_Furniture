@@ -2,7 +2,7 @@ import React, { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.jsx";
-import { createHashRouter, RouterProvider } from "react-router-dom";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { AuthProvider } from "./PrivateRouter/AuthContext.jsx";
 import StoreRouteProvider from "./PrivateRouter/StoreRouteProvider.jsx";
@@ -10,6 +10,17 @@ import PrivateRoute from "./PrivateRouter/PrivateRouter.jsx";
 import { AdminProvider } from "./PrivateRouter/AdminContext.jsx";
 import Loader from "./Components/CommenComponents/Loader.jsx";
 import AppToaster from "./Components/CommenComponents/AppToaster.jsx";
+
+const legacyHashRoute = window.location.hash.startsWith("#/")
+  ? window.location.hash.slice(1)
+  : "";
+if (legacyHashRoute) {
+  window.history.replaceState(
+    window.history.state,
+    "",
+    `${legacyHashRoute}${window.location.search}`,
+  );
+}
 
 // Lazy Load Main Components
 const Home = React.lazy(() => import("./Components/Home/Home.jsx"));
@@ -59,7 +70,7 @@ const Profile = React.lazy(() => import("./Admin/Settings/Profile.jsx"));
 
 const ErrorPage = React.lazy(() => import("./Admin/Pages/ErrorPage.jsx"));
 
-const router = createHashRouter([
+const router = createBrowserRouter([
   {
     element: <StoreRouteProvider />,
     children: [

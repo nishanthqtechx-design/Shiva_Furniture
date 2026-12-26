@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import api from "../../api";
 import { resolveMediaUrl } from "../../utils/media";
 import { getCachedRequest, peekCachedRequest } from "../../utils/requestCache";
+import { readPublicContentCache, writePublicContentCache } from "../../utils/publicContentCache";
 import PageContainer from "../CommenComponents/PageContainer";
 import "./Hero.css";
 
@@ -35,10 +36,16 @@ function getBannerLinks(banner) {
 
 const Hero = () => {
   const cachedBanners = peekCachedRequest("home:hero-banners");
-  const [banners, setBanners] = useState(cachedBanners?.banners || []);
+  const [storedBanners] = useState(() => readPublicContentCache(
+    "hero-banners",
+    (value) => Array.isArray(value?.banners),
+  ));
+  const initialBanners = cachedBanners?.banners || storedBanners?.banners || [];
+  const hasInitialBanners = useRef(Boolean(cachedBanners || storedBanners));
+  const [banners, setBanners] = useState(initialBanners);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [failedImageId, setFailedImageId] = useState(null);
-  const [loading, setLoading] = useState(!cachedBanners);
+  const [loading, setLoading] = useState(!cachedBanners && !storedBanners);
   const [loadError, setLoadError] = useState("");
   const [retryCount, setRetryCount] = useState(0);
   const [hasFocus, setHasFocus] = useState(false);
@@ -49,7 +56,7 @@ const Hero = () => {
     let active = true;
 
     const fetchBanners = async () => {
-      if (!peekCachedRequest("home:hero-banners")) setLoading(true);
+      if (!peekCachedRequest("home:hero-banners") && !hasInitialBanners.current) setLoading(true);
       setLoadError("");
       try {
         const data = await getCachedRequest(
@@ -63,10 +70,12 @@ const Hero = () => {
         if (active) {
           setBanners(data.banners);
           setCurrentIndex(0);
+          hasInitialBanners.current = true;
+          writePublicContentCache("hero-banners", data);
         }
       } catch (error) {
         console.error("Could not load homepage hero banners:", error);
-        if (active) {
+        if (active && !hasInitialBanners.current) {
           setBanners([]);
           setLoadError("Featured banners could not be loaded.");
         }
@@ -99,6 +108,32 @@ const Hero = () => {
 
     return () => window.clearInterval(timer);
   }, [banners.length, hasFocus, isTouching, loadError, loading]);
+
+  useEffect(() => {
+    const isMobileViewport = window.matchMedia("(max-width: 640px)").matches;
+    const imageUrls = [...new Set(banners.slice(1)
+      .map((item) => (
+        isMobileViewport && item?.mobile_image
+          ? item.mobile_image
+          : item?.desktop_image
+      ))
+      .filter(Boolean)
+      .map(resolveMediaUrl))];
+    const preloadedImages = imageUrls.map((src) => {
+      const image = new Image();
+      image.fetchPriority = "low";
+      image.decoding = "async";
+      image.src = src;
+      return image;
+    });
+
+    return () => {
+      preloadedImages.forEach((image) => {
+        image.onload = null;
+        image.onerror = null;
+      });
+    };
+  }, [banners]);
 
   const banner = banners[currentIndex];
   const links = useMemo(() => banner ? getBannerLinks(banner) : [], [banner]);

@@ -146,11 +146,6 @@ const uploadController = createUploadController(authService);
 
 app.use(cors());
 app.use(express.json({ limit: "1mb" }));
-app.get(/^\/shop\/?$/, (request, response) => {
-  const queryIndex = request.originalUrl.indexOf("?");
-  const query = queryIndex === -1 ? "" : request.originalUrl.slice(queryIndex);
-  response.redirect(302, `/#/shop${query}`);
-});
 app.use("/uploads", express.static(path.join(__dirname, "uploads"), {
   dotfiles: "deny",
   index: false,
@@ -357,6 +352,7 @@ async function start() {
 
   try {
     await initializeDatabase(pool);
+    await bannerService.migrateLegacyImages();
     await categoryService.migrateCodesToSettings();
     await categoryService.seedDefaults();
     await categoryService.assignExistingToUser(categoryOwnerUserId);

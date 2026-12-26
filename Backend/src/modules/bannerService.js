@@ -1,3 +1,8 @@
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const sharp = require("sharp");
+
+const BANNER_UPLOADS_DIRECTORY = path.resolve(__dirname, "..", "..", "uploads", "banners");
 const BANNER_COLUMNS = [
   "id",
   "banner_code",
@@ -15,6 +20,68 @@ const BANNER_COLUMNS = [
   "updated_at",
 ].join(", ");
 
+async function optimizeLegacyBannerImages(pool, uploadsDirectory = BANNER_UPLOADS_DIRECTORY) {
+  const [rows] = await pool.execute("SELECT id, desktop_image, mobile_image FROM banners");
+  let updatedCount = 0;
+
+  for (const row of rows) {
+    const optimizedImages = new Map();
+    const optimizeImage = async (image) => {
+      if (typeof image !== "string") return image;
+      const match = image.match(/^\/uploads\/banners\/([A-Za-z0-9_-]+)\.(png|jpe?g)$/i);
+      if (!match) return image;
+
+      if (optimizedImages.has(image)) return optimizedImages.get(image);
+
+      const sourcePath = path.join(uploadsDirectory, `${match[1]}.${match[2]}`);
+      const webpPath = path.join(uploadsDirectory, `${match[1]}.webp`);
+      try {
+        await fs.access(sourcePath);
+      } catch (error) {
+        if (error.code === "ENOENT") return image;
+        throw error;
+      }
+
+      try {
+        await fs.access(webpPath);
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+        const buffer = await sharp(sourcePath)
+          .rotate()
+          .resize({
+            width: 1920,
+            height: 1920,
+            fit: "inside",
+            withoutEnlargement: true,
+          })
+          .webp({ quality: 80, effort: 4 })
+          .toBuffer();
+        try {
+          await fs.writeFile(webpPath, buffer, { flag: "wx" });
+        } catch (writeError) {
+          if (writeError.code !== "EEXIST") throw writeError;
+        }
+      }
+
+      const webpImage = image.replace(/\.(png|jpe?g)$/i, ".webp");
+      optimizedImages.set(image, webpImage);
+      return webpImage;
+    };
+
+    const desktopImage = await optimizeImage(row.desktop_image);
+    const mobileImage = await optimizeImage(row.mobile_image);
+    if (desktopImage === row.desktop_image && mobileImage === row.mobile_image) continue;
+
+    await pool.execute(
+      "UPDATE banners SET desktop_image = ?, mobile_image = ?, image_url = ? WHERE id = ?",
+      [desktopImage, mobileImage, desktopImage, row.id],
+    );
+    updatedCount += 1;
+  }
+
+  return updatedCount;
+}
+
 function createBannerService(pool, codeSettingsService) {
   const getById = async (id) => {
     const [rows] = await pool.execute(
@@ -25,6 +92,10 @@ function createBannerService(pool, codeSettingsService) {
   };
 
   return {
+    async migrateLegacyImages() {
+      return optimizeLegacyBannerImages(pool);
+    },
+
     async list() {
       const [rows] = await pool.execute(
         `SELECT ${BANNER_COLUMNS} FROM banners ORDER BY created_at DESC, id DESC`,
@@ -116,4 +187,4 @@ function createBannerService(pool, codeSettingsService) {
   };
 }
 
-module.exports = { createBannerService };
+module.exports = { createBannerService, optimizeLegacyBannerImages };

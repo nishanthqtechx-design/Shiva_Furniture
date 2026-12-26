@@ -584,6 +584,37 @@
   }
 }
 
+@media (max-width: 639px) {
+  .storefront-nav-shell {
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .storefront-nav-brand {
+    min-width: 0;
+    gap: 5px;
+  }
+
+  .storefront-brand-mark {
+    width: 36px;
+    height: 36px;
+  }
+
+  .storefront-brand-name > span {
+    font-size: 21px;
+  }
+
+  .storefront-brand-name small {
+    font-size: 12px;
+  }
+
+  .storefront-nav-actions {
+    gap: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .storefront-nav-brand,
   .storefront-nav-link,

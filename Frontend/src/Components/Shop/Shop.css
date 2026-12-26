@@ -109,6 +109,14 @@
   scrollbar-width: thin;
 }
 
+.shop-filter-backdrop {
+  display: none;
+}
+
+.shop-filter-close {
+  display: none;
+}
+
 .shop-filter-panel-header {
   background: linear-gradient(90deg, #fff8f0, #fffdf9);
   border-color: #f0e2d3;
@@ -626,6 +634,53 @@
 @media (min-width: 1024px) {
   .shop-page-hero {
     height: 180px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .shop-filter-backdrop {
+    position: fixed;
+    z-index: 60;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    background: rgba(35, 20, 10, 0.42);
+    border: 0;
+  }
+
+  .shop-page .shop-filter-panel {
+    position: fixed;
+    z-index: 70;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(88vw, 380px);
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 18px 0 0 18px;
+  }
+
+  .shop-filter-panel-header {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+  }
+
+  .shop-filter-close {
+    display: inline-flex;
+    width: 32px;
+    height: 32px;
+    align-items: center;
+    justify-content: center;
+    color: #694b37;
+    background: #fff;
+    border: 1px solid #f0c99f;
+    border-radius: 50%;
   }
 }
 

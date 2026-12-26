@@ -10,6 +10,7 @@ import {
   Search,
   SlidersHorizontal,
   Star,
+  X,
 } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import api from "../../api";
@@ -131,13 +132,29 @@ const Shop = () => {
 
   useEffect(() => {
     const desktopBreakpoint = window.matchMedia("(min-width: 1024px)");
-    const closeFiltersOnSmallScreens = (event) => {
-      if (!event.matches) setFilterOpen(false);
+    const syncFiltersWithBreakpoint = (event) => {
+      setFilterOpen(event.matches);
     };
 
-    desktopBreakpoint.addEventListener("change", closeFiltersOnSmallScreens);
-    return () => desktopBreakpoint.removeEventListener("change", closeFiltersOnSmallScreens);
+    desktopBreakpoint.addEventListener("change", syncFiltersWithBreakpoint);
+    return () => desktopBreakpoint.removeEventListener("change", syncFiltersWithBreakpoint);
   }, []);
+
+  useEffect(() => {
+    if (!filterOpen || window.matchMedia("(min-width: 1024px)").matches) return undefined;
+
+    const originalOverflow = document.body.style.overflow;
+    const closeFiltersOnEscape = (event) => {
+      if (event.key === "Escape") setFilterOpen(false);
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", closeFiltersOnEscape);
+
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      window.removeEventListener("keydown", closeFiltersOnEscape);
+    };
+  }, [filterOpen]);
 
   useEffect(() => {
     if (!sortOpen) return undefined;
@@ -322,7 +339,15 @@ const Shop = () => {
       <PageContainer className="shop-page-container">
 
         <div className={`shop-products-layout grid gap-5 ${filterOpen ? "lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[250px_minmax(0,1fr)]" : "grid-cols-1"}`}>
-          {filterOpen && <aside id="shop-filter-sidebar" className="shop-filter-panel h-fit rounded-2xl border border-[#ead8c7] bg-white px-4 shadow-[0_8px_24px_rgba(53,29,14,0.07)] lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto">
+          {filterOpen && (
+            <button
+              type="button"
+              className="shop-filter-backdrop"
+              onClick={() => setFilterOpen(false)}
+              aria-label="Close filters"
+            />
+          )}
+          {filterOpen && <aside id="shop-filter-sidebar" aria-label="Product filters" className="shop-filter-panel h-fit rounded-2xl border border-[#ead8c7] bg-white px-4 shadow-[0_8px_24px_rgba(53,29,14,0.07)] lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto">
             <div className="shop-filter-panel-header -mx-4 mb-1 flex items-center justify-between gap-2 rounded-t-2xl border-b border-[#f1e2d1] bg-gradient-to-r from-[#fff0df] via-[#fff8ef] to-white px-4 py-3.5">
               <div>
                 <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#302218]">
@@ -338,13 +363,23 @@ const Shop = () => {
                 </h2>
                 <p className="ml-10 mt-0.5 text-[10px] text-[#8b735e]">Refine your furniture search</p>
               </div>
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#f0c99f] bg-white px-2.5 py-1.5 text-[10px] font-bold text-[#ab440d] shadow-sm transition hover:border-[#ab440d] hover:bg-[#fff3e5]"
-              >
-                <RotateCcw size={11} /> Clear
-              </button>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#f0c99f] bg-white px-2.5 py-1.5 text-[10px] font-bold text-[#ab440d] shadow-sm transition hover:border-[#ab440d] hover:bg-[#fff3e5]"
+                >
+                  <RotateCcw size={11} /> Clear
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFilterOpen(false)}
+                  aria-label="Close filters"
+                  className="shop-filter-close"
+                >
+                  <X size={17} />
+                </button>
+              </div>
             </div>
 
             <FilterSection title="Category">

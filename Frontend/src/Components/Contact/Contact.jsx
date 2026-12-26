@@ -299,7 +299,7 @@ export default function Contact() {
               </p>
 
               {/* 3-step row */}
-              <div className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-0">
+              <div className="mt-6 grid grid-cols-3 items-start gap-2 sm:flex sm:gap-0">
 
                 {/* Step 1 */}
                 <div className="flex flex-1 flex-col items-center text-center">

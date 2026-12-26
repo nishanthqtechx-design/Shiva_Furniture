@@ -6,6 +6,7 @@ import PageContainer from "../CommenComponents/PageContainer";
 import { resolveMediaUrl } from "../../utils/media";
 import { categoryIsVisible } from "../../utils/categories";
 import { createRequestCacheKey, getCachedRequest, peekCachedRequest } from "../../utils/requestCache";
+import { readPublicContentCache, writePublicContentCache } from "../../utils/publicContentCache";
 import "./HomeCategories.css";
 
 function getCategoryImage(images) {
@@ -51,11 +52,14 @@ function getUniqueCategories(categories) {
 const HomeCategories = () => {
   const categoriesCacheKey = createRequestCacheKey("/categories");
   const cachedCategoryData = peekCachedRequest(categoriesCacheKey);
-  const cachedCategories = Array.isArray(cachedCategoryData)
-    ? getUniqueCategories(cachedCategoryData.filter(categoryIsVisible))
+  const [storedCategoryData] = useState(() => readPublicContentCache("categories", Array.isArray));
+  const initialCategoryData = cachedCategoryData ?? storedCategoryData;
+  const cachedCategories = Array.isArray(initialCategoryData)
+    ? getUniqueCategories(initialCategoryData.filter(categoryIsVisible))
     : undefined;
+  const hasInitialCategories = useRef(cachedCategories !== undefined);
   const [categories, setCategories] = useState(cachedCategories || []);
-  const [loading, setLoading] = useState(!cachedCategories);
+  const [loading, setLoading] = useState(cachedCategories === undefined);
   const [error, setError] = useState("");
   const [showAll, setShowAll] = useState(false);
   const sliderRef = useRef(null);
@@ -69,6 +73,7 @@ const HomeCategories = () => {
         if (!Array.isArray(data)) {
           throw new Error("The categories response did not contain a category list.");
         }
+        writePublicContentCache("categories", data);
         return data;
       },
       { force },
@@ -83,12 +88,15 @@ const HomeCategories = () => {
         if (active) {
           setCategories(items);
           setError("");
+          hasInitialCategories.current = true;
         }
       })
       .catch((requestError) => {
         if (active) {
           console.error("Home categories request failed:", requestError);
-          setError(requestError.response?.data?.message || requestError.message || "Could not load categories.");
+          if (!hasInitialCategories.current) {
+            setError(requestError.response?.data?.message || requestError.message || "Could not load categories.");
+          }
         }
       })
       .finally(() => {
@@ -133,10 +141,15 @@ const HomeCategories = () => {
     setLoading(true);
     setError("");
     requestCategories(true)
-      .then(setCategories)
+      .then((items) => {
+        setCategories(items);
+        hasInitialCategories.current = true;
+      })
       .catch((requestError) => {
         console.error("Home categories request failed:", requestError);
-        setError(requestError.response?.data?.message || requestError.message || "Could not load categories.");
+        if (!hasInitialCategories.current) {
+          setError(requestError.response?.data?.message || requestError.message || "Could not load categories.");
+        }
       })
       .finally(() => setLoading(false));
   };

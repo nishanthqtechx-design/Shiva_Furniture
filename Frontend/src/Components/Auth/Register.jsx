@@ -141,7 +141,7 @@ function Register() {
             <img
               src="/images/shiva-furnitures-logo-transparent.webp"
               alt="Shiva Furniture's"
-              className="mx-auto mb-3 block h-auto w-64 max-w-full object-contain md:h-[clamp(5rem,16dvh,8rem)] md:w-auto md:max-w-[72vw]"
+              className="mx-auto mb-2 block h-auto w-28 max-w-[60vw] object-contain sm:w-32 md:mb-3 md:h-[clamp(5rem,16dvh,8rem)] md:w-auto md:max-w-[72vw]"
             />
             <h1 className="text-3xl font-black tracking-tight text-secondary-dark sm:text-4xl">
               Create an <span className="text-primary">Account</span>
